@@ -1,0 +1,30 @@
+name: Postie home trial
+on:
+  push:
+    paths: ['Home/**', '.github/workflows/home.yml']
+  pull_request:
+    paths: ['Home/**', '.github/workflows/home.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: Home
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install locked host dependencies
+        run: |
+          python -m pip install uv==0.6.6
+          uv sync --locked --python 3.12
+      - name: Exercise synthetic visits and mock provider transports
+        run: |
+          .venv/bin/python -m unittest -v
+          .venv/bin/python -m postie_home demo

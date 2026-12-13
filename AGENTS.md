@@ -12,7 +12,7 @@ Design for a future in which a capable home computer costs about as much as a hi
 - **Next** use an ordinary household computer as the first home host. Keep decisions and data there. Exercise a deterministic substitute first, then optionally use OpenAI or Google Gemini for an explicitly permitted text turn. Make every external transfer visible and revocable. Label cloud-dependent functions honestly.
 - **Later** run an open-weight LLM on household hardware. Keep the device interface, interaction rules, memory and controls intact. Prove this with internet access blocked and the home network working. A canned greeting alone cannot prove offline conversation.
 
-Read [the software design](docs/software-architecture.md) for the current milestone and relevant boundaries. Treat proposed behavior as a design until a test or implementation demonstrates it. Keep the next change small enough to try with today's equipment.
+Read [the software design](docs/software-architecture.md) for household behavior and [the system design](docs/system-design.md) for stack choices. Keep the Mac light. Run coordination and Pydantic AI there, with hosted inference only after per-turn consent. Do not pull or run local LLMs on the Mac. Reserve local inference for dedicated household hardware. Keep ROS 2 separate from the current Pi demo. Treat proposed behavior as a design until a test or implementation demonstrates it.
 
 ## Decisions that should survive every iteration
 
@@ -45,6 +45,7 @@ For affected behavior, run the relevant offline tests from the repository root. 
 python3 Controls/Stationary/test_postie.py -v
 python3 Controls/test_drive.py -v
 bash -n "Controls/Stationary/Start Postie.command"
+(cd Home && uv run --frozen python -m unittest -v)
 ```
 
 The models live under `CAD/`, `STL/` and `Plates/`. Read [the build notes](Source/README.md) before regenerating them. The generators replace outputs. Keep software-only work separate from a physical revision.

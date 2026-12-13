@@ -5,7 +5,7 @@ description: Design Postie system boundaries, assess tradeoffs between the curre
 
 # Postie architect
 
-Own the design decision and sequence. Read [the goal](../../../AGENTS.md) and the relevant section of [the architecture](../../../docs/software-architecture.md). Inspect the actual path the change touches. Distinguish shipped code, proposed interfaces and unverified hardware assumptions.
+Own the design decision and sequence. Read [the goal](../../../AGENTS.md), [the stack decisions](../../../docs/system-design.md) and the relevant section of [the architecture](../../../docs/software-architecture.md). Inspect the actual path the change touches. Distinguish shipped code, proposed interfaces and unverified hardware assumptions.
 
 - Start from a moment in a shared room. Specify what the person observes, including when nothing should happen. Identify the uncertainty worth testing now.
 - Trace input, decision, storage and output twice. Use today's Pi and ordinary host first, then a household host with the WAN disconnected. Mark which device, person or service can observe each piece of data. Include setup, cancellation and outages.

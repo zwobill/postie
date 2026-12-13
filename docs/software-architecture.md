@@ -1,10 +1,12 @@
 # Software design for a family-owned Postie
 
-**Proposed for the next software iteration**
+**Household requirements and delivery plan** · [Engineering decisions and ROS 2 adoption criteria](system-design.md) · [Run the home trial](../Home/README.md)
 
-Run the conversation on a home computer. Give the robot a small, predictable job. The family can replace the computer or the LLM without replacing the robot or moving its memories into another account.
+Run the coordinator on a home computer. The Mac handles policy and the user interface. Use a deliberately selected hosted model for prototype inference. Reserve local LLM execution for a future dedicated household computer. Families should be able to replace the computer or the model without replacing the robot or moving their memories into another account.
 
 ## What exists today
+
+[Postie Home](../Home/) is a separate, runnable Python trial. It validates synthetic visits and chooses greetings. A Pydantic AI agent can answer a typed question through a selected OpenAI or Gemini endpoint after a preview. Both request formats have been tested with in-memory transports. No live API, ROS installation or locally running LLM was used for those tests. The Mac does not run model weights.
 
 [First hello](../Controls/Stationary/Read%20me.md) uses a USB webcam on a Raspberry Pi 3B. [Visit](../Controls/Stationary/postie.py) observes a frontal face for at least one second and three detections. It counts a group as one visit, waits for ten seconds of observed absence before rearming and discounts long frame gaps. It picks a fixed greeting. The [Mac launcher](../Controls/Stationary/Start%20Postie.command) speaks matching text from an SSH session. No household database or language model is involved. A picture can fool the detector.
 
@@ -50,7 +52,7 @@ A person sits down. A local greeting is valuable even if no provider is availabl
 
 ## First interface to implement
 
-These are proposed contracts. The existing launcher still consumes human-readable lines. Make structured events opt-in initially and keep diagnostics on a separate stream. Use an authenticated session on the home network. Treat device names and network location alone as insufficient proof of pairing.
+The [host event validator](../Home/postie_home/visits.py) implements the replay side of this contract. The existing Pi launcher still consumes human-readable lines. Make structured events opt-in initially and keep diagnostics on a separate stream. Use an authenticated session on the home network. Treat device names and network location alone as insufficient proof of pairing.
 
 ```json
 {"v":1,"session":"demo-7","seq":12,"visit":3,"event":"arrived"}
@@ -100,4 +102,4 @@ For future personalization, distinguish household facts, a member's private fact
 1. **Experience** specifies the V1–V3 timelines. **Architecture** fixes the versioned event fields and the timing assumptions for this experiment.
 2. **Device** adds an opt-in event stream to the Pi demo while preserving the original launcher. **Home** can work independently on a Mac coordinator with a synthetic stream, fake clock and speech recorder. Both use the same visit sequences. No model is needed for this increment.
 3. **Review** compares the two paths on arrival, interruption, quiet hours, dropouts and reconnect. Measure Pi CPU, peak memory, dropped frames, greetings per visit and time to quiet. Keep the old launcher available until those bench results are satisfactory. Treat rates and timeouts here as starting values.
-4. **Models** takes the first typed-turn experiment once the host reliably owns the decision to speak. Preserve the local path as a test and a user-selectable mode.
+4. **Models** keeps the separate typed-turn experiment isolated until the host reliably owns the decision to speak. Preserve the local greeting as a test and a user-selectable mode.

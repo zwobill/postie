@@ -4,6 +4,8 @@ Use synthetic inputs and a recording speech substitute. A fake provider records 
 
 These are proposed review cases for the [software design](software-architecture.md). The current [visit tests](../Controls/Stationary/test_postie.py) cover parts of V1 and V2. The separate [drive tests](../Controls/test_drive.py) exercise simulated motion control.
 
+The [home trial tests](../Home/test_home.py) exercise the host decisions in V1–V3, selected invalid inputs in F1, and the request boundary in C1–C3 with simulated providers. No live transport, received audio, real pause acknowledgement, durable memory or offline language inference is covered. See [the test commands](../Home/README.md).
+
 | ID | Setup and stimulus | Required observation |
 | --- | --- | --- |
 | V1 | Empty view, two brief detections, then a steady face for two seconds and thirty more seconds seated. Look away for three seconds and return. Leave for eleven observed seconds and return. | Exactly two greetings across the two visits. No call to any model, identity lookup, durable write or motor action. |
