@@ -16,7 +16,7 @@ v=.agents/skills/verify-postie
 uv sync --project Home --frozen --python 3.12
 ```
 
-The two Core experiments resolve their own Python 3.14 dependencies on first use. Each run uses a fresh temporary list and stubs the HTTP listener. Run one hosted trial at a time to keep timings interpretable. The Hermes CLI uses the selected Codex account and its normal session store.
+The Core experiments resolve their own Python 3.14 dependencies on first use. Each run uses a fresh temporary list and stubs the HTTP listener. Run one hosted trial at a time to keep timings interpretable. The image trials use the Hermes CLI and its normal session store. The [topic trial](features/topics.md) uses the installed Hermes Python environment and an isolated history.
 
 ## Doctor
 

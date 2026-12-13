@@ -27,7 +27,7 @@ When a capable household computer costs about as much as a high-end laptop, a fa
 Read the [feature map](docs/feature-map.md) and [review findings](docs/system-design.md#event-driven-design-review) before changing a feature. The current event integration is a verification experiment. Keep the following responsibilities clear when implementing it.
 
 - Home Assistant owns household events, automations and list state. Give each action one writer.
-- Hermes interprets selected observations and follows the conversation. A filtered model notification cannot substitute for a direct loss, mute or stop signal.
+- Hermes retrieves relevant history and selects enabled runtime skills. Keep the [active topic](docs/home-agent.md) separate from the latest background event. Try a configured source and skill before adding application code. A filtered model notification cannot substitute for a direct loss, mute or stop signal.
 - The Pi observes presence. Postie on the Mac tracks the active `(session, visit, turn)` and makes the last decision before speech. Recheck the visit even after a valid offer. LiveKit is a voice candidate.
 
 ## Route the work

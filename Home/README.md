@@ -32,6 +32,22 @@ The shopping test starts the visit after the images have been processed. To test
 
 This sends two more note images through Hermes. Omit `--live` for fixed answers. Expect no offer for a stale session, visit, turn or empty desk. A matching result and its duplicate produce two candidates. The greeting replay prints the prompt once. The test uses temporary Home Assistant automations and simulated presence. No installed automation, Pi, WebSocket gateway or physical speaker is involved.
 
+## Try two topics and a new skill
+
+Read the [Home agent design](../docs/home-agent.md) and [measured results](../docs/system-design.md#finding-a-topic-without-a-chat-window). Run from the repository root. The first command exercises only local automation rules. The next two use four and six hosted agent turns respectively, each potentially making multiple model calls.
+
+```sh
+uv run --no-project --python 3.14 Home/topic_trial/run.py
+uv run --no-project --python 3.14 Home/topic_trial/run.py --pack restock --live
+uv run --no-project --python 3.14 Home/topic_trial/run.py --pack restock --pack library --live
+```
+
+Live mode uses the installed Hermes Python environment at `~/.hermes/hermes-agent/venv/bin/python`. Set `HERMES_PYTHON` to the absolute interpreter path if different. The [helper](topic_trial/recall.py) uses Hermes 0.20.4 internals, the active OpenAI Codex login and the configured default model. It creates a temporary profile and history for each decision. Only synthetic examples enter the trial. No mailbox, camera, speaker or existing shopping list is connected.
+
+Check the catalog, skill reads, session searches and list readback. With the library enabled, expect separate deferred findings for milk, tea and a pickup. Expect a clarification with no list change, then one verified addition and a separate pickup answer.
+
+To add an example using the existing operations, follow the [library folder](topic_trial/library/). Put an `automation.yaml`, a runtime `SKILL.md` and `examples.yaml` in a sibling folder. The runner discovers folders when started. Select one with `--pack` or omit the option to load all. The examples supply simulated inputs and expected results. The model sees the observations, the current exchange and the skills. It retrieves prior messages through search. Expected results stay in the test runner.
+
 ## Run the smaller tests
 
 The separate Python 3.12 host project uses the pinned lockfile. From the repository root run

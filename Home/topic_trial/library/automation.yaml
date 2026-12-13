@@ -1,0 +1,12 @@
+- alias: Test library notices
+  triggers:
+    - trigger: event
+      event_type: imap_content
+      event_data:
+        sender: library@example.org
+        initial: true
+  actions:
+    - event: postie_observation
+      event_data:
+        source: "mail:{{ trigger.event.data.uid }}"
+        summary: "{{ trigger.event.data.subject }}"

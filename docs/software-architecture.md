@@ -16,6 +16,8 @@ I sit down at my desk with a grocery note in view. I'm on the phone. Postie stay
 
 ## How to decide
 
+First [recover the topic](home-agent.md). An email or a calendar event can create a new task while a person is answering an earlier question. Keep background observations separate from the question actually delivered.
+
 In the proposed design, Home Assistant supplies a possible task. Ask Hermes for two separate reasons before proposing speech.
 
 1. **Why this offer?** A request to review groceries before shopping or a bag being packed could make the list relevant. An item on a list may have been there for days.

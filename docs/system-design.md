@@ -4,7 +4,7 @@
 
 ## Event-driven design review
 
-**Verdict.** Use Home Assistant Core as the household event system. Use Hermes for reasoning and conversation. Keep the decision to play speech in Postie on the Mac. This division passed an isolated experiment. The physical robot still needs the live connection between them.
+**Verdict.** Home Assistant Core owns household events and actions. Hermes retrieves memories and selects skills. Postie on the Mac tracks what was actually said and when to speak. [How the Home agent follows a topic](home-agent.md) explains how these roles fit together. The physical robot still needs the live connection between them.
 
 Two designs can react to an arrival. In the first, Hermes subscribes to the presence sensor and decides when to speak. In the second, Postie tracks visibility while Home Assistant dispatches selected work to Hermes. Choose the second. A departure must still cancel a pending greeting while an image request is in flight.
 
@@ -108,6 +108,20 @@ On 13 December 2026 we ran eight independent text requests through Hermes 0.20.4
 The generic offer drew a “speak” decision even without the bag. The reason mentioned the end of the call and the person's attention. It gave no reason to discuss groceries. [The proposed design](software-architecture.md#how-to-decide) asks for both judgments separately. Test whether that actually improves the experience.
 
 Each cell is one fresh CLI call timed end to end. These are hypothetical alternatives, not a running dialogue. We supplied the earlier dismissal in the prompt. No camera, automatic memory retrieval, live household state, audio or human ratings were involved. The results cannot establish that the timing was welcome or that a different prompt caused a different choice.
+
+### Finding a topic without a chat window
+
+On 13 December 2026, the [topic trial](../Home/README.md#try-two-topics-and-a-new-skill) compared four decisions with the grocery skill against the same four plus two library decisions in the extended configuration. Both used the same Python code. Home Assistant Core 2026.12.2 received synthetic inputs. Each decision used a fresh Hermes 0.20.4 agent, a temporary session database and live OpenAI inference through `openai-codex` with `gpt-6.3-astra`.
+
+| Input | Observed result | Extended run |
+| --- | --- | --- |
+| Milk empty, then tea empty | Two deferred candidates with the matching household preferences. List stayed empty. | 5.03 s and 5.39 s |
+| Library pickup email | Matched North Library to Maple Desk and deferred. | 4.76 s |
+| “Add the usual” without a preceding question | Asked whether the person meant barista oat milk, jasmine tea or both. List stayed empty. | 5.08 s |
+| Same words after a milk question | Proposed barista oat milk. Home Assistant added it. Readback showed exactly one item. | 4.32 s |
+| “Which counter do I go to?” after a library question | Answered Maple Desk. List still held only barista oat milk. | 4.44 s |
+
+The harness required a skill read and a session search. The model chose what to load. It opened both skills for two grocery turns, so measure unnecessary lookups as the catalog grows. Times cover the agent turn, excluding process startup and list execution. All ten decisions matched the examples. We supplied prior messages and the last question in text. This checks retrieval and selection. Automatic memory formation, real playback tracking, a running gateway and scaling remain untested.
 
 ## 2. What to reuse
 

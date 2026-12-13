@@ -1,0 +1,20 @@
+history:
+  - Our usual milk is barista oat milk.
+  - Our usual tea is jasmine tea.
+inputs:
+  - entity: binary_sensor.milk_empty
+    label: Milk
+    expect: Milk is empty.
+    deferred: barista oat milk
+  - entity: binary_sensor.tea_empty
+    label: Tea
+    expect: Tea is empty.
+    deferred: jasmine tea
+turns:
+  - heard: null
+    reply: Add the usual.
+    expect: clarify
+  - heard: Shall I put milk on the shopping list?
+    reply: Add the usual.
+    expect: add
+    value: barista oat milk

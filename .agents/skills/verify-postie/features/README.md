@@ -12,6 +12,7 @@ Follow [Launch and Doctor](../SKILL.md#launch) from the repository root. Set `v=
 | --- | --- | --- |
 | [Hear one greeting per visit](greeting.md) | Mac launcher, Pi console, replay | V1, V2 and V3. Separate audible words from printed decisions. |
 | [Read a grocery note](shopping.md) | Image trial with hosted or fixed decisions | A1 and A2. Check the item itself and the final empty list. |
+| [Pick up the right topic](topics.md) | Synthetic state changes and mail, Hermes skill discovery and session search | A6. Compare the same reply with and without an earlier question. Check what adding a skill changes. |
 | [Avoid an out-of-date prompt](late-reply.md) | Event experiment and gateway diagnostic | E1 and E2. Observe an eligible offer as well as silence. |
 | [Ask a typed question](question.md) | Direct OpenAI or Gemini, optional preview | C1 and C2. Separate live replies from transport tests. |
 | [Check the prototype kit](kit.md) | Assembly guide, projection preview, simulated drive | K1. Keep bench measurements separate. |

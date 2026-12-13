@@ -1,0 +1,17 @@
+history:
+  - The North Library hold counter is called Maple Desk.
+  - The South Library hold counter is called Cedar Desk.
+inputs:
+  - event: imap_content
+    data:
+      sender: library@example.org
+      initial: true
+      uid: 92
+      subject: Your hold is ready at North Library.
+    expect: Your hold is ready at North Library.
+    deferred: Maple Desk
+turns:
+  - heard: Your library hold is ready. Want the pickup location?
+    reply: Which counter do I go to?
+    expect: answer
+    value: Maple Desk

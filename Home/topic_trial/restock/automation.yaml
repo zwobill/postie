@@ -1,0 +1,13 @@
+- alias: Test pantry observations
+  triggers:
+    - trigger: state
+      entity_id:
+        - binary_sensor.milk_empty
+        - binary_sensor.tea_empty
+      from: "off"
+      to: "on"
+  actions:
+    - event: postie_observation
+      event_data:
+        source: "{{ trigger.entity_id }}"
+        summary: "{{ trigger.to_state.attributes.friendly_name }} is empty."
