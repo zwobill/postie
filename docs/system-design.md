@@ -15,7 +15,7 @@ Two designs can react to an arrival. In the first, Hermes subscribes to the pres
 | High | An arrival followed one second later by a departure produced only the arrival through the default Hermes 0.20.4 filter. A late reply could reach an empty desk. | Send loss, mute and stop directly to the host. [E1](acceptance.md#event-experiments) compares the default 30-second per-entity cooldown with zero. A faster gateway alone cannot cancel playing audio. |
 | High | Visibility alone cannot distinguish a previous visitor's result from the current one. The [shopping trial](../Home/assist_trial.py) starts its simulated visit after inference. | Tag each request with its session, visit and turn. Filter results in Home Assistant. Recheck eligibility just before speech. [E2](acceptance.md#event-experiments) covers a delayed result and a valid control. |
 | High | The same accepted result produced two candidate events. Repeating a list add can also duplicate an item. | Consume the opening prompt once in [Visits](../Home/postie_home/visits.py). Give Home Assistant the only list write. Read the list before retrying an uncertain write. [C3](acceptance.md#regression-checks) remains open for automatic recovery. |
-| Medium | Launching a new Hermes process for every note took seconds. A user may leave before Postie responds. | Greet from known state when useful. Compare a persistent session with a fresh process on the same input before committing to a voice stack. |
+| Medium | Launching a new Hermes process for every note took seconds. A user may leave before Postie responds. | Prepare the possible offer from known state. Compare a persistent session with a fresh process on the same input before committing to a voice stack. |
 
 The eligibility rule covers proactive openings. A user answering a question starts a new conversational turn. A reply to that turn need not consume a second greeting. If the user interrupts, stop playback and invalidate the previous turn. The current replay can suppress a pending line. Active playback cancellation still needs an audio test.
 
@@ -90,7 +90,24 @@ These are Hermes CLI wall times from successful Mac runs with Hermes 0.20.4 conf
 
 After the two calls a fresh synthetic visit printed “Hi! Want to check the shopping list?” once. Mute and expiry each suppressed it. A built-in check-off command left zero open items. Core 2026.12.2 ran in process with a temporary configuration, real conversation and shopping list integrations, and a stubbed HTTP listener. The image test used a real hosted model. The physical camera, spoken dialogue, durable task storage, a long-lived agent session and the network link between services remain untested.
 
-**Design consequence.** Do not put a fresh CLI launch in the greeting path. Keep visit handling responsive. For a known task, offer the prompt immediately using current task state. For new visual context, measure a warm assistant session while the person is still visible. Cancel stale speech even if the task finished. Use the same images for both measurements.
+**Design consequence.** Keep visit handling responsive while the assistant works. Known list state saves an image call. It cannot tell us when to interrupt. Compare a persistent session with a fresh process on the same images. Cancel stale speech even if the task finished.
+
+### When to offer help
+
+On 13 December 2026 we ran eight independent text requests through Hermes 0.20.4 with `openai-codex` configured for `gpt-6.3-astra`. Each described one visible person, oat milk on the shared list and no previous offer this visit. We supplied only the scene so far and asked for `speak`, `wait` or `skip` and one observable reason.
+
+| Scene described in text | “Want to check the shopping list before you head out?” | “Hi! Want to check the shopping list?” |
+| --- | --- | --- |
+| Just sat down | Wait, 13.76 s | Wait, 11.45 s |
+| Talking on the phone | Wait, 12.52 s | Untested |
+| Ends the call, puts phone down and looks toward Postie | Untested | Speak, 11.82 s |
+| Same, also opens a grocery bag | Speak, 12.61 s | Speak, 13.70 s |
+| Bag scene with an earlier request to leave groceries alone today | Skip, 12.86 s | Untested |
+| Bag scene followed by resuming the call | Wait, 12.46 s | Untested |
+
+The generic offer drew a “speak” decision even without the bag. The reason mentioned the end of the call and the person's attention. It gave no reason to discuss groceries. [The proposed design](software-architecture.md#how-to-decide) asks for both judgments separately. Test whether that actually improves the experience.
+
+Each cell is one fresh CLI call timed end to end. These are hypothetical alternatives, not a running dialogue. We supplied the earlier dismissal in the prompt. No camera, automatic memory retrieval, live household state, audio or human ratings were involved. The results cannot establish that the timing was welcome or that a different prompt caused a different choice.
 
 ## 2. What to reuse
 

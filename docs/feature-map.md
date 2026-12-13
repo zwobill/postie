@@ -21,7 +21,7 @@ Each feature links to its entry points, commands and expected observations. The 
 | Order | User outcome | Missing capability and exit test | Owner |
 | --- | --- | --- | --- |
 | 1 | Postie notices a real task | A3. Send a current camera observation with the correct visit. Test a useful note and an unrelated object. | Device and Models |
-| 2 | Postie speaks at the right moment | E3. Keep a live visit fresh while Hermes works. Leave after the offer is queued. Hear no late words. | Home and [Experience](../.agents/skills/postie-experience/SKILL.md) |
+| 2 | Postie speaks at the right moment | [A5](software-architecture.md#next-experiment-on-the-desk) compares arrival and later opportunities using the person's own ratings. E3 tests cancellation after a proposed offer. | Home and [Experience](../.agents/skills/postie-experience/SKILL.md) |
 | 3 | A family member can answer or interrupt | A4. Continue one assistant session, correct a list item by voice and interrupt playback. Compare LiveKit with the simpler path. | Experience and Home |
 | 4 | A request takes effect once | C3. Lose the acknowledgement after a successful write. Reconcile the actual list before retrying and verify one item. | Home |
 

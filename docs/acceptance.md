@@ -10,6 +10,7 @@ The current question is whether Postie can see what is happening, use an existin
 | A2 | Start a simulated visit with the list pending. Repeat the decision, mute and retry on a stale visit. | One printed offer on a fresh visit. No repeated, muted or expired offer. Passed in the same trial. |
 | A3 | Show the corresponding physical notes to the Pi camera at different distances and light levels. Include an unrelated object. | Record capture quality, model decision, actual action, time to first response and incorrect offers for each case. Still requires hardware. |
 | A4 | In one live session ask what is on the list, correct an item and interrupt playback. Leave before another reply returns. | Check task state, follow-up context, time to silence and stale speech. Measure startup separately from the next turn. Pending. |
+| A5 | [Test proactive timing on the Pi](software-architecture.md#next-experiment-on-the-desk). Keep the offer fixed. Compare speaking on arrival, asking Hermes once and reassessing during the visit. Include an ended call with and without shopping activity. | Have the person rate topic relevance and mark acceptable times or “never.” Count unwanted interruptions and missed opportunities separately. Identify misses due to observation, judgment or delay. [Text pilot only](system-design.md#when-to-offer-help). Desk test pending. |
 
 ## Event experiments
 
