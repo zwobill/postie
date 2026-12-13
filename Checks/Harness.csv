@@ -1,0 +1,13 @@
+﻿HAT channel,Robot side,HAT pin,Function,Motor pin,Model route mm only,Physical continuity,Physical isolation
+A,L,1,Motor +,1,156.8,,
+A,L,2,Motor −,6,147.9,,
+A,L,3,Encoder 3.3 V,2,148.0,,
+A,L,4,Phase A,3,145.7,,
+A,L,5,Phase B,4,146.1,,
+A,L,6,Encoder GND,5,148.9,,
+B,R,1,Motor +,1,156.0,,
+B,R,2,Motor −,6,157.2,,
+B,R,3,Encoder 3.3 V,2,150.8,,
+B,R,4,Phase A,3,150.6,,
+B,R,5,Phase B,4,152.1,,
+B,R,6,Encoder GND,5,154.7,,

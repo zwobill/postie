@@ -1,0 +1,4 @@
+#!/bin/zsh
+export HOME="$T/HOME"
+mkdir -p "$HOME"
+exec "$T/Studio/BambuStudio.app/Contents/MacOS/BambuStudio" "$@"

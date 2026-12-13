@@ -1,0 +1,850 @@
+{
+  "Pi3": {
+    "color": "08705F",
+    "group": "Pi"
+  },
+  "Network": {
+    "color": "999D9F",
+    "group": "Pi"
+  },
+  "USB0": {
+    "color": "999D9F",
+    "group": "Pi"
+  },
+  "USB1": {
+    "color": "999D9F",
+    "group": "Pi"
+  },
+  "PiGPIO": {
+    "color": "24232A",
+    "group": "Pi"
+  },
+  "Riser1": {
+    "color": "233445",
+    "group": "HAT"
+  },
+  "Riser2": {
+    "color": "414E5A",
+    "group": "HAT"
+  },
+  "MicroUSB": {
+    "color": "999D9F",
+    "group": "Pi"
+  },
+  "HDMI": {
+    "color": "999D9F",
+    "group": "Pi"
+  },
+  "CSI": {
+    "color": "F7E7C9",
+    "group": "Pi"
+  },
+  "CPU": {
+    "color": "999D9F",
+    "group": "Pi"
+  },
+  "SD": {
+    "color": "AA3524",
+    "group": "Pi"
+  },
+  "PIM672": {
+    "color": "24232A",
+    "group": "HAT"
+  },
+  "HATheader": {
+    "color": "24232A",
+    "group": "HAT"
+  },
+  "Pin0_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin0_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin1_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin1_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin2_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin2_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin3_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin3_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin4_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin4_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin5_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin5_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin6_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin6_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin7_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin7_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin8_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin8_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin9_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin9_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin10_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin10_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin11_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin11_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin12_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin12_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin13_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin13_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin14_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin14_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin15_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin15_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin16_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin16_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin17_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin17_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin18_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin18_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin19_-1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Pin19_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Motor0": {
+    "color": "F7E7C9",
+    "group": "HAT"
+  },
+  "Motor1": {
+    "color": "F7E7C9",
+    "group": "HAT"
+  },
+  "MotorABcontacts": {
+    "color": "24232A",
+    "group": "HAT"
+  },
+  "Bank0": {
+    "color": "999D9F",
+    "group": "HAT"
+  },
+  "Led0_0": {
+    "color": "F7E7C9",
+    "group": "HAT"
+  },
+  "IO0_0_0": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO0_0_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO0_0_2": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Led0_1": {
+    "color": "F7E7C9",
+    "group": "HAT"
+  },
+  "IO0_1_0": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO0_1_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO0_1_2": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Led0_2": {
+    "color": "F7E7C9",
+    "group": "HAT"
+  },
+  "IO0_2_0": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO0_2_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO0_2_2": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Led0_3": {
+    "color": "F7E7C9",
+    "group": "HAT"
+  },
+  "IO0_3_0": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO0_3_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO0_3_2": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Bank1": {
+    "color": "999D9F",
+    "group": "HAT"
+  },
+  "Led1_0": {
+    "color": "F7E7C9",
+    "group": "HAT"
+  },
+  "IO1_0_0": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO1_0_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO1_0_2": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Led1_1": {
+    "color": "F7E7C9",
+    "group": "HAT"
+  },
+  "IO1_1_0": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO1_1_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO1_1_2": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Led1_2": {
+    "color": "F7E7C9",
+    "group": "HAT"
+  },
+  "IO1_2_0": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO1_2_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO1_2_2": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "Led1_3": {
+    "color": "F7E7C9",
+    "group": "HAT"
+  },
+  "IO1_3_0": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO1_3_1": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "IO1_3_2": {
+    "color": "CCA552",
+    "group": "HAT"
+  },
+  "SPKplug": {
+    "color": "F7E7C9",
+    "group": "HAT"
+  },
+  "AudioMate": {
+    "color": "F2D9A9",
+    "group": "Voice"
+  },
+  "PowerPlug": {
+    "color": "24232A",
+    "group": "Cable"
+  },
+  "PicoBladeSpeaker": {
+    "color": "24232A",
+    "group": "Voice"
+  },
+  "Diaphragm": {
+    "color": "504B50",
+    "group": "Voice"
+  },
+  "Camera3": {
+    "color": "08705F",
+    "group": "Eye"
+  },
+  "Autofocus": {
+    "color": "24232A",
+    "group": "Eye"
+  },
+  "LensTube": {
+    "color": "24232A",
+    "group": "Eye"
+  },
+  "Glass": {
+    "color": "26384C",
+    "group": "Eye"
+  },
+  "Socket": {
+    "color": "F7E7C9",
+    "group": "Eye"
+  },
+  "TI_base": {
+    "color": "24232A",
+    "group": "Projector"
+  },
+  "TI_formatter": {
+    "color": "AE2B2C",
+    "group": "Projector"
+  },
+  "Pillar-1_-1": {
+    "color": "999D9F",
+    "group": "Projector"
+  },
+  "Pillar-1_1": {
+    "color": "999D9F",
+    "group": "Projector"
+  },
+  "Pillar1_-1": {
+    "color": "999D9F",
+    "group": "Projector"
+  },
+  "Pillar1_1": {
+    "color": "999D9F",
+    "group": "Projector"
+  },
+  "LightEngine": {
+    "color": "24232A",
+    "group": "Projector"
+  },
+  "OpticalBarrel": {
+    "color": "999D9F",
+    "group": "Projector"
+  },
+  "OutputLens": {
+    "color": "1E3E54",
+    "group": "Projector"
+  },
+  "Package0": {
+    "color": "24232A",
+    "group": "Projector"
+  },
+  "Package1": {
+    "color": "24232A",
+    "group": "Projector"
+  },
+  "Package2": {
+    "color": "24232A",
+    "group": "Projector"
+  },
+  "Package3": {
+    "color": "24232A",
+    "group": "Projector"
+  },
+  "USB_C_reference": {
+    "color": "999D9F",
+    "group": "Projector"
+  },
+  "SD_reference": {
+    "color": "999D9F",
+    "group": "Projector"
+  },
+  "A1653": {
+    "color": "353950",
+    "group": "Battery"
+  },
+  "BankUSB": {
+    "color": "24232A",
+    "group": "Power"
+  },
+  "TieSide-17_-16": {
+    "color": "9F9B8E",
+    "group": "Ties"
+  },
+  "TieSide-17_22": {
+    "color": "9F9B8E",
+    "group": "Ties"
+  },
+  "TieBack-17_57": {
+    "color": "9F9B8E",
+    "group": "Ties"
+  },
+  "TieBack-17_86": {
+    "color": "9F9B8E",
+    "group": "Ties"
+  },
+  "TieSide29_-16": {
+    "color": "9F9B8E",
+    "group": "Ties"
+  },
+  "TieSide29_22": {
+    "color": "9F9B8E",
+    "group": "Ties"
+  },
+  "TieBack29_57": {
+    "color": "9F9B8E",
+    "group": "Ties"
+  },
+  "TieBack29_86": {
+    "color": "9F9B8E",
+    "group": "Ties"
+  },
+  "MotorBoltR22": {
+    "color": "999D9F",
+    "group": "DriveR"
+  },
+  "MotorBoltR31": {
+    "color": "999D9F",
+    "group": "DriveR"
+  },
+  "ReductionR": {
+    "color": "D49F4A",
+    "group": "DriveR"
+  },
+  "MotorShellR": {
+    "color": "999D9F",
+    "group": "DriveR"
+  },
+  "EncoderPCBR": {
+    "color": "157365",
+    "group": "DriveR"
+  },
+  "MagnetR": {
+    "color": "26222D",
+    "group": "DriveR"
+  },
+  "EncoderBossR": {
+    "color": "CCA552",
+    "group": "DriveR"
+  },
+  "HallRDown": {
+    "color": "24232A",
+    "group": "DriveR"
+  },
+  "HallRUp": {
+    "color": "24232A",
+    "group": "DriveR"
+  },
+  "EncoderJackR": {
+    "color": "F7E7C9",
+    "group": "DriveR"
+  },
+  "LeadPlugR": {
+    "color": "D8CEB6",
+    "group": "Wires"
+  },
+  "HATplugR": {
+    "color": "F7E7C9",
+    "group": "Wires"
+  },
+  "BearingR": {
+    "color": "999D9F",
+    "group": "DriveR"
+  },
+  "ShaftR": {
+    "color": "999D9F",
+    "group": "DriveR"
+  },
+  "HubLockR": {
+    "color": "999D9F",
+    "group": "DriveR"
+  },
+  "HubNutR": {
+    "color": "BC8A44",
+    "group": "DriveR"
+  },
+  "MotorBoltL22": {
+    "color": "999D9F",
+    "group": "DriveL"
+  },
+  "MotorBoltL31": {
+    "color": "999D9F",
+    "group": "DriveL"
+  },
+  "ReductionL": {
+    "color": "D49F4A",
+    "group": "DriveL"
+  },
+  "MotorShellL": {
+    "color": "999D9F",
+    "group": "DriveL"
+  },
+  "EncoderPCBL": {
+    "color": "157365",
+    "group": "DriveL"
+  },
+  "MagnetL": {
+    "color": "26222D",
+    "group": "DriveL"
+  },
+  "EncoderBossL": {
+    "color": "CCA552",
+    "group": "DriveL"
+  },
+  "HallLDown": {
+    "color": "24232A",
+    "group": "DriveL"
+  },
+  "HallLUp": {
+    "color": "24232A",
+    "group": "DriveL"
+  },
+  "EncoderJackL": {
+    "color": "F7E7C9",
+    "group": "DriveL"
+  },
+  "LeadPlugL": {
+    "color": "D8CEB6",
+    "group": "Wires"
+  },
+  "HATplugL": {
+    "color": "F7E7C9",
+    "group": "Wires"
+  },
+  "BearingL": {
+    "color": "999D9F",
+    "group": "DriveL"
+  },
+  "ShaftL": {
+    "color": "999D9F",
+    "group": "DriveL"
+  },
+  "HubLockL": {
+    "color": "999D9F",
+    "group": "DriveL"
+  },
+  "HubNutL": {
+    "color": "BC8A44",
+    "group": "DriveL"
+  },
+  "FootBolt-1": {
+    "color": "999D9F",
+    "group": "Caster"
+  },
+  "FootNut-1": {
+    "color": "B99D63",
+    "group": "Caster"
+  },
+  "FootBolt1": {
+    "color": "999D9F",
+    "group": "Caster"
+  },
+  "FootNut1": {
+    "color": "B99D63",
+    "group": "Caster"
+  },
+  "Housing": {
+    "color": "24232A",
+    "group": "Caster"
+  },
+  "Roller": {
+    "color": "F2EBDE",
+    "group": "Caster"
+  },
+  "Screw01": {
+    "color": "999D9F",
+    "group": "Mount"
+  },
+  "Nut01": {
+    "color": "B99D63",
+    "group": "Mount"
+  },
+  "Screw02": {
+    "color": "999D9F",
+    "group": "Mount"
+  },
+  "Nut02": {
+    "color": "B99D63",
+    "group": "Mount"
+  },
+  "Screw03": {
+    "color": "999D9F",
+    "group": "Mount"
+  },
+  "Nut03": {
+    "color": "B99D63",
+    "group": "Mount"
+  },
+  "Screw04": {
+    "color": "999D9F",
+    "group": "Mount"
+  },
+  "Nut04": {
+    "color": "B99D63",
+    "group": "Mount"
+  },
+  "Screw05": {
+    "color": "999D9F",
+    "group": "Pi"
+  },
+  "Nut05": {
+    "color": "B99D63",
+    "group": "Pi"
+  },
+  "Screw06": {
+    "color": "999D9F",
+    "group": "Pi"
+  },
+  "Nut06": {
+    "color": "B99D63",
+    "group": "Pi"
+  },
+  "Screw07": {
+    "color": "999D9F",
+    "group": "Pi"
+  },
+  "Nut07": {
+    "color": "B99D63",
+    "group": "Pi"
+  },
+  "Screw08": {
+    "color": "999D9F",
+    "group": "Pi"
+  },
+  "Nut08": {
+    "color": "B99D63",
+    "group": "Pi"
+  },
+  "Screw09": {
+    "color": "999D9F",
+    "group": "Eye"
+  },
+  "Nut09": {
+    "color": "B99D63",
+    "group": "Eye"
+  },
+  "Screw10": {
+    "color": "999D9F",
+    "group": "Eye"
+  },
+  "Nut10": {
+    "color": "B99D63",
+    "group": "Eye"
+  },
+  "Screw11": {
+    "color": "999D9F",
+    "group": "Neck"
+  },
+  "Nut11": {
+    "color": "B99D63",
+    "group": "Neck"
+  },
+  "Screw12": {
+    "color": "999D9F",
+    "group": "Neck"
+  },
+  "Nut12": {
+    "color": "B99D63",
+    "group": "Neck"
+  },
+  "Screw13": {
+    "color": "999D9F",
+    "group": "Deck"
+  },
+  "Nut13": {
+    "color": "B99D63",
+    "group": "Deck"
+  },
+  "Screw14": {
+    "color": "999D9F",
+    "group": "Deck"
+  },
+  "Nut14": {
+    "color": "B99D63",
+    "group": "Deck"
+  },
+  "Ribbon": {
+    "color": "E9A54B",
+    "group": "Cable"
+  },
+  "USBC0": {
+    "color": "494459",
+    "group": "Power"
+  },
+  "USBC1": {
+    "color": "494459",
+    "group": "Power"
+  },
+  "USBC2": {
+    "color": "494459",
+    "group": "Power"
+  },
+  "USBC3": {
+    "color": "494459",
+    "group": "Power"
+  },
+  "USBC4": {
+    "color": "494459",
+    "group": "Power"
+  },
+  "HarnessL_H1_M1": {
+    "color": "D04439",
+    "group": "Wires"
+  },
+  "HarnessL_H2_M6": {
+    "color": "643884",
+    "group": "Wires"
+  },
+  "HarnessL_H3_M2": {
+    "color": "ED991D",
+    "group": "Wires"
+  },
+  "HarnessL_H4_M3": {
+    "color": "147B6C",
+    "group": "Wires"
+  },
+  "HarnessL_H5_M4": {
+    "color": "267CD0",
+    "group": "Wires"
+  },
+  "HarnessL_H6_M5": {
+    "color": "252733",
+    "group": "Wires"
+  },
+  "HarnessR_H1_M1": {
+    "color": "D04439",
+    "group": "Wires"
+  },
+  "HarnessR_H2_M6": {
+    "color": "643884",
+    "group": "Wires"
+  },
+  "HarnessR_H3_M2": {
+    "color": "ED991D",
+    "group": "Wires"
+  },
+  "HarnessR_H4_M3": {
+    "color": "147B6C",
+    "group": "Wires"
+  },
+  "HarnessR_H5_M4": {
+    "color": "267CD0",
+    "group": "Wires"
+  },
+  "HarnessR_H6_M5": {
+    "color": "252733",
+    "group": "Wires"
+  },
+  "AudioPair0": {
+    "color": "302D31",
+    "group": "Cable"
+  },
+  "AudioPair1": {
+    "color": "C9362C",
+    "group": "Cable"
+  }
+}

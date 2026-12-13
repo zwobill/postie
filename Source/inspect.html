@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Postie · Developer kit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.46 system-ui,-apple-system,sans-serif;color:#312b2b;background:#f9f6ee;display:grid;grid-template-columns:auto clamp(330px,32vw,460px);height:100dvh}button,input{font:inherit;cursor:pointer}button{border:0;border-radius:28px;color:inherit;font-weight:600;background:#fffdf7;padding:10px 15px}button:hover{background:#eee4d6}button[aria-pressed=true]{color:#fff;background:#302628}
+main{position:relative;min-width:0;background:radial-gradient(ellipse at 44% 33%,#fffef8,#f2ecdf 68%,#e9ddcc);overflow:hidden}canvas{height:100%;width:100%;cursor:grab;display:block;touch-action:none}canvas:active{cursor:grabbing}
+header{position:absolute;top:24px;left:26px;pointer-events:none}header h1{font-size:30px;letter-spacing:-1.1px;margin:0}i{color:#d3412f;font-style:normal}small{font-size:12px;color:#736a60}
+#controls{position:absolute;bottom:26px;display:flex;left:50%;transform:translateX(-50%);align-items:center;gap:4px;background:#fffdf7;border-radius:32px;padding:5px;box-shadow:0 8px 25px #421c0c0f;white-space:nowrap}
+#explode{width:115px;accent-color:#c43321;margin:0 15px 0 4px}label{padding-left:7px;font-size:13px}
+aside{display:flex;min-height:0;flex-direction:column;background:#fffcf8;border-left:1px solid #e5ddd5}section,footer{padding:22px 24px;border-bottom:1px solid #e4dcd5}h2{font-size:23px;margin:0;letter-spacing:-.55px}p{color:#625955;margin:7px 0 0}nav{overflow-y:auto;padding:6px 14px;flex:1}
+.row{display:flex;align-items:center;gap:13px;width:100%;background:none;text-align:left;border-radius:11px;padding:11px;font-size:14px}
+.row b{font-size:11px;color:#be4033;letter-spacing:.6px;border:1px solid #e8d8c9;padding:6px;border-radius:9px}.row[aria-pressed=true] b,.row[aria-pressed=true] small{color:#ffead1}
+.row small{display:block;font-weight:450;font-size:11px;margin-top:2px}footer{border-top:1px solid #e4dcd5;background:#f6f1ea;font-size:13px}footer a{color:#a72d21;font-weight:650;text-underline-offset:3px;display:inline-block;margin-top:12px}footer strong{font-size:15px}
+#loading{position:absolute;top:48%;width:100%;text-align:center}#modes{position:absolute;right:20px;top:26px;font-size:13px;display:flex;gap:4px}
+#hardwareRows{overflow-y:auto;flex:1;padding:6px 14px}
+#hardwareRows b{width:15px;height:15px;border:0;box-shadow:0 0 0 2px #fff8}
+@media(max-width:940px){#modes{right:12px;top:15px;font-size:12px}#modes button{padding:8px 10px}}
+@media(max-width:390px){header small{font-size:10px}#modes button{padding:6px 7px}}
+@media(max-width:940px){#explode{width:80px}#controls{font-size:12px}#controls button{padding:9px 11px}}
+@media(max-width:780px){body{grid-template-columns:100%;grid-template-rows:54dvh 46dvh}header{top:11px;left:18px}header h1{font-size:22px}section{padding:8px 16px}section p{display:none}h2{font-size:18px}footer{padding:10px 16px;font-size:12px}footer a{margin-top:5px}#home{top:15px;right:12px}#controls{bottom:10px}#explode{width:65px;margin:0 6px 0 0}nav{padding:3px 8px}.row{padding:6px 9px}#controls button{padding:7px 9px}#controls label{padding:0 3px;font-size:12px}}
+@media(max-width:520px){header small{display:none}header h1{font-size:17px!important}header{top:19px!important;left:11px!important}#modes button{padding:5px 7px;font-size:11px}}</style>
+<main><canvas aria-label="Postie CAD model"></canvas><header><h1>Postie <i>♥</i></h1><small>44B.15 &nbsp; / &nbsp; Encoder drive</small></header><div id="modes"><button id="dock" aria-pressed="false">Fit TI</button><button id="hardware" aria-pressed="false">Hardware</button><button id="home">Reset</button></div><div id="loading">Loading the print meshes…</div>
+<div id="controls"><button id="front">Front</button><button id="back">Rear</button><label for="explode">Separate</label><input id="explode" type="range" min="0" max="100" value="0"></div></main>
+<aside><section><h2>P2S print plates</h2><p>Drag to rotate. Select a plate to find its parts. The slider separates the assembly for inspection.</p></section><nav></nav><div id="hardwareRows" hidden></div><footer></footer></aside>
+<script id="parts" type="application/json">__INFO__</script><script id="mesh" type="application/octet-stream">__MESH__</script>
+<script>__CODE__</script></html>

@@ -1,0 +1,16 @@
+POSTIE 44B.15  /  DESIGN REVIEW  /  No physical measurements
+HAT pin 1 through 6 -> FIT0483 [1, 6, 2, 3, 4, 5]
+Port A, wheel L. Six paths verified. Model lengths 145.7 to 156.8 mm.
+Port B, wheel R. Six paths verified. Model lengths 150.6 to 157.2 mm.
+No modeled crossings through solids between the 12 wires, audio pair and CSI flex.
+02 passed a 10 x 4 mm plug sweep with the first six leads held in a 7 x 1.5 mm strip above it.
+Pre-thread bare ends if actual housing dimensions or printed tolerances prevent passage.
+Both motor and HAT plug approaches, bank side port and Pi Micro-B insertion clear at nominal positions.
+Direct HAT seating gives 6.12 cubic mm of estimated plug overlap with the USB housings.
+Two 8.5 mm risers. Modeled AUDIO plug offset beyond the USB housing faces 6.65 mm. Also tested at 2 mm reduced height.
+Estimated speaker lead route 58.8 mm
+Estimated speaker lead route 60.0 mm
+Speaker clearance depends on actual HAT socket position, mate height and strain relief. Extend both stock leads and support the risers.
+Nominal CSI path 290.6 mm with 300 mm cable. Plug insertion depth, twist, real bending and tape need hand fitting.
+No cut lengths inferred. No test of solder joints, continuity, current, voltage drop, polarity on real leads, connector seating or retention.
+PASS for the modeled paths only. Physical checks remain open.

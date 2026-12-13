@@ -1,0 +1,5 @@
+Start here.html local links, images and page width checked at 390 and 1140 pixels
+Wiring.html local links, images and page width checked at 390 and 1140 pixels
+Controls/Project.html local links, images and page width checked at 390 and 1140 pixels
+Signed calibration, incomplete measurements, reset, all 12 continuity checks passed
+Test stand, harness and pin map navigation passed

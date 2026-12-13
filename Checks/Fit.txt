@@ -1,0 +1,14 @@
+30 one-piece closed volumes on bed. All dimensions in mm.
+Tested against 212 reference meshes, including 14 panel fastener pairs, 2 hub locks, caster and four M1.6 screws.
+Test 5 mm driver shafts in assembly order
+Camera entry, axial keys, vertical collar entry, tray and board approach from rear
+Drawer insertion from open back with cell and loops, before plugging in the supply
+Open bench fit only. 66 x 56 board, provisional 28 height, no cables. Check +/- 5 mm lateral adjustment.
+Nominal optical clearance for a 9 mm lens. Check on an open bench before use.
+Motor insertion from rear, then slide 11 mm outward. Shaft, case and encoder tested separately.
+FIT0483 full 30.5 x 14.5 x 12.1 mm envelope. Nominal 19 mm gap between encoder backs.
+Trial fixture, wheel, shaft depths, tray plug and six paths per side checked.
+Rounded proxies, wire paths and sample angles do not prove dynamic, thermal, electrical or optical performance.
+Simple camera insertion tests use a straight path without flex or keepers.
+Exclusions: intended tire stretch, internal details within non-drive device groups, printed tolerance, tape, tool handles and flex mechanics.
+Errors: 0

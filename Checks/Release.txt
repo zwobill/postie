@@ -1,0 +1,15 @@
+Postie 44B.15   |   12 December 2026
+Wiring review · All 11 plate projects and 30 STLs unchanged from the original 44B.15 kit.
+Both audio risers E8 included. Dry-fit and meter checks remain open. See Wiring.html and Checks/Wiring.txt.
+Guide resources verified: 39 distinct local files, 5 section anchors.
+Workbook: 4 sheets, 33 shopping URLs matched to the guide and item register.
+The 21 starting purchases total USD 284.18, or USD 238.89 with both filaments in stock.
+One motor and the first harness cost USD 30.51 with screw, capacitor and heat-shrink packs. This is a subset of the drive build.
+All 29 previous STL files and all ten existing 3MF projects match 44B.14 byte for byte. Plate 10 adds the single motor bench.
+Four STEP files reimported as valid assemblies. The 12 individual wire paths were checked against each other and the camera ribbon.
+All 17 offline control tests passed. No current, actual motion, stopping distance, power, thermals or print fit measured.
+The print sheet lists 30 single-volume STL files. Names, face counts and plate numbers agree with the 11 projects.
+Each delivered project exactly matches the copy reopened and sliced for verification with Bambu Studio 02.09.02.65.
+P2S 0.4 mm nozzle, textured PEI, 468.39 g total estimated. No plate warnings.
+The slicer log reports T65535 in the stock P2S end sequence. Review the Studio preview after re-slicing. No sliced G-code files are included.
+Virtual checks only. The open electronics require supervision. Check the gauges and wiring before completing the build.

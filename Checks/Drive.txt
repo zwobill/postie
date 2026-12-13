@@ -1,0 +1,22 @@
+test_button (__main__.Logic.test_button) ... ok
+test_correction (__main__.Logic.test_correction) ... ok
+test_crossed (__main__.Logic.test_crossed) ... ok
+test_four_directions (__main__.Logic.test_four_directions) ... ok
+test_latency (__main__.Logic.test_latency) ... ok
+test_lost_counts (__main__.Logic.test_lost_counts) ... ok
+test_missing_counts (__main__.Logic.test_missing_counts) ... ok
+test_no_hardware (__main__.Logic.test_no_hardware) ... ok
+test_one_channel_at_a_time (__main__.Logic.test_one_channel_at_a_time) ... ok
+test_power_flag (__main__.Logic.test_power_flag) ... ok
+test_reject (__main__.Logic.test_reject) ... ok
+test_reversed_probe_sign_allowed (__main__.Logic.test_reversed_probe_sign_allowed) ... ok
+test_stop (__main__.Logic.test_stop) ... ok
+test_unarmed_watchdog (__main__.Logic.test_unarmed_watchdog) ... ok
+test_watchdog_timeout (__main__.Logic.test_watchdog_timeout) ... ok
+test_write_failure (__main__.Logic.test_write_failure) ... ok
+test_wrong_direction (__main__.Logic.test_wrong_direction) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.005s
+
+OK

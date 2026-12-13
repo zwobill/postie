@@ -1,0 +1,12 @@
+Plate,Name,Material,Objects,Supports,Filament g,Model minutes,Bambu warning
+0,Fit tests,PLA,4,off,19.11,32.4,
+1,Body,PLA,1,auto,170.95,254.0,
+2,Pi tray and battery drawer,PLA,2,off,49.33,82.3,
+3,Bezel hearts and rims,PLA,5,off,45.57,72.3,
+4,Collar and camera hardware,PLA,5,off,15.45,30.5,
+5,Optical head,PLA,1,auto,85.89,134.8,
+6,Mittens and trim,PLA,4,off,9.32,19.1,
+7,Eye trim and travel pupil,PLA,3,off,7.72,12.8,
+8,Flexible tyres,TPU,2,off,20.25,93.2,
+9,Module deck and camera cover,PLA,2,off,19.92,31.7,
+10,Encoder test stand,PLA,1,off,24.88,41.3,

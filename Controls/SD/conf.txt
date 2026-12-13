@@ -1,0 +1,17 @@
+boot_up_mode 2
+number_of_sdcard_images 4
+image_names img1.bmp,img2.bmp,img3.bmp,img4.bmp
+sequence_repeat 1
+number_of_sequence 12
+rgb_fill 0,0,0
+image 1,0,0
+delay 4000
+rgb_fill 0,0,0
+image 2,0,0
+delay 4000
+rgb_fill 0,0,0
+image 3,0,0
+delay 4000
+rgb_fill 0,0,0
+image 4,0,0
+delay 4000
