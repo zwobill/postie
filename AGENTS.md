@@ -22,6 +22,14 @@ When a capable household computer costs about as much as a high-end laptop, a fa
 - Keep the existing motor limits, hardware watchdog and supervised drive test independent of conversation. A model response is never a direct motor command. Distinguish the simulated robot from the physical bench.
 - Use [the software design](docs/software-architecture.md) for the household interaction and [the system design](docs/system-design.md) for stack decisions. Report prototype limitations honestly.
 
+## Event ownership
+
+Read the [feature map](docs/feature-map.md) and [review findings](docs/system-design.md#event-driven-design-review) before changing a feature. The current event integration is a verification experiment. Keep the following responsibilities clear when implementing it.
+
+- Home Assistant owns household events, automations and list state. Give each action one writer.
+- Hermes interprets selected observations and follows the conversation. A filtered model notification cannot substitute for a direct loss, mute or stop signal.
+- The Pi observes presence. Postie on the Mac tracks the active `(session, visit, turn)` and makes the last decision before speech. Recheck the visit even after a valid offer. LiveKit is a voice candidate.
+
 ## Route the work
 
 | Skill | Owns | Deliverable |
@@ -31,13 +39,14 @@ When a capable household computer costs about as much as a high-end laptop, a fa
 | [$postie-device](.agents/skills/postie-device/SKILL.md) | Pi capture, media transport, device status and control | Real or replayed input with timing and hardware observations |
 | [$postie-home](.agents/skills/postie-home/SKILL.md) | Assistant sessions, actions, interruptions and speech | One working interaction with verified effects |
 | [$postie-models](.agents/skills/postie-models/SKILL.md) | Live OpenAI and Gemini integration | Model result, modality, latency, cost when known and failure details |
+| [$verify-postie](.agents/skills/verify-postie/SKILL.md) | Mapped entry points, isolated experiments and evidence capture | A command, observed result and the paths still untested |
 | [$postie-reviewer](.agents/skills/postie-reviewer/SKILL.md) | Evidence, integration gaps and unnecessary work | Findings tied to the current milestone and a verdict |
 
-Use the smallest relevant set of roles. Agree on the example and how to verify it. The skills guide development. They do not prescribe six running agents.
+Use the smallest relevant set of roles. Agree on the example and how to verify it. The skills guide development. They do not prescribe the number of running agents.
 
 ## Evidence
 
-See [the trial commands](Home/README.md) and [acceptance cases](docs/acceptance.md). Run a live scenario for assistant architecture changes. Run appropriate regression checks from the repository root.
+Use the [verification map](.agents/skills/verify-postie/features/README.md) for commands and [acceptance cases](docs/acceptance.md) for expected outcomes. Update the affected recipe, product map and evidence if a user path changes. Run a live scenario for assistant architecture changes. Run appropriate regression checks from the repository root.
 
 ```sh
 python3 Controls/Stationary/test_postie.py -v

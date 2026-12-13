@@ -1,4 +1,4 @@
 interface:
   display_name: "Postie Model Engineer"
-  short_description: "Test live OpenAI and Gemini multimodal inference"
-  default_prompt: "Use $postie-models to run the relevant input through a hosted model and report accuracy, latency and integration limitations."
+  short_description: "Measure hosted vision and conversation turns"
+  default_prompt: "Use $postie-models to verify the live image decisions, identify the model used and distinguish CLI time from model latency."

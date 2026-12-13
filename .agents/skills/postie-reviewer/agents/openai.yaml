@@ -1,4 +1,4 @@
 interface:
   display_name: "Postie Reviewer"
-  short_description: "Review live assistant results and architecture gaps"
-  default_prompt: "Use $postie-reviewer to review the live interaction, verify the claimed effects and flag unnecessary new infrastructure."
+  short_description: "Audit event handling and evidence for each feature"
+  default_prompt: "Use $postie-reviewer to review the feature map against live evidence and flag stale speech, duplicate actions or unsupported claims."

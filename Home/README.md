@@ -1,5 +1,7 @@
 # Postie Home · live assistant trial
 
+[Feature map](../docs/feature-map.md) · [Event design](../docs/system-design.md#event-driven-design-review) · [Verification recipes](../.agents/skills/verify-postie/features/README.md)
+
 ## Run the vision and shopping list test
 
 Use a Mac with [uv](https://docs.astral.sh/uv/), the [Hermes CLI](https://github.com/NousResearch/hermes-agent) and a Codex account. Select **OpenAI → ChatGPT or Codex Subscription** in `hermes model` if needed. Use a vision-capable model. The tested configuration used Hermes 0.20.4, `openai-codex` and `gpt-6.3-astra`. Account configuration stays on the computer.
@@ -19,6 +21,16 @@ The first run downloads Python dependencies in an isolated environment. The [tri
 Look for two elapsed times and `OK`. The terminal prints speech decisions. No real camera, microphone, motor or speaker is used. The trial deletes the temporary list when finished. Hermes manages its own normal session history. See [the observed results and limitations](../docs/system-design.md).
 
 Omit `--live` to test the same list and visit logic with fixed decisions. This exercises real Home Assistant actions without cloud inference.
+
+## Check a delayed response
+
+The shopping test starts the visit after the images have been processed. To test a result that returns during a different visit, run the [event experiment](../.agents/skills/verify-postie/features/late-reply.md) from the repository root.
+
+```sh
+.agents/skills/verify-postie/scripts/visit_events.py --live
+```
+
+This sends two more note images through Hermes. Omit `--live` for fixed answers. Expect no offer for a stale session, visit, turn or empty desk. A matching result and its duplicate produce two candidates. The greeting replay prints the prompt once. The test uses temporary Home Assistant automations and simulated presence. No installed automation, Pi, WebSocket gateway or physical speaker is involved.
 
 ## Run the smaller tests
 

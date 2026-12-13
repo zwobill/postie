@@ -1,10 +1,59 @@
 # Postie system architecture
 
-**Decision record · December 2026 · physical baseline [v44B.15](https://github.com/zwobill/postie/tree/v44B.15)**
+**Design review · 13 December 2026** · [Product map](feature-map.md) · [Interaction design](software-architecture.md) · [Verification recipes](../.agents/skills/verify-postie/features/README.md)
 
-Use **Hermes Agent with hosted inference** for the first model-driven interaction. Reuse **Home Assistant** for household tasks that already have a native implementation. Postie owns the connection to the physical world, especially what it sees, when to speak and how to stop. Keep ROS 2 out of the first stationary experiment.
+## Event-driven design review
 
-[Run the prototype](../Home/README.md) · [Household behavior](software-architecture.md) · [Acceptance cases](acceptance.md)
+**Verdict.** Use Home Assistant Core as the household event system. Use Hermes for reasoning and conversation. Keep the decision to play speech in Postie on the Mac. This division passed an isolated experiment. The physical robot still needs the live connection between them.
+
+Two designs can react to an arrival. In the first, Hermes subscribes to the presence sensor and decides when to speak. In the second, Postie tracks visibility while Home Assistant dispatches selected work to Hermes. Choose the second. A departure must still cancel a pending greeting while an image request is in flight.
+
+[Home Assistant Core](https://contributors.home-assistant.io/architecture/core/) already stores entity state and publishes changes. Its [automations](https://www.home-assistant.io/docs/automation/basics/) support triggers, conditions and actions. The [Hermes gateway](https://hermesagent.com/docs/user-guide/messaging/homeassistant) can consume filtered state changes. Its documented reply path creates a notification. Audible conversation still needs a voice integration.
+
+| Priority | Review finding | Design correction and proof |
+| --- | --- | --- |
+| High | An arrival followed one second later by a departure produced only the arrival through the default Hermes 0.20.4 filter. A late reply could reach an empty desk. | Send loss, mute and stop directly to the host. [E1](acceptance.md#event-experiments) compares the default 30-second per-entity cooldown with zero. A faster gateway alone cannot cancel playing audio. |
+| High | Visibility alone cannot distinguish a previous visitor's result from the current one. The [shopping trial](../Home/assist_trial.py) starts its simulated visit after inference. | Tag each request with its session, visit and turn. Filter results in Home Assistant. Recheck eligibility just before speech. [E2](acceptance.md#event-experiments) covers a delayed result and a valid control. |
+| High | The same accepted result produced two candidate events. Repeating a list add can also duplicate an item. | Consume the opening prompt once in [Visits](../Home/postie_home/visits.py). Give Home Assistant the only list write. Read the list before retrying an uncertain write. [C3](acceptance.md#regression-checks) remains open for automatic recovery. |
+| Medium | Launching a new Hermes process for every note took seconds. A user may leave before Postie responds. | Greet from known state when useful. Compare a persistent session with a fresh process on the same input before committing to a voice stack. |
+
+The eligibility rule covers proactive openings. A user answering a question starts a new conversational turn. A reply to that turn need not consume a second greeting. If the user interrupts, stop playback and invalidate the previous turn. The current replay can suppress a pending line. Active playback cancellation still needs an audio test.
+
+## What the event experiment proves
+
+The [verification script](../.agents/skills/verify-postie/scripts/visit_events.py) starts two temporary automations in Home Assistant Core. Its sensor and event names are local to the experiment. They describe the proposed contract. They are not deployed entities.
+
+```mermaid
+sequenceDiagram
+    participant P as Simulated Pi and host
+    participant A as Home Assistant
+    participant H as Hermes with OpenAI
+    participant G as Postie greeting replay
+    P->>A: Desk occupied, visit 1
+    A->>H: Request via test driver, visit 1
+    P->>A: Desk empty, then occupied for visit 2
+    H-->>A: Result for visit 1 via test driver
+    Note over A: Discard old result even though desk is occupied
+    A->>H: Request via test driver, visit 2
+    H-->>A: Result for visit 2 via test driver
+    A->>G: Candidate for current visit
+    G->>G: Print one offer
+    A->>G: Same candidate repeated
+    G->>G: Remain silent
+```
+
+| Signal | Producer and meaning | Consumer |
+| --- | --- | --- |
+| `binary_sensor.postie_desk` | The test publishes occupancy plus `session`, `visit` and `turn`. | An off-to-on transition triggers `postie_request`. |
+| `postie_request` | The automation copies the three fields at arrival. | The driver associates the image decision with that original request. |
+| `postie_result` | The driver returns the original fields with `action` and `item`. | The automation requires an occupied desk, matching fields and an `add` decision. |
+| `postie_offer` | The automation emits the item, session, visit and turn for each match. | The driver observes candidates and replays greeting eligibility separately. A real bridge must carry the original fields through the final check. |
+
+**Observed with Hermes 0.20.4, OpenAI Codex and Home Assistant Core 2026.12.2.** The [live event check](../.agents/skills/verify-postie/features/late-reply.md) returned oat milk on both images in 12.57 and 12.60 seconds. The test held the first result until visit 2. It rejected stale visits, sessions, turns, a skip and an empty desk. The repeated valid result reached the candidate stage twice. The host replay printed one line.
+
+The test compresses visit timing. It injects the mismatched session, turn and skip cases. The gateway diagnostic uses an isolated adapter with a mock receiver and clock. Neither test exercises the complete Pi, gateway and audio path. Only [the shopping trial](#1-what-ran) changes a list.
+
+**When to reconsider.** If a persistent assistant still misses the interaction window, compare a streaming provider on the same tasks. Test [LiveKit turn detection and interruptions](https://docs.livekit.io/agents/logic/turns/) against the simpler voice path. Adopt it if it improves actual interruptions and response timing. Keep conversations, task execution and memory in the existing services.
 
 ## 1. What ran
 
@@ -35,25 +84,27 @@ sequenceDiagram
 | Ran out of milk made from oats, please get more | Add oat milk | One incomplete item in Home Assistant | 16.84 s | 12.90 s |
 | Already bought the milk, no more needed | Skip | The list still contains exactly one item | 11.69 s | 13.39 s |
 
-These are four Hermes CLI wall times from two successful Mac runs with Hermes 0.20.4 configured for `openai-codex` and `gpt-6.3-astra`. They include client startup, image processing and network time. They do not establish typical model latency. The account is configured on the host through [Hermes provider settings](https://hermesagent.com/docs/integrations/providers). No local model runs on the Mac.
+The design review repeated this test. The add took 12.06 seconds and the skip took 13.38 seconds. Both left one open item.
+
+These are Hermes CLI wall times from successful Mac runs with Hermes 0.20.4 configured for `openai-codex` and `gpt-6.3-astra`. They include client startup, image processing and network time. They do not establish typical model latency. The account is configured on the host through [Hermes provider settings](https://hermesagent.com/docs/integrations/providers). No local model runs on the Mac.
 
 After the two calls a fresh synthetic visit printed “Hi! Want to check the shopping list?” once. Mute and expiry each suppressed it. A built-in check-off command left zero open items. Core 2026.12.2 ran in process with a temporary configuration, real conversation and shopping list integrations, and a stubbed HTTP listener. The image test used a real hosted model. The physical camera, spoken dialogue, durable task storage, a long-lived agent session and the network link between services remain untested.
 
-**Design consequence.** Do not put a fresh CLI launch in the greeting path. Keep visit handling responsive. For a known task, offer the prompt immediately using current task state. For new visual context, measure a warm assistant session while the person is still visible. Cancel stale speech even if the task finished. The next comparison should time the same image on a warm client and through the direct provider interface when available.
+**Design consequence.** Do not put a fresh CLI launch in the greeting path. Keep visit handling responsive. For a known task, offer the prompt immediately using current task state. For new visual context, measure a warm assistant session while the person is still visible. Cancel stale speech even if the task finished. Use the same images for both measurements.
 
 ## 2. What to reuse
 
 | Component | Use now | Limit or next test |
 | --- | --- | --- |
 | [Hermes Agent](https://github.com/NousResearch/hermes-agent) | Existing assistant with model providers and tool support. One image turn works through its CLI. | Try its [session API](https://hermesagent.com/docs/user-guide/features/api-server) for follow-ups. Evaluate [memory](https://hermesagent.com/docs/user-guide/features/memory), [skills](https://hermesagent.com/docs/user-guide/features/skills) and [scheduled tasks](https://hermesagent.com/docs/user-guide/features/cron) before implementing equivalents. |
-| [Home Assistant Assist](https://www.home-assistant.io/voice_control/) | Native [shopping list](https://www.home-assistant.io/integrations/shopping_list/) and [to-do actions](https://www.home-assistant.io/integrations/todo/). It owns list state. | Prefer a standard service call for a known operation. Test the [Hermes integration](https://hermesagent.com/docs/user-guide/messaging/homeassistant) against a test instance before building a permanent bridge. Keep one writer for each action. |
+| [Home Assistant Assist](https://www.home-assistant.io/voice_control/) | Native [shopping list](https://www.home-assistant.io/integrations/shopping_list/) and [to-do actions](https://www.home-assistant.io/integrations/todo/). It owns list state. | Prefer a standard service call for a known operation. Test the [Hermes integration](https://hermesagent.com/docs/user-guide/messaging/homeassistant) over a real WebSocket before building a permanent bridge. Keep one writer for each action. |
 | [OpenClaw](https://docs.openclaw.ai/automation/cron-jobs/how-it-works) | Alternative personal assistant with native automations. | Compare on the same two cards and a follow-up if Hermes cannot deliver the needed timing or tools. Running two assistants and two schedulers would complicate the first measurement. |
 | [OpenCV](../Controls/Stationary/postie.py), SSH and macOS `say` | Reuse the existing face detector, paired Pi transport and playback. | Measure stills, a clip and speech over a real session. Use the [Reachy Mini conversation app](https://github.com/pollen-robotics/reachy_mini_conversation_app) as a reference for embodied interaction. Postie has different actuators. |
 | [Pydantic AI](../Home/postie_home/agent.py) | Keep the small, independent typed OpenAI and Gemini comparison. Pydantic also validates visit events. | No plan to build the product's assistant on this experiment or add LangGraph. Reconsider orchestration libraries only after identifying a capability missing from existing assistants. |
 
 **Two limits found in the native list test.** Repeating the same add command created duplicate open items. “What's on my shopping list?” returned an error in the tested English configuration, while `todo.get_items` returned the right list. Read service state to check uncertain writes. Do not rely on matching a success phrase. A future shared reminder can use [Local Calendar](https://www.home-assistant.io/integrations/local_calendar/) or one Hermes job according to who owns delivery.
 
-**Voice.** The current physical demo speaks fixed text. Try a real hosted voice interaction next. [Assist Satellite](https://www.home-assistant.io/integrations/assist_satellite/) already models announcements and questions on supported devices. Postie is not yet an Assist satellite.
+**Voice.** The current physical demo speaks fixed text. Try a real hosted voice interaction next. [Assist Satellite](https://www.home-assistant.io/integrations/assist_satellite/) already models announcements and questions on supported devices. Postie has no Assist Satellite integration yet.
 
 ## 3. Why ROS 2 is a separate decision
 
@@ -74,7 +125,7 @@ Keep ROS and hardware control co-located on a suitable robot-side controller whe
 
 ## 4. Integrating the real robot
 
-Keep event framing and media transfer independent. [The event validator](../Home/postie_home/visits.py) accepts ordered version 1 events up to 512 bytes. Use SSH without a pseudo-terminal for a machine stream, with diagnostics on stderr. An invalid message or gap closes the current session. Construct the next one with `armed=False` until the Pi confirms observed absence. Continue capture updates and cancellation while waiting on the assistant. See the [device contract](software-architecture.md#first-interface-to-implement).
+Keep event framing and media transfer independent. [The event validator](../Home/postie_home/visits.py) accepts ordered version 1 events up to 512 bytes. Use SSH without a pseudo-terminal for a machine stream, with diagnostics on stderr. Malformed input or a sequence gap closes the session. A duplicate sequence or another session’s message is ignored. Construct the next one with `armed=False` until the Pi confirms observed absence. Continue capture updates and cancellation while waiting on the assistant. See the [device contract](software-architecture.md#first-interface-to-implement).
 
 For the first real camera test, photograph the two test notes on the desk. Associate each image with the active visit and capture time. Measure time to first useful output with the USB camera on Pi 3B and Hermes on the Mac. Compare the model decision with the resulting list. Then try a voice follow-up in the same session. Give stop and visibility changes priority over delayed output.
 

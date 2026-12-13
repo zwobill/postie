@@ -9,6 +9,7 @@ Own the Pi side of [the current experiment](../../../AGENTS.md). Start with the 
 
 - Use the existing Pi 3B and USB camera before requiring new hardware. Provide stills, sampled frames, a clip or audio to the chosen OpenAI or Gemini integration when useful. A visit event can accompany media. Report actual format, dimensions, cadence, timestamps and delivery time.
 - Keep the 1 GB Pi responsive. Drop obsolete frames, bound buffering and release the device on stop. Measure processing delay, memory and missed frames on real hardware when available. Label replayed data.
+- Keep `seq` for packet order. Carry `session` and `visit` with captured media. Leave `turn` assignment to the host. Deliver loss and stop independently of the filtered Hermes feed. Use the [greeting recipe](../verify-postie/features/greeting.md) to distinguish Pi observations from Mac replay.
 - Preserve visit timing. A capture gap cannot establish departure. Test duplicate events, stale input and reconnects. Keep machine messages distinct from diagnostics.
 - Keep [drive.py](../../../Controls/drive.py) separate. Retain physical limits, the watchdog and supervised test mode. Read [the wiring review](../../../Checks/Wiring.txt) for drive changes. Do not start a motor during a conversation test.
 

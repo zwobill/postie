@@ -1,4 +1,4 @@
 interface:
   display_name: "Postie Architect"
-  short_description: "Validate Postie with existing assistants and cloud AI"
-  default_prompt: "Use $postie-architect to choose a reusable assistant and define a live test of the proposed interaction."
+  short_description: "Design event ownership and test the next interaction"
+  default_prompt: "Use $postie-architect to trace one successful and one stale turn through the proposed architecture and choose the smallest integration test."

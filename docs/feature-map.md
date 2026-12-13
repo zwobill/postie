@@ -1,0 +1,32 @@
+# Postie feature map
+
+[How Postie decides to speak](software-architecture.md) · [Design review](system-design.md) · [Verification recipes](../.agents/skills/verify-postie/features/README.md) · [Acceptance cases](acceptance.md)
+
+**Current milestone.** Can Postie notice a useful opportunity, do the requested task and avoid interrupting at the wrong time? A real hosted image and list trial works on the Mac. Connecting it to the Pi and to live conversation remains the main gap.
+
+## What a person can try
+
+Each feature links to its entry points, commands and expected observations. The owner is the project skill responsible for changes.
+
+| Outcome | What runs today | Evidence limit | Owner |
+| --- | --- | --- | --- |
+| [Hear a greeting on arrival](../.agents/skills/verify-postie/features/greeting.md) | USB camera on Pi 3B, OpenCV and Mac speech over SSH | V1 to V3 cover replay and detector logic. Verify sound and timing on the desk. | [Device](../.agents/skills/postie-device/SKILL.md) |
+| [Add a grocery from a note](../.agents/skills/verify-postie/features/shopping.md) | Hermes reads two generated images through OpenAI. Home Assistant adds oat milk once and checks it off. | A1 uses real inference and a temporary list. A2 prints a prompt for a simulated arrival. | [Models](../.agents/skills/postie-models/SKILL.md) for vision, [Home](../.agents/skills/postie-home/SKILL.md) for the action |
+| [Avoid a late greeting](../.agents/skills/verify-postie/features/late-reply.md) | A temporary Home Assistant automation filters delayed results. Postie suppresses a repeated opener. | E1 tests the filter in isolation. E2 combines real image calls with controlled event order and simulated presence. | [Home](../.agents/skills/postie-home/SKILL.md) |
+| [Ask a typed question](../.agents/skills/verify-postie/features/question.md) | Independent OpenAI or Gemini text command with optional preview | C1 and C2 use mock transports. Each direct live route requires its own account key. | [Models](../.agents/skills/postie-models/SKILL.md) |
+| [Inspect or preview the kit](../.agents/skills/verify-postie/features/kit.md) | Assembly and wiring guides, projection cards, drive dry run and simulated motor tests | K1 covers files, previews and simulation. Physical fit, power and stopping still require a bench. | [Device](../.agents/skills/postie-device/SKILL.md) |
+
+## What to prove next
+
+| Order | User outcome | Missing capability and exit test | Owner |
+| --- | --- | --- | --- |
+| 1 | Postie notices a real task | A3. Send a current camera observation with the correct visit. Test a useful note and an unrelated object. | Device and Models |
+| 2 | Postie speaks at the right moment | E3. Keep a live visit fresh while Hermes works. Leave after the offer is queued. Hear no late words. | Home and [Experience](../.agents/skills/postie-experience/SKILL.md) |
+| 3 | A family member can answer or interrupt | A4. Continue one assistant session, correct a list item by voice and interrupt playback. Compare LiveKit with the simpler path. | Experience and Home |
+| 4 | A request takes effect once | C3. Lose the acknowledgement after a successful write. Reconcile the actual list before retrying and verify one item. | Home |
+
+The [architect](../.agents/skills/postie-architect/SKILL.md) owns platform decisions. [Verify Postie](../.agents/skills/verify-postie/SKILL.md) collects evidence. The [reviewer](../.agents/skills/postie-reviewer/SKILL.md) checks that the product claim matches the evidence.
+
+## Later milestones
+
+Evaluate ongoing memory and scheduling in the existing assistant when a concrete household task needs them. A future home computer can host inference. Test full offline use then. Motion, automatic projection and a moving head remain separate hardware work. The frozen 44B.15 head is fixed.

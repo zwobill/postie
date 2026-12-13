@@ -1,0 +1,25 @@
+#!/bin/bash
+set -eu
+if [[ $# -lt 2 || ! $1 =~ ^[a-z0-9-]+$ ]]; then
+    echo "Usage: record feature-id command [args ...]" >&2
+    exit 2
+fi
+umask 077
+base="${XDG_STATE_HOME:-$HOME/.local/state}/postie/verification"
+mkdir -p "$base"
+run=$(mktemp -d "$base/$1.XXXXXXXX")
+shift
+{
+    date -u '+%Y-%m-%dT%H:%M:%SZ'
+    git rev-parse HEAD
+    git status --short
+    printf '%q ' "$@"
+    printf '\n'
+} > "$run/command"
+echo "Evidence $run"
+status=0
+"$@" > "$run/stdout" 2> "$run/stderr" || status=$?
+echo "$status" > "$run/exit"
+cat "$run/stdout"
+cat "$run/stderr" >&2
+exit "$status"

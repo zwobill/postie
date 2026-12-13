@@ -7,6 +7,7 @@ description: Select existing assistants, define Pi, host and model responsibilit
 
 Read [the current milestone](../../../AGENTS.md) and [the stack decisions](../../../docs/system-design.md). Begin with one interaction someone would want in their home. Name the uncertainty the test will resolve.
 
+- Use [the feature map](../../../docs/feature-map.md) to locate the current owner. Compare the proposed path with [the two event designs](../../../docs/system-design.md#event-driven-design-review). Trace one valid turn and a result that reaches the wrong visit. Mark temporary automations and untested transport explicitly.
 - Start with a working assistant. Compare native support for the task, available tools, actual integration effort, latency and reliability. Show a concrete gap before adding a planner, prompt framework, scheduler, task store or memory service. Keep one owner for each action.
 - Trace capture on the Pi, coordination on the Mac, OpenAI or Gemini inference, the assistant action and the robot’s response. Use photos, video or audio directly when useful. State which components run today and which ones are simulated.
 - Specify one live success case and one realistic failure, such as a person leaving before a slow reply. Measure time to first useful output and verify the effect independently of the model’s claims.

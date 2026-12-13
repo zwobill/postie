@@ -1,58 +1,74 @@
-# Software design for a family-owned Postie
+# When Postie should speak first
 
-[Current goal](../AGENTS.md) · [Stack and ROS 2 decisions](system-design.md) · [Run the prototype](../Home/README.md) · [Test scenarios](acceptance.md)
+[Product feature map](feature-map.md) · [Architecture review](system-design.md#event-driven-design-review) · [Try the experiment](../Home/README.md) · [Acceptance cases](acceptance.md)
 
-## What the family should experience
+A person sits down at the desk. There is a grocery note in view. Postie has one opportunity to make a useful offer. If the person walks away before the answer comes back, Postie should stay quiet. The next visitor should hear nothing about the previous visit.
 
-Someone walks up to the desk. Postie notices them, sees a note asking for more groceries and offers something useful. “Looks like we’re out of oat milk. Want me to add it?” They can answer normally, ignore the offer or walk away. Postie should remember what happened when the conversation continues. Repeating a greeting on every frame would spoil the experience.
+## Two ways to help
 
-Validate that interaction with real OpenAI or Google Gemini inference today. Test the sense of timing, the quality of the response and whether the requested action actually happened. The family-owned offline installation is a future milestone.
+**An existing task.** The shopping list already contains an item. At the start of a visit Postie can ask, "Hi! Want to check the shopping list?" It can use the current list state immediately. A new model call would delay a decision we can already make.
 
-## What works and what remains separate
+**A new observation.** The camera shows an empty carton. That alone does not establish that someone wants more milk. Hermes can suggest a question. Postie should ask only while the observation is relevant. A reply such as "Yes, get two" should continue that conversation and update the list once. This interaction still needs a real camera and two-way voice.
 
-| Part | Implemented | Still to demonstrate |
-| --- | --- | --- |
-| [First hello](../Controls/Stationary/Read%20me.md) | Pi 3B watches the USB camera. The Mac launcher speaks a fixed phrase over an SSH session. | A real view and spoken reply reaching the same assistant session |
-| [Live assistant experiment](../Home/assist_trial.py) | Two rendered notes go through Hermes and hosted OpenAI vision. Home Assistant maintains a temporary shopping list. A simulated visit produces a printed offer. | A real room, changing views, multiple turns, persistent tasks and speech |
-| [Visit policy](../Home/postie_home/visits.py) | Replayed events control one greeting, mute, loss of visibility, expiry and reconnects. | Structured Pi events and interruptible speech while inference is running |
-| [Provider experiment](../Home/postie_home/agent.py) | Separate typed OpenAI or Gemini question using Pydantic AI. Request tests use simulated transports. | A working API account for any direct route being evaluated |
-| [Drive](../Controls/drive.py) | A separate supervised motor pulse | Physical bench measurements before any change to motion control |
+The [current image trial](../Home/assist_trial.py) uses an explicit written request to restock. It adds one item before the simulated arrival. The model reads a second note and skips another add. A skip leaves the existing item alone. Neither a spoken confirmation nor an inferred need has been tested.
 
-The image test uses a written request that already asks for more milk. It tests the action before a later visit. The spoken offer in the opening scenario, including the person's answer, is proposed behavior.
-
-## Division of work
+## Proposed event flow
 
 ```mermaid
 flowchart LR
-  P["Pi • camera and presence"] --> H["Mac • visit timing and speech"]
-  H -->|text, image, audio or clip| A["Existing assistant • Hermes"]
-  A <-->|inference| L["OpenAI or Google Gemini"]
-  A -->|task or response| H
-  H <-->|action and observed state| T["Home Assistant • household tools"]
-  H --> S["Voice or display"]
+    Pi["Pi 3B · USB camera"] -->|visit events| P["Postie on the Mac · active visit"]
+    P -->|arrival or departure| HA["Home Assistant Core · events and household state"]
+    HA -->|known task| G["Postie · final speech decision"]
+    HA -->|selected observation| H["Hermes · assistant session"]
+    Pi -.->|frame via Mac| H
+    H <-->|hosted inference| M["OpenAI today · Gemini alternative"]
+    H -->|task proposal| HA
+    HA -->|verified result or offer| G
+    P -->|visibility, mute, stop| G
+    G -->|speak once| V["Voice · LiveKit candidate"]
+    V -.->|follow-up| H
+    V -.->|interruption| G
 ```
 
-The diagram shows the intended full interaction. The Pi uses its 1 GB of RAM for capture and device work. The Mac runs clients and plays speech. Neither runs an LLM. Keep a camera event lightweight for timing, and attach a still or stream media separately when the task needs it. Test actual model support before choosing a live video or audio transport.
+This is the target. Today the Pi launcher, image trial and [event experiment](../.agents/skills/verify-postie/features/late-reply.md) run separately. The Mac hosts the client software. The model runs in the cloud.
 
-Hermes can carry the conversation and select a task. Start with native assistant capabilities for tools, history, scheduling and memory. Home Assistant owns shared state such as the shopping list. Postie supplies the physical context, decides when to start or stop talking and checks the result of each action. Avoid duplicating any of those stores or loops.
+| Component | Decision it owns | Keep outside it |
+| --- | --- | --- |
+| Pi | Determine when a stable visit starts and when continuous observed absence ends it. Report loss of visibility immediately. | Model inference and household actions |
+| Postie on the Mac | Track the current device session, visit and conversational turn. Start or cancel speech. | A second scheduler or list store |
+| Home Assistant Core | Hold household state, select relevant triggers and execute supported actions. Read back the result. | Per-frame vision and the final speaker decision |
+| Hermes | Interpret a selected observation, propose a useful action or silence, and keep the conversation coherent. | Drive commands and a second write to the same list |
+| Voice transport | Deliver audio, detect interruptions and report playback state. Compare LiveKit with a simpler voice path. | Authority to revive cancelled speech |
 
 ## First interface to implement
 
-[Visit](../Controls/Stationary/postie.py) observes a frontal face for at least one second and three detections. A group counts as one visit. Ten seconds of observed absence rearm the detector. Long gaps cannot establish departure. The existing launcher consumes human-readable lines. Start by adding an opt-in structured stream over SSH while retaining the launcher.
+The [Pi demo](../Controls/Stationary/postie.py) requires at least three detections spanning one second. It counts a group as one visit. It waits for ten observed empty seconds before rearming. The [Mac launcher](../Controls/Stationary/Start%20Postie.command) receives the greeting over SSH and speaks it on the Mac. A photograph can trigger the detector.
+
+The [host replay](../Home/postie_home/visits.py) already accepts the following message. The Pi still needs a structured output mode.
 
 ```json
 {"v":1,"session":"demo-7","seq":12,"visit":3,"event":"arrived"}
 ```
 
-- Assign a fresh session on connection. Increment `seq` once per event. Keep machine messages separate from diagnostics. A visit number is local to that session.
-- `arrived` makes a greeting eligible. `visible` refreshes visibility. `lost` suppresses a pending greeting. `departed` follows observed absence. `stopped` and disconnect cancel pending work. Wait for a confirmed empty interval on reconnect.
-- Refresh once per second to start. The replay expires visibility after two seconds without an update. Measure this on hardware. Continue processing visibility and interruptions while a cloud call runs. A reply that returns after a departure should never start talking to an empty desk.
-- Associate media with the current visit and capture time. Send a useful frame or clip to the hosted model. Keep binary data outside the 512-byte event format. Drop obsolete frames instead of building a backlog.
-- If a task completes while the person walks away, keep the actual action result and drop the old speech. Before retrying an uncertain write, read the list. Repeated adds can create duplicate entries.
+| Input | Effect on a proactive greeting |
+| --- | --- |
+| `arrived` | Open one opportunity for a new, armed visit. |
+| `visible` | Refresh the two-second visibility deadline. Never reopen a consumed or expired opportunity. |
+| `lost` | Drop the pending greeting immediately. A glance back during the same visit does not rearm it. |
+| `departed` | End the visit after observed absence and rearm the next one. Camera stalls do not count as absence. |
+| `stopped`, disconnect or sequence gap | Close the session. Start a new session disarmed until the Pi confirms an empty interval. |
+| Mute or interruption | Drop pending speech. The target voice path must also stop active playback. |
 
-## What to build next
+Give each connection a fresh `session`. The Pi increments `seq` for each message. The sequence number orders sensor updates. It changes while a model is thinking, so matching replies by sequence number would discard useful answers.
 
-1. **Measure the interaction.** Run the live image trial. Measure capture, assistant startup, first useful output, list update and speech start separately. Try a persistent assistant session to reduce startup time. Reuse the same notes to compare results.
-2. **Make the robot see the task.** Replace the rendered card with a Pi camera image. Vary lighting, distance and whether the note actually asks for something. Compare a still with a short clip if motion matters.
-3. **Make it conversational.** Bring the camera, visit stream and assistant together on the Mac. Start with a prompt tied to the current scene. Continue the same conversation through a reply and a verified action. Interrupt midway, leave and return. Measure whether the behavior feels welcome.
-4. **Move inference home later.** Revisit the model endpoint and local speech on capable household hardware. A DGX Spark–class computer in 2027–2028 is a planning example. Test fully offline operation at that stage. The present prototype can depend on the internet.
+For the proposed integration, the host assigns a `turn` within the visit. Carry `(session, visit, turn)` with each request and result. A new turn can supersede an older one during the same visit. A reconnect can reuse a visit number. These identifiers describe the interaction and do not identify a person.
+
+Keep the fast path for loss, mute and stop independent of Hermes. Refresh visibility once a second to start. Send media separately from the 512-byte event. If an observation becomes obsolete, discard the pending offer. A completed list write stays completed, even when speech is cancelled.
+
+## Next experiment on the desk
+
+1. Use a USB camera image of the two grocery notes and an unrelated object. Vary distance and lighting. Compare the decisions with [A1](acceptance.md#current-milestone).
+2. Keep the assistant session running. Measure capture, first useful response, verified list update and audible playback separately. Compare with the fresh CLI calls in [the recorded trials](system-design.md#1-what-ran).
+3. Interrupt mid-sentence and leave while a reply is pending. Return for another visit. Check for silence, duplicate items and stale speech. A different person can enter without the detector ending a visit. Test that limitation explicitly.
+
+A family-owned computer can eventually replace hosted inference and speech services. Run the same interactions with the internet disconnected at that stage. Neither the Pi nor the current Mac needs a local LLM.

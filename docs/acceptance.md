@@ -1,6 +1,6 @@
 # Postie acceptance scenarios
 
-The current question is whether Postie can see what is happening, use an existing assistant to help and speak at the right moment. Test real hosted inference for the model-dependent parts. Report the actual provider, model, input, observed result, wall time and any simulated steps. See [commands](../Home/README.md) and [measured results](system-design.md).
+The current question is whether Postie can see what is happening, use an existing assistant to help and speak at the right moment. Test real hosted inference for the model-dependent parts. Report the actual provider, model, input, observed result, wall time and any simulated steps. Use the [feature map](feature-map.md) to find the owner and the [verification recipes](../.agents/skills/verify-postie/features/README.md) to run a case. See [measured results](system-design.md).
 
 ## Current milestone
 
@@ -10,6 +10,16 @@ The current question is whether Postie can see what is happening, use an existin
 | A2 | Start a simulated visit with the list pending. Repeat the decision, mute and retry on a stale visit. | One printed offer on a fresh visit. No repeated, muted or expired offer. Passed in the same trial. |
 | A3 | Show the corresponding physical notes to the Pi camera at different distances and light levels. Include an unrelated object. | Record capture quality, model decision, actual action, time to first response and incorrect offers for each case. Still requires hardware. |
 | A4 | In one live session ask what is on the list, correct an item and interrupt playback. Leave before another reply returns. | Check task state, follow-up context, time to silence and stale speech. Measure startup separately from the next turn. Pending. |
+
+## Event experiments
+
+Run the [event and gateway recipes](../.agents/skills/verify-postie/features/late-reply.md). The automations live only in the verification skill.
+
+| ID | Experiment | Evidence |
+| --- | --- | --- |
+| E1 | Send an arrival and departure for the same entity one simulated second apart. Compare the default Hermes 0.20.4 filter with zero cooldown. | Default forwarded only the arrival. Zero forwarded both. This reproduces a failure mode in the installed adapter without a network connection. |
+| E2 | Deliver a result for visit 1 during visit 2. Vary the session and turn separately. Replay a current result twice and deliver it again at an empty desk. | Only the two current deliveries emit candidates. Each preserves the request fields. The host replay prints one prompt. The negative cases stay quiet. Hosted image calls and temporary Core run for real. The test controls delivery order. |
+| E3 | In the connected system, keep visibility current during inference. Then leave, mute or supersede the turn between the offer and audio playback. | Pending. Verify the final check at the speaker. Include a positive control that produces audible words. Confirm that a completed list change survives cancelled speech. |
 
 ## Regression checks
 
@@ -21,6 +31,7 @@ The current question is whether Postie can see what is happening, use an existin
 | F1 | Lose the host connection, receive malformed input or return from inference late | Discard stale output. Drive remains independent of model text. |
 | C1 | Exercise the optional direct text adapter for both providers with mock transports | One request to the requested endpoint. No second submission. Optional preview can cancel the call. |
 | C2 | Delay, cancel or return malformed data from the text provider | A failed or interrupted turn produces no fabricated success. |
+| K1 | [Check the frozen kit](../.agents/skills/verify-postie/features/kit.md), browser previews and unpowered drive | Every checksum matches. Card selection and blanking work. The dry run explicitly reports no hardware access. These checks cannot prove physical fit or stopping. |
 | C3 | Check the list after an uncertain write | Read current state before any retry. The built-in add action can create duplicates. Automatic recovery has yet to be tested. |
 
 [Visit tests](../Controls/Stationary/test_postie.py), [drive tests](../Controls/test_drive.py) and [host tests](../Home/test_home.py) cover parts of these cases. They cannot establish physical timing, real inference quality or the usefulness of a conversation.

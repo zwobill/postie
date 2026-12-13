@@ -1,4 +1,4 @@
 interface:
   display_name: "Postie Home Runtime Engineer"
-  short_description: "Connect cloud conversation to real household actions"
-  default_prompt: "Use $postie-home to connect the assistant to a household action and verify the effect and interruption behavior."
+  short_description: "Route household events and suppress late replies"
+  default_prompt: "Use $postie-home to trace a delayed Hermes result through Home Assistant and verify only the correct visit gets an offer."

@@ -1,4 +1,4 @@
 interface:
   display_name: "Postie Interaction Designer"
-  short_description: "Test when Postie should speak and what it should say"
-  default_prompt: "Use $postie-experience to design a proactive interaction and judge the timing and usefulness of the live response."
+  short_description: "Design proactive offers, follow-ups and interruptions"
+  default_prompt: "Use $postie-experience to describe the first useful line, a follow-up and the point where Postie should stop talking."

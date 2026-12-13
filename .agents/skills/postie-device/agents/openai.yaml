@@ -1,4 +1,4 @@
 interface:
   display_name: "Postie Device Engineer"
-  short_description: "Connect Pi capture to the live assistant"
-  default_prompt: "Use $postie-device to test Pi capture and delivery to the assistant and report device timing and limitations."
+  short_description: "Check camera observations, visit timing and device I/O"
+  default_prompt: "Use $postie-device to check arrival, loss and reconnect behavior on the Pi path and label what was simulated."
