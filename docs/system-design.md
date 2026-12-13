@@ -4,7 +4,7 @@
 
 ## Event-driven design review
 
-**Verdict.** Home Assistant Core owns household events and actions. Hermes retrieves memories and selects skills. Postie on the Mac tracks what was actually said and when to speak. [How the Home agent follows a topic](home-agent.md) explains how these roles fit together. The physical robot still needs the live connection between them.
+**Verdict.** Home Assistant Core owns household events and actions. Postie on the Mac tracks what was actually said and when to speak. Keep the [assistant runtime replaceable](#how-replaceable-is-hermes). Use Hermes for experiments that require retrieval and skill editing. Test small interactions with one model call first. [How the Home agent follows a topic](home-agent.md) explains how these roles fit together. The physical robot still needs the live connection between them.
 
 Two designs can react to an arrival. In the first, Hermes subscribes to the presence sensor and decides when to speak. In the second, Postie tracks visibility while Home Assistant dispatches selected work to Hermes. Choose the second. A departure must still cancel a pending greeting while an image request is in flight.
 
@@ -138,6 +138,30 @@ Both task revisions also fixed their teaching examples, excluded from these coun
 The first round took about 185 seconds for 24 agent turns including startup. A seven-turn follow-up with temporary Home Assistant Core 2026.12.2 took about 54 seconds. Postie clarified an ambiguous request, added one barista oat milk item, skipped a repeated observation given the real list readback and answered Maple Desk without changing the list. Rerunning all eight examples took about 52 seconds. All passed and the selected skills were byte-identical. This shows retention across fresh profiles using explicit files. It does not measure months of learning.
 
 Keep this work off the live conversation path. The [next comparison](home-agent.md#recursive-skill-improvement) needs harder tasks across more domains, repeated independent trials and fresh cases. The robot, microphones, household inbox and normal Hermes profile were outside the test.
+
+### How replaceable is Hermes?
+
+**Decision · 13 December 2026.** Keep Hermes available as a provider of search, skill discovery and editing. For a short reply where Postie already has the relevant context, start with a single model call. The [topic trial](../Home/README.md#compare-runtimes) can switch with one flag. Run one runtime at a time. No additional router, scheduler or memory service is needed to make this choice.
+
+We compared the same six decisions on the Mac using hosted OpenAI `gpt-6.3-astra`, temporary Core 2026.12.2 and synthetic household events. A second scenario loaded the saved Hermes revisions and repeated the milk observation after the write. All paths clarified the ambiguous reply, added barista oat milk once, returned Maple Desk and skipped the extra reminder when tested.
+
+| Runtime and context | Six decisions | With learned procedures and a seventh decision |
+| --- | ---: | ---: |
+| Hermes 0.20.4 with skill lookup and history search | 37.3 s | 51.6 s |
+| Hermes 0.20.4 with all context in the request | 19.4 s | 23.1 s |
+| Freehand 0.1.2 with the same request | 13.5 s | 16.0 s |
+
+Times cover each complete test including fresh client startup per turn and list verification. One run per cell. A repeat of the first cell took 35.5 s and reported two model calls per turn. In both inline runs each turn used one call and no tools. The [shared task](../Home/topic_trial/short_prompt.py) contained 195 words of instructions including both skill bodies, or 258 with the revisions, plus four facts and the turn. Each runtime added its own system instructions. Freehand ran with the Hermes interpreter path set to a nonexistent file.
+
+Removing mandatory lookups saved more time here than changing the client. Even the Hermes inline run spent about 7.8 s of its 19.4 s outside the measured agent turns. These are small cold runs. They measure feedback time for a developer running this test, not engineering hours or the latency of a warm voice session. [Microsoft's Freehand research](https://arxiv.org/abs/2612.02442v2) motivates testing how much procedure to prescribe. Our experiment did not test its autonomous tool use or context management.
+
+| Dependency | Current risk and decision |
+| --- | --- |
+| Events, list writes, device and speech | Low. The runtime proposes an action and value. The existing host and Core keep event IDs, actual effects and eligibility. The gateway diagnostic still missed a rapid departure. Keep loss on the direct path. |
+| Conversation and vision | Moderate. [Hermes internals](../Home/topic_trial/recall.py) include `AIAgent`, `SessionDB`, tool traces and profile setup. The separate [image trial](../Home/assist_trial.py) launches the Hermes CLI. Only the text decision path was switched. Keep named tool checks in capability tests. |
+| Lasting memory, pending commitments and learning | Highest future cost. Selected Markdown procedures transferred unchanged. Creating revisions still uses `skill_manage`. Real family history, job scheduling and recovery across runtimes have no migration evidence. Keep corrections and task references exportable alongside their source and time. Treat runtime indexes as rebuildable. |
+
+**Next decision.** Start a conversation with one runtime, correct an earlier preference, restart with the other and introduce an unrelated event. Require the new preference, one verified effect and no stale reply without handing the model a curated history. Compare warm time, missed context and work to add one unfamiliar capability. Favor Hermes where its native tools save implementing retrieval or materially improve outcomes. Retire a dependency when the smaller path passes the same test with less work. Repeat on a future household model before carrying over today's choice.
 
 ## 2. What to reuse
 

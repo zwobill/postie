@@ -35,6 +35,8 @@ def run_agent(request, root, runtime, model):
     from tools.skills_tool import skills_list
 
     editing = request.get("edit")
+    inline = request.get("inline")
+    toolsets = ["skills"] if editing else ["skills", "session_search"]
     installed = {}
     for name in request["packs"]:
         target = root / "skills" / name
@@ -63,14 +65,16 @@ def run_agent(request, root, runtime, model):
             skip_context_files=True,
             skip_memory=True,
             skip_background_review=True,
-            enabled_toolsets=["skills"] if editing else ["skills", "session_search"],
+            enabled_toolsets=[] if inline else toolsets,
             quiet_mode=True,
             max_iterations=7,
         )
         try:
             started = time.monotonic()
-            prompt = EDIT if editing else PROMPT
-            result = agent.run_conversation(prompt + json.dumps(request["turn"]))
+            prompt = inline
+            if prompt is None:
+                prompt = (EDIT if editing else PROMPT) + json.dumps(request["turn"])
+            result = agent.run_conversation(prompt)
             elapsed = time.monotonic() - started
         finally:
             agent.close()
@@ -86,7 +90,8 @@ def run_agent(request, root, runtime, model):
                 if skill.get("success"):
                     viewed.append(skill["name"])
     print(
-        f"openai-codex / {model} · {elapsed:.2f}s · catalog {catalog} · {used} · read {viewed}"
+        f"openai-codex / {model} · {elapsed:.2f}s · calls={result['api_calls']} · "
+        f"catalog {catalog} · {used} · read {viewed}"
     )
     if not result["completed"]:
         raise RuntimeError("Incomplete Hermes turn")
@@ -108,7 +113,10 @@ def run_agent(request, root, runtime, model):
         ):
             raise RuntimeError(f"Expected a verified edit to {editing} alone")
         return {**trace, "candidate": updated[editing]}
-    if changed or "session_search" not in used or not viewed:
+    if inline:
+        if used or result["api_calls"] != 1:
+            raise RuntimeError("Expected a single model call without tools")
+    elif changed or "session_search" not in used or not viewed:
         raise RuntimeError("Expected read-only skill lookup and session search")
     return {**trace, "decision": json.loads(result["final_response"])}
 

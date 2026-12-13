@@ -19,19 +19,21 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
 import yaml
 from homeassistant import setup
 from learn import learn, load_selected
+from short_prompt import freehand, inline_task
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent))
 import assist_trial
 
 
-def decide(request):
+def hermes(request):
     python = os.environ.get(
         "HERMES_PYTHON", str(Path.home() / ".hermes/hermes-agent/venv/bin/python")
     )
@@ -45,6 +47,13 @@ def decide(request):
             timeout=120,
         )
         return json.loads((Path(tmp) / "result.json").read_text())
+
+
+def hermes_inline(request):
+    return hermes({"packs": [], "history": [], "inline": inline_task(request)})
+
+
+RUNTIMES = {"hermes": hermes, "hermes-inline": hermes_inline, "freehand": freehand}
 
 
 class TopicTrial(assist_trial.SharedListTrial):
@@ -122,12 +131,14 @@ class TopicTrial(assist_trial.SharedListTrial):
                 self.assertCountEqual(await self.groceries(), actual)
 
     async def check_decision(self, name, history, turn, action, value):
+        started = time.monotonic()
         result = await asyncio.to_thread(
             decide, {"packs": packs, "history": history, "turn": turn, "skills": skills}
         )
         decision = result["decision"]
-        print("Proposed", decision, flush=True)
-        self.assertIn(name, result["viewed"])
+        print(f"Decision in {time.monotonic() - started:.2f}s", decision, flush=True)
+        if decide is hermes:
+            self.assertIn(name, result["viewed"])
         self.assertEqual(decision["action"], action)
         if value is not None:
             self.assertEqual(decision["value"], value)
@@ -140,7 +151,14 @@ if __name__ == "__main__":
     available = sorted(p.parent.name for p in ROOT.glob("*/automation.yaml"))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--live", action="store_true", help="Use the installed Hermes and Codex login"
+        "--live",
+        action="store_true",
+        help="Run hosted inference with the chosen runtime",
+    )
+    parser.add_argument(
+        "--runtime",
+        choices=RUNTIMES,
+        help="Live topic trial (default hermes)",
     )
     parser.add_argument("--pack", action="append", choices=available)
     parser.add_argument(
@@ -162,6 +180,11 @@ if __name__ == "__main__":
         help="Use selected skills from a prior experiment",
     )
     options = parser.parse_args()
+    if options.runtime and not options.live:
+        parser.error("--runtime requires --live")
+    decide = RUNTIMES[options.runtime or "hermes"]
+    if options.learn and decide is not hermes:
+        parser.error("--learn uses the Hermes skill editor. Use --use to replay edits.")
     if (options.learn or options.use) and not options.live:
         parser.error("--learn and --use require --live")
     if options.lessons and not options.learn:

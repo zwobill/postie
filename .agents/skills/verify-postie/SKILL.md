@@ -30,7 +30,7 @@ hermes --version
 hermes auth status openai-codex
 ```
 
-The host tests must finish with `OK`. Only the Core experiments need Python 3.14. If missing, run `uv python install 3.14`. For `--live`, require `openai-codex: logged in` and a vision model. This checks login, not available quota. The independent text CLI needs its own API key. Run the [desk checks](features/greeting.md) before using the camera.
+The host tests must finish with `OK`. Only the Core experiments need Python 3.14. If missing, run `uv python install 3.14`. For Hermes require `openai-codex: logged in`. For [Freehand](features/topics.md#compare-runtimes) use `freehand status` instead. Check vision support for image trials. A login alone cannot establish available quota. The independent text CLI needs its own API key. Run the [desk checks](features/greeting.md) before using the camera.
 
 ## Drive
 

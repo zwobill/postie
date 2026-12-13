@@ -16,7 +16,7 @@ Postie asks, “Shall I put milk on the shopping list?” A library email arrive
 | Remember across days | Hermes [session search](https://hermesagent.com/docs/user-guide/sessions) finds past messages by full-text search. Its [bounded memory](https://hermesagent.com/docs/user-guide/features/memory) holds stable facts. | Whose preference applies and whether a more recent correction supersedes it. A shared profile does not establish speaker identity. |
 | Learn how to help | Hermes [skills](https://hermesagent.com/docs/user-guide/features/skills) supply procedures. [Tool Search](https://hermesagent.com/docs/user-guide/features/tool-search) loads eligible tool definitions on demand. Home Assistant can [expose tools over MCP](https://www.home-assistant.io/integrations/mcp_server/). | Which enabled capability fits the request, whether the inputs are complete and how to verify its effect. |
 
-Start with Hermes as the one assistant that remembers. The community [Memory integration for Assist](https://github.com/jayzuccarelli/ha-memory) is an alternative if Assist owns conversation. Running both memory stores would complicate corrections. Evaluate a [Hermes memory provider](https://hermesagent.com/docs/user-guide/features/memory-providers) if full-text search repeatedly misses paraphrases or mixes family members. Measure those failures first.
+Start with Hermes when testing retrieval. For a turn with enough context already available, [compare one call](system-design.md#how-replaceable-is-hermes) before requiring search. Preserve corrections and source references in a form a future runtime can read. The community [Memory integration for Assist](https://github.com/jayzuccarelli/ha-memory) is an alternative if Assist owns conversation. Running both memory stores would complicate corrections. Evaluate a [Hermes memory provider](https://hermesagent.com/docs/user-guide/features/memory-providers) if full-text search repeatedly misses paraphrases or mixes family members. Measure those failures first.
 
 ## How an event reaches the right topic
 
@@ -26,7 +26,7 @@ flowchart TD
     B -->|observations| C["Mac · collect context"]
     P["Pi · presence and media"] --> C
     V["Voice · question and reply"] --> C
-    C --> H["Hermes · resolve the topic"]
+    C --> H["Assistant runtime · resolve the topic"]
     R["Sessions and task state"] <-->|retrieve| H
     H <-->|discover| S["Skills and tools"]
     H -->|later| D["Keep task open"]

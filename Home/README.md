@@ -42,11 +42,23 @@ uv run --no-project --python 3.14 Home/topic_trial/run.py --pack restock --live
 uv run --no-project --python 3.14 Home/topic_trial/run.py --pack restock --pack library --live
 ```
 
-Live mode uses the installed Hermes Python environment at `~/.hermes/hermes-agent/venv/bin/python`. Set `HERMES_PYTHON` to the absolute interpreter path if different. The [helper](topic_trial/recall.py) uses Hermes 0.20.4 internals, the active OpenAI Codex login and the configured default model. It creates a temporary profile and history for each decision. Only synthetic examples enter the trial. No mailbox, camera, speaker or existing shopping list is connected.
+The default live route uses the installed Hermes Python environment at `~/.hermes/hermes-agent/venv/bin/python`. Set `HERMES_PYTHON` to the absolute interpreter path if different. The [helper](topic_trial/recall.py) uses Hermes 0.20.4 internals, the active OpenAI Codex login and the configured default model. It creates a temporary profile and history for each decision. Only synthetic examples enter the trial. No mailbox, camera, speaker or existing shopping list is connected.
 
 Check the catalog, skill reads, session searches and list readback. With the library enabled, expect separate deferred findings for milk, tea and a pickup. Expect a clarification with no list change, then one verified addition and a separate pickup answer.
 
 To add an example using the existing operations, follow the [library folder](topic_trial/library/). Put an `automation.yaml`, a runtime `SKILL.md` and `examples.yaml` in a sibling folder. The runner discovers folders when started. Select one with `--pack` or omit the option to load all. The examples supply simulated inputs and expected results. The model sees the observations, the current exchange and the skills. It retrieves prior messages through search. Expected results stay in the test runner.
+
+### Compare runtimes
+
+Run the same two topics with different ways of supplying context. The default `hermes` exercises skill discovery and session search. Both `hermes-inline` and `freehand` get the same short task text, skill bodies and four example facts up front. Each requires one model call per decision and no tool calls. Only the chosen runtime is needed.
+
+```sh
+uv run --no-project --python 3.14 Home/topic_trial/run.py --live --runtime freehand --pack restock --pack library
+```
+
+Use the [comparison recipe](../.agents/skills/verify-postie/features/topics.md#compare-runtimes) for all three runs. Freehand 0.1.2 uses its own ChatGPT sign-in with `openai-responses` and `gpt-6.3-astra`. It starts a fresh session in an empty working directory and can retain its normal session logs. The short text is the Postie task sent to each runtime. Each adds its own system instructions. No separate API key was needed here.
+
+After a learning trial, append `--use "$run/first"` to replay the selected procedures with either runtime. Creating new revisions with `--learn` still requires the full Hermes path. See [what the comparison establishes](../docs/system-design.md#how-replaceable-is-hermes).
 
 ## Try recursive skill improvement
 
