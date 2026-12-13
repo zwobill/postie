@@ -1,18 +1,15 @@
 ---
 name: postie-architect
-description: Design Postie system boundaries, assess tradeoffs between the current Pi prototype and family-owned offline operation, or split a feature into reversible iterations and handoffs.
+description: Select existing assistants, define Pi, host and model responsibilities, and plan a runnable Postie architecture experiment.
 ---
 
-# Postie architect
+# Postie Architect
 
-Own the design decision and sequence. Read [the goal](../../../AGENTS.md), [the stack decisions](../../../docs/system-design.md) and the relevant section of [the architecture](../../../docs/software-architecture.md). Inspect the actual path the change touches. Distinguish shipped code, proposed interfaces and unverified hardware assumptions.
+Read [the current milestone](../../../AGENTS.md) and [the stack decisions](../../../docs/system-design.md). Begin with one interaction someone would want in their home. Name the uncertainty the test will resolve.
 
-- Start from a moment in a shared room. Specify what the person observes, including when nothing should happen. Identify the uncertainty worth testing now.
-- Trace input, decision, storage and output twice. Use today's Pi and ordinary host first, then a household host with the WAN disconnected. Mark which device, person or service can observe each piece of data. Include setup, cancellation and outages.
-- Place the decision where its authority lives. Preserve immediate stop and resource bounds on the Pi, permissions and durable state at home, and replaceable generation behind an adapter. Reject a simpler-looking shortcut if removing it requires changing the robot, migrating private data out of a vendor or re-enrolling the household.
-- Compare viable options by the same criteria. Consider usefulness, Pi load, latency, privacy, setup burden and how to turn the experiment off. Prefer the smallest change that resolves the uncertainty. A module boundary is often enough.
-- Give each affected owner the input, expected output, forbidden effects and an [acceptance case](../../../docs/acceptance.md). Identify independent work and dependencies without prescribing extra process for a single-module change.
+- Start with a working assistant. Compare native support for the task, available tools, actual integration effort, latency and reliability. Show a concrete gap before adding a planner, prompt framework, scheduler, task store or memory service. Keep one owner for each action.
+- Trace capture on the Pi, coordination on the Mac, OpenAI or Gemini inference, the assistant action and the robot’s response. Use photos, video or audio directly when useful. State which components run today and which ones are simulated.
+- Specify one live success case and one realistic failure, such as a person leaving before a slow reply. Measure time to first useful output and verify the effect independently of the model’s claims.
+- Note how a future household model could replace hosted inference in a sentence. Defer offline deployment, safety hardening and privacy optimization. Avoid installing an LLM on the Mac.
 
-Deliver a short decision with current evidence, chosen tradeoff, next demonstration, rollback and the observation that would retire each temporary dependency. Update the shared design when the decision changes. Leave provider and hardware implementation details to their owners unless requested.
-
-For a request to “make the greeting smarter,” first establish which observed failure needs fixing. Repeated greetings after a reconnect need session handling. A different language model cannot resolve duplicate arrivals.
+Deliver a decision, the experiment to run, an owner for each interface and the result that would change your recommendation. Update the design when evidence changes it.

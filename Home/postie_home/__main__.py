@@ -1,4 +1,4 @@
-"""Run a synthetic visit replay or a single, explicitly authorized hosted question."""
+"""Run a synthetic visit replay or a single hosted question."""
 
 import argparse
 import asyncio
@@ -47,7 +47,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("demo", help="Offline simulation, no key needed")
-    hosted = commands.add_parser("ask", help="One hosted question, with preview")
+    hosted = commands.add_parser("ask", help="Send one question to the chosen provider")
+    hosted.add_argument(
+        "--preview",
+        action="store_true",
+        help="Inspect the request and confirm before sending",
+    )
     hosted.add_argument("--provider", choices=sorted(PROVIDERS), required=True)
     hosted.add_argument(
         "--model", required=True, help="Chat model ID enabled for your account"
@@ -56,12 +61,12 @@ def main():
     if args.command == "demo":
         demo()
         return 0
-    if not sys.stdin.isatty() or not sys.stdout.isatty():
-        parser.error("Use an interactive terminal for hosted consent.")
+    if args.preview and (not sys.stdin.isatty() or not sys.stdout.isatty()):
+        parser.error("Use an interactive terminal for --preview.")
     try:
-        text = input("Enter a non-sensitive test question.  ")
+        text = input(f"Question for {args.provider} ({args.model})  ")
         question = Question(args.provider, args.model, text)
-        result = asyncio.run(ask(question, approve))
+        result = asyncio.run(ask(question, approve if args.preview else None))
         print("Text reply  · ", result)
     except (ValueError, TurnError) as error:
         print("No reply  · ", error, file=sys.stderr)

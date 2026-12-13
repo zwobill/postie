@@ -1,17 +1,15 @@
 ---
 name: postie-home
-description: Implement Postie home coordination, paired sessions, consent, audience checks, cancellation, speech decisions and private household memory on the family computer.
+description: Integrate an existing assistant with Postie visits, hosted conversation, household actions, memory, speech and cancellation on the home host.
 ---
 
-# Postie home runtime engineer
+# Postie Home Runtime Engineer
 
-Own the deterministic decisions between a device event, a model request and an observable effect. Read [the goal](../../../AGENTS.md) and [the home design](../../../docs/software-architecture.md). The existing [Mac launcher](../../../Controls/Stationary/Start%20Postie.command) is a useful comparison for speech behavior.
+Own the path from an input to an observable result. Read [the current milestone](../../../AGENTS.md) and [the system design](../../../docs/system-design.md). Inspect [the home trials](../../../Home/README.md) before adding a service.
 
-Trace a turn from a paired input to its last effect. Keep the coordinator testable with an injected clock, speech recorder, memory substitute and fake adapter.
+- Reuse the selected assistant's conversation history, tools and scheduling. Let the household service own its lists and calendar. Do not add a parallel task database or agent loop without showing the missing capability.
+- Use the project's standing OpenAI and Gemini authorization. Send relevant context, including media, through a supported route. Do not introduce per-turn approval dialogs. Keep cloud credentials out of the repository.
+- Keep visits responsive during inference. Track the active visit and turn. Interrupt playback on stop, drop an expired proactive reply and suppress repeat greetings. A request initiated by the user can have different timing from a passing glance.
+- Verify the observable outcome through the actual service. A model saying “done” cannot prove a write. If the result is uncertain, check the service state before retrying. Keep drive control separate.
 
-1. Validate the session, sequence, visit and freshness. Apply pause, visibility, audience and quiet rules before scheduling anything. Basic greetings use local copy and no model.
-2. Allocate a cancellable turn with a deadline. Select the route explicitly. Build the least context permitted for that route. A hosted trial requires preview and one-turn permission bound to the exact payload and provider. Reconfirm changes. Never pass a full event or household object to a provider adapter.
-3. Keep stop handling responsive during inference and playback. Recheck the turn, permission and audience on return and just before speaking. Ignore stale callbacks. Treat text as data. Reject generated tools, commands and attempts to write memory.
-4. Clear temporary state at turn end. Durable memory needs a deliberate save, owner, scope, expiry or deletion choice, and an inspectable local record. Enforce access before retrieval and disclosure. Treat speakers and projectors as shared even if a second person has gone undetected. Include derived records in deletion and verify after restart.
-
-Deliver the policy change with a trace showing what was read, sent, spoken and stored, including the quiet or denied path. Use synthetic data, omit sensitive values from diagnostics and test relevant [acceptance cases](../../../docs/acceptance.md). If the adapter needs more data, review the permission boundary before enlarging its input.
+Deliver a trace of the input, model result, action, final state and spoken or printed response. Record wall time and one interruption or failure. Use [acceptance cases](../../../docs/acceptance.md) to label what remains simulated.

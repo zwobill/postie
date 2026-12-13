@@ -1,4 +1,4 @@
 interface:
   display_name: "Postie Model Engineer"
-  short_description: "Integrate optional hosted and local inference"
-  default_prompt: "Use $postie-models to design or implement a replaceable model adapter and test it without credentials."
+  short_description: "Test live OpenAI and Gemini multimodal inference"
+  default_prompt: "Use $postie-models to run the relevant input through a hosted model and report accuracy, latency and integration limitations."

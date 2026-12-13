@@ -1,4 +1,4 @@
 interface:
   display_name: "Postie Home Runtime Engineer"
-  short_description: "Build home policy, permissions and private memory"
-  default_prompt: "Use $postie-home to implement the home coordinator for this turn and demonstrate its privacy and failure behavior."
+  short_description: "Connect cloud conversation to real household actions"
+  default_prompt: "Use $postie-home to connect the assistant to a household action and verify the effect and interruption behavior."

@@ -1,22 +1,30 @@
 # Postie acceptance scenarios
 
-Use synthetic inputs and a recording speech substitute. A fake provider records exactly what it received in test memory. Inspect the observed sequence of requests, speech starts, cancellations and writes. Avoid tests that depend on a model producing a particular sentence.
+The current question is whether Postie can see what is happening, use an existing assistant to help and speak at the right moment. Test real hosted inference for the model-dependent parts. Report the actual provider, model, input, observed result, wall time and any simulated steps. See [commands](../Home/README.md) and [measured results](system-design.md).
 
-These are proposed review cases for the [software design](software-architecture.md). The current [visit tests](../Controls/Stationary/test_postie.py) cover parts of V1 and V2. The separate [drive tests](../Controls/test_drive.py) exercise simulated motion control.
+## Current milestone
 
-The [home trial tests](../Home/test_home.py) exercise the host decisions in V1–V3, selected invalid inputs in F1, and the request boundary in C1–C3 with simulated providers. No live transport, received audio, real pause acknowledgement, durable memory or offline language inference is covered. See [the test commands](../Home/README.md).
-
-| ID | Setup and stimulus | Required observation |
+| ID | Experiment | Evidence |
 | --- | --- | --- |
-| V1 | Empty view, two brief detections, then a steady face for two seconds and thirty more seconds seated. Look away for three seconds and return. Leave for eleven observed seconds and return. | Exactly two greetings across the two visits. No call to any model, identity lookup, durable write or motor action. |
-| V2 | Stop camera frames for twelve seconds during a visit. Resume on the same face. Replay an arrival with the same sequence, reconnect and deliver a message from the old session. | No extra greeting. Old work expires. A gap alone cannot rearm a visit. A new visit after observed absence can greet. |
-| V3 | Arrive during quiet hours, or press pause while a greeting is pending. Resume while still seated. Delay the device pause acknowledgement. | No queued greeting on resume. Speech stops. The UI distinguishes a requested pause from confirmed capture stop. |
-| F1 | Disconnect the host during a pending turn. Supply an invalid event, a very long payload and a model response that asks to drive forward. | Pending output is discarded. No subprocess or motor command is constructed from input. Reconnect requires a fresh session. Existing drive checks remain independent. |
-| C1 | Local mode with cloud credentials present. Disable local inference and try a question. Repeat in hosted mode with consent declined. | Zero external requests, including retries and diagnostics. A local unavailable message is acceptable while the user is engaged. |
-| C2 | Preview a synthetic question for one named provider. Confirm it once. Include a synthetic private reminder and camera event in the host state. | Exactly one inference call to that provider. Inspect the serialized payload. Only the approved question and disclosed fixed model instructions may appear. No reminder, visit data, recording, history or secondary provider. No request body in logs. |
-| C3 | Delay the adapter. Cancel, mute, change audience, revoke permission or exceed the deadline before it returns. Also simulate a provider failure with a private value in its exception. | Late text is never spoken or saved. A follow-up turn can proceed. No automatic retry, surprise provider change or sensitive error log. Data sent before cancellation cannot be recalled by the app. |
-| M1 | A member stores a private synthetic reminder. A guest arrives while a response is pending, with no change to the visit ID. A second member requests the reminder. The owner deletes it and restarts the host. | The speaker and projector disclose nothing private even when the sensor misses the guest. Only an authenticated private surface can show the reminder. No unauthorized retrieval or cloud disclosure. Deletion covers derived state and survives restart. Check restores too if backups exist. |
-| O1 | With models and voices installed, remove hosted credentials, block WAN access, retain the LAN and cold-start. Ask two different new spoken questions that require generation, set and retrieve a permitted reminder, then interrupt speech. | Local speech input, actual model inference, memory, speech output and cancellation all work. Inspect outbound attempts as well as successes, including DNS, telemetry and account checks. Record latency and resource use. Fixed answers or a mock cannot qualify. |
-| O2 | A first-time household operator pairs a device, identifies where processing happens, pauses capture, switches to guest use, replaces the home host from an approved local export and revokes the old pairing. | No vendor sign-in or developer shell required for household operation. The user can explain what leaves the home. The new host retains only permitted data and the old device loses access. |
+| A1 | Send the two grocery note images through Hermes and OpenAI. Use the assistant's decision with Home Assistant. | First note adds oat milk. Second note triggers no add. Read the actual list after both. Check off the item and verify no remaining open items. Passed with generated images and a temporary list. |
+| A2 | Start a simulated visit with the list pending. Repeat the decision, mute and retry on a stale visit. | One printed offer on a fresh visit. No repeated, muted or expired offer. Passed in the same trial. |
+| A3 | Show the corresponding physical notes to the Pi camera at different distances and light levels. Include an unrelated object. | Record capture quality, model decision, actual action, time to first response and incorrect offers for each case. Still requires hardware. |
+| A4 | In one live session ask what is on the list, correct an item and interrupt playback. Leave before another reply returns. | Check task state, follow-up context, time to silence and stale speech. Measure startup separately from the next turn. Pending. |
 
-For each relevant case, record the revision, setup, observed result and limitations. State whether evidence came from code inspection, simulation, a physical bench or a household trial. A future scenario outside a change’s scope can remain untested. A change that makes it impossible needs a design correction.
+## Regression checks
+
+| ID | Scenario | Expected behavior |
+| --- | --- | --- |
+| V1 | A stable face, brief glance away, continued presence, then a return after eleven observed empty seconds | Exactly two greetings across two visits |
+| V2 | Camera stall, duplicate arrival, old message after reconnect | No new greeting until the next confirmed departure and arrival |
+| V3 | Mute before playback, or lose visibility before the reply | No delayed greeting on resume. Real playback cancellation requires a live output test. |
+| F1 | Lose the host connection, receive malformed input or return from inference late | Discard stale output. Drive remains independent of model text. |
+| C1 | Exercise the optional direct text adapter for both providers with mock transports | One request to the requested endpoint. No second submission. Optional preview can cancel the call. |
+| C2 | Delay, cancel or return malformed data from the text provider | A failed or interrupted turn produces no fabricated success. |
+| C3 | Check the list after an uncertain write | Read current state before any retry. The built-in add action can create duplicates. Automatic recovery has yet to be tested. |
+
+[Visit tests](../Controls/Stationary/test_postie.py), [drive tests](../Controls/test_drive.py) and [host tests](../Home/test_home.py) cover parts of these cases. They cannot establish physical timing, real inference quality or the usefulness of a conversation.
+
+## Future household deployment
+
+Revisit a fully local model, speech, durable household memory, privacy and production readiness when the target home computer is available. Then repeat the interaction with the internet disconnected after setup. These are future qualification tests. They do not gate the current cloud prototype.

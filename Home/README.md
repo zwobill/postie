@@ -1,45 +1,45 @@
-# Postie Home · architecture trial
+# Postie Home · live assistant trial
 
-Use the Mac to coordinate a visit and make an optional hosted request. The Pi keeps the [existing physical demo](../Controls/Stationary/Read%20me.md). These two trials run separately. The home trial never touches the camera, microphone, speaker, GPIO or wheels.
+## Run the vision and shopping list test
 
-## Run a local simulation
+Use a Mac with [uv](https://docs.astral.sh/uv/), the [Hermes CLI](https://github.com/NousResearch/hermes-agent) and a Codex account. Select **OpenAI → ChatGPT or Codex Subscription** in `hermes model` if needed. Use a vision-capable model. The tested configuration used Hermes 0.20.4, `openai-codex` and `gpt-6.3-astra`. Account configuration stays on the computer.
 
-From the repository root with [uv](https://docs.astral.sh/uv/) installed, fetch the pinned Python packages once. This installs no model weights.
+From the repository root run
+
+```sh
+uv run --no-project --python 3.14 Home/assist_trial.py --live
+```
+
+The first run downloads Python dependencies in an isolated environment. The [trial](assist_trial.py) sends two generated PNG notes to OpenAI via Hermes using the configured account. This consumes hosted usage. It starts selected Home Assistant Core components in process with a temporary list and a stubbed HTTP listener. It needs no Pi, installed Home Assistant service, local model or access to an existing household list.
+
+1. The first note asks for more milk made from oats. Hermes should infer **oat milk**. The trial passes that item to the built-in Assist shopping list command and checks the item through `todo.get_items`.
+2. The second note says no more is needed. The model should skip the add. The list must still have exactly one open item.
+3. A fresh simulated visit gets “Hi! Want to check the shopping list?” once. Mute and expiry each produce silence. A check-off command leaves zero open items.
+
+Look for two elapsed times and `OK`. The terminal prints speech decisions. No real camera, microphone, motor or speaker is used. The trial deletes the temporary list when finished. Hermes manages its own normal session history. See [the observed results and limitations](../docs/system-design.md).
+
+Omit `--live` to test the same list and visit logic with fixed decisions. This exercises real Home Assistant actions without cloud inference.
+
+## Run the smaller tests
+
+The separate Python 3.12 host project uses the pinned lockfile. From the repository root run
 
 ```sh
 cd Home
 uv sync --frozen --python 3.12
+.venv/bin/python -m unittest -v
 .venv/bin/python -m postie_home demo
 ```
 
-Look for two greetings, at 1 and 17 simulated seconds. A lost face and quick return share one visit. The second part runs a Pydantic AI agent with a fixed test response to a paper-airplane question. It needs no API key or network. This demonstrates coordination and the framework call path. It does not demonstrate LLM inference.
+The replay should greet at 1 and 17 simulated seconds. A fixed model reply and mock transports cover the separate Pydantic AI experiment. These tests require no paid API.
 
-## Try a hosted question deliberately
+## Compare a direct text request
 
-Use a private interactive terminal. Choose one provider and a Chat Completions model ID enabled for your account. Put only that provider's key into the process environment through your secret manager. Use the placeholder below for the model ID only. Never put a key in a command argument, Git, the Pi, a question or a screenshot.
-
-| Provider | Environment variable | API |
-| --- | --- | --- |
-| OpenAI | `OPENAI_API_KEY` | [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create/) |
-| Google Gemini | `GEMINI_API_KEY` | [Google's OpenAI-compatible endpoint](https://ai.google.dev/gemini-api/docs/openai) |
-
-From `Home/` choose **one** command after replacing the model ID.
+This optional path uses a provider API key, separate from the Hermes Codex sign-in. From `Home/`, set `OPENAI_API_KEY` or `GEMINI_API_KEY` in the process environment. Choose a supported model ID from the corresponding account.
 
 ```sh
 .venv/bin/python -m postie_home ask --provider openai --model YOUR_OPENAI_MODEL_ID
 .venv/bin/python -m postie_home ask --provider gemini --model YOUR_GEMINI_MODEL_ID
 ```
 
-1. Start with a synthetic question such as “What can I make with one sheet of paper?” Use no household information. The trial has no automatic personal-data filter.
-2. Read the endpoint, model and full JSON preview. Press Return to cancel. Only typing `SEND` authorizes this request. Each new question requires a new preview. Provider charges and retention policies may apply.
-3. A successful reply appears only in this terminal. Control-C cancels the client. It cannot recall submitted text. Close or clear your terminal if its scrollback should be private.
-
-The first trial supports one plain-text request with no files, tools, saved history, alternate endpoint, secondary provider or automatic retry. It rejects unexpected wire payloads and unsupported responses. A missing key or unavailable model ends this turn. The chosen provider must support the request fields shown in the preview. No hosted reply is played aloud.
-
-## Verify
-
-```sh
-.venv/bin/python -m unittest -v
-```
-
-Tests use synthetic visits, a framework test double and in-memory HTTP transports for both providers. They require no cloud account, robot or inference hardware. See [the engineering decisions](../docs/system-design.md) and [remaining acceptance tests](../docs/acceptance.md).
+Entering a question sends it to the selected provider. Append `--preview` to inspect the request first. The reply appears in the terminal. This text comparison uses a single turn with no tools. The live image trial above is the current architecture test.

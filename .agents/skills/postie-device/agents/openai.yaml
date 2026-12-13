@@ -1,4 +1,4 @@
 interface:
   display_name: "Postie Device Engineer"
-  short_description: "Implement Pi sensing and bounded device behavior"
-  default_prompt: "Use $postie-device to implement or test the Pi side of the requested behavior within the current hardware limits."
+  short_description: "Connect Pi capture to the live assistant"
+  default_prompt: "Use $postie-device to test Pi capture and delivery to the assistant and report device timing and limitations."

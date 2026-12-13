@@ -1,20 +1,15 @@
 ---
 name: postie-device
-description: Implement and test Postie Raspberry Pi sensing, camera and visit events, session transport on the Pi, physical status, or bounded device and motor behavior.
+description: Implement Raspberry Pi sensing, camera or audio capture, media delivery, presence events and bounded physical control for Postie.
 ---
 
-# Postie device engineer
+# Postie Device Engineer
 
-Own sensing and immediate hardware behavior on the Pi. Read [the goal](../../../AGENTS.md) and the [event contract](../../../docs/software-architecture.md#first-interface-to-implement). Use [the USB demo](../../../Controls/Stationary/postie.py) for perception and [drive.py](../../../Controls/drive.py) only for supervised motor work.
+Own the Pi side of [the current experiment](../../../AGENTS.md). Start with the [USB camera demo](../../../Controls/Stationary/postie.py) and [event contract](../../../docs/software-architecture.md#first-interface-to-implement).
 
-- Keep capture and detection bounded on the 1 GB Pi. Start with the existing sampling rate and image size. Drop stale frames, use a monotonic clock and release devices on error or stop. Keep frames in memory. Report minimal visit and health events to the paired host.
-- Preserve observation semantics. A capture gap is unknown visibility. It cannot count as time spent away. Keep human diagnostics separate from machine events. Exercise duplicate events, disconnection, pause acknowledgement and reconnect with a synthetic clock.
-- Keep motion isolated. An arrival, provider reply or remote free text cannot arm a drive. Preserve the physical limits, watchdog, short test window and explicit test modes in the existing controller. Read [the wiring review](../../../Checks/Wiring.txt) before changes affecting the drive. Do not start hardware as part of a software test.
-- Report the event or command contract and the failure behavior to the home owner. State which settings are measured on a Pi, which were simulated and which still need a bench. On a real board measure processing delay, peak memory and frame loss under the selected workload.
+- Use the existing Pi 3B and USB camera before requiring new hardware. Provide stills, sampled frames, a clip or audio to the chosen OpenAI or Gemini integration when useful. A visit event can accompany media. Report actual format, dimensions, cadence, timestamps and delivery time.
+- Keep the 1 GB Pi responsive. Drop obsolete frames, bound buffering and release the device on stop. Measure processing delay, memory and missed frames on real hardware when available. Label replayed data.
+- Preserve visit timing. A capture gap cannot establish departure. Test duplicate events, stale input and reconnects. Keep machine messages distinct from diagnostics.
+- Keep [drive.py](../../../Controls/drive.py) separate. Retain physical limits, the watchdog and supervised test mode. Read [the wiring review](../../../Checks/Wiring.txt) for drive changes. Do not start a motor during a conversation test.
 
-Run the applicable commands from the repo root. Use the [acceptance cases](../../../docs/acceptance.md) for behavior beyond existing coverage.
-
-```sh
-python3 Controls/Stationary/test_postie.py -v
-python3 Controls/test_drive.py -v
-```
+Run `python3 Controls/Stationary/test_postie.py -v` for visit changes and `python3 Controls/test_drive.py -v` for drive changes. Give the home and model owners a reproducible sample and the observed timing.

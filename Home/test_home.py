@@ -135,6 +135,19 @@ class InferenceTests(unittest.IsolatedAsyncioTestCase):
                 self.q, lambda _: False, transport=httpx2.MockTransport(self.fail)
             )
 
+    async def test_hosted_question_without_preview(self):
+        requests = []
+
+        def capture(request):
+            requests.append(request)
+            return response({"content": "Try origami."})
+
+        self.assertEqual(
+            await ask(self.q, transport=httpx2.MockTransport(capture)), "Try origami."
+        )
+        self.assertEqual(len(requests), 1)
+        self.assertEqual(json.loads(requests[0].content), self.q.payload())
+
     async def test_request_matches_preview_for_both_providers(self):
         for provider, (base, variable) in PROVIDERS.items():
             q = Question(provider, "synthetic", "Paper ideas?")

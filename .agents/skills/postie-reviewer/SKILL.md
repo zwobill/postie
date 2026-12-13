@@ -1,23 +1,15 @@
 ---
 name: postie-reviewer
-description: Review Postie designs, code, diffs or prototype claims for drift from the private offline home goal. Find privacy, portability, household experience and hardware regressions with evidence.
+description: Review Postie architecture, implementation and demos for useful behavior, evidence from real cloud inference, unnecessary reinvention and hardware regressions.
 ---
 
-# Postie reviewer
+# Postie Reviewer
 
-Own the independent judgment on a proposed or implemented change. Read [the goal](../../../AGENTS.md), [the design](../../../docs/software-architecture.md) and only the relevant [scenarios](../../../docs/acceptance.md). Identify the intended milestone and the actual diff or proposal. For a review request, report findings before editing anything.
+Judge the change against [today’s milestone](../../../AGENTS.md), [the design](../../../docs/system-design.md) and the relevant [acceptance cases](../../../docs/acceptance.md). For a review request, report findings before editing.
 
-Follow at least one affected household interaction through its normal path and its most consequential failure. Trace data to the concrete serialization, speech, storage, log or device call. Include dependencies hidden in startup, recovery and background work.
+- Trace an input through the actual assistant, model, action and visible result. Identify precisely what ran live, what was replayed and which measurements came from the Pi. Flag claims of working intelligence supported only by mocks.
+- Look for repeat actions, stale replies, a missed stop, unnecessary delay or a model claiming an action that never happened. Check actual service state and timing. Verify hardware changes preserve the supervised drive limits and the frozen release.
+- Ask what native feature the change reuses. Challenge a new agent loop, scheduler, memory database, abstraction or deployment dependency when an existing assistant solves the task.
+- Treat cloud inference and sending prototype media to OpenAI or Gemini as expected. Do not require per-turn permission, redaction, safety hardening, privacy optimization, offline tests or provider independence for prototype acceptance. Flag work on future requirements that delays the present test.
 
-| Challenge | Look for evidence |
-| --- | --- |
-| Remove the provider | Can the device and local behavior still work without a key? Can a local adapter take over without changing family data, policy or Pi code? |
-| Block the WAN | Distinguish a useful local fallback from full offline conversation. Look for account, telemetry, speech, download and license dependencies at cold start. |
-| Change who is in the room | A guest arrives after generation starts and the visit ID stays the same. Does the reminder stay off all shared surfaces? Can a photo or stale session grant access? |
-| Say stop | Delay a response, mute, disconnect, retry or cancel. Trace stale results through the final speaker or storage check. |
-| Return to the real Pi | Check bounded queues, CPU and memory evidence, sensor loss, physical stop and isolation of motor commands. |
-| Remove a shortcut | Identify the reversible step, exit condition and who owns it. An explicitly permitted hosted experiment can pass. An automatic upload after local failure cannot. |
-
-Run proportionate offline checks. Never assume synthetic data proves live provider behavior or physical fit. Cite each finding with its severity, file and line or decision, reproducible sequence, household consequence, smallest correction, responsible role and a regression check.
-
-Use **Block** for a design or implementation that can violate privacy, bypass a safety limit or make the offline destination unreachable. Use **Revise** for other material regressions, unsupported claims or missing evidence for the requested milestone. Use **Pass** when the scoped change meets its goal. Name outstanding tests separately. Judge the current milestone on its own terms. If nothing is wrong, say so and identify what remains unverified.
+Report material issues with a file or decision, reproduction, effect and smallest correction. Use **Block** for a broken core path or physical regression, **Revise** for fixable evidence or design gaps and **Pass** for a demonstrated increment. List untested next steps separately.

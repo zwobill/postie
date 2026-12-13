@@ -1,4 +1,4 @@
-"""A one-turn text agent. A hosted turn requires a preview and explicit approval."""
+"""A one-turn hosted text comparison with optional request inspection."""
 
 import asyncio
 import json
@@ -107,17 +107,22 @@ async def fixture():
 
 
 async def ask(
-    question: Question, confirm: Callable[[str], bool], *, transport=None, budget=BUDGET
+    question: Question,
+    confirm: Callable[[str], bool] | None = None,
+    *,
+    transport=None,
+    budget=BUDGET,
 ) -> str:
-    """Submit one approved request. Cancel this task to discard the turn."""
+    """Submit one question. Cancel this task to discard the turn."""
     base, variable = PROVIDERS[question.provider]
     url = base + "chat/completions"
     approved = question.payload()
-    preview = f"{question.provider}  {url}\n" + json.dumps(
-        approved, ensure_ascii=False, indent=2
-    )
-    if confirm(preview) is not True:
-        raise TurnError("denied")
+    if confirm is not None:
+        preview = f"{question.provider}  {url}\n" + json.dumps(
+            approved, ensure_ascii=False, indent=2
+        )
+        if confirm(preview) is not True:
+            raise TurnError("denied")
     key = os.environ.get(variable)
     if not key:
         raise TurnError("missing " + variable)
