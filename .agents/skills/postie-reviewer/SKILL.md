@@ -9,6 +9,7 @@ Judge the change against [today’s milestone](../../../AGENTS.md), [the design]
 
 - Compare the [feature map](../../../docs/feature-map.md) with the [verification recipes](../verify-postie/features/README.md). Require evidence for the entry point claimed. Report the exact missing prerequisite for an untested path. A sensor replay cannot prove physical behavior.
 - Review [E1 to E3](../../../docs/acceptance.md#event-experiments). Check for filtered departures, result attribution after reconnect, duplicate offers and the gap between queuing and playback. Review speech cancellation separately from write reconciliation.
+- For [skill improvement](../verify-postie/features/improvement.md), distinguish recall, a better task procedure and a better editing procedure. Check for leaked answers, regressions, changed models or a tie presented as a win. Verify the selected skills in a fresh interaction.
 - Trace an input through the actual assistant, model, action and visible result. Identify precisely what ran live, what was replayed and which measurements came from the Pi. Flag claims of working intelligence supported only by mocks.
 - Look for repeat actions, stale replies, a missed stop, unnecessary delay or a model claiming an action that never happened. Check actual service state and timing. Verify hardware changes preserve the supervised drive limits and the frozen release.
 - Ask what native feature the change reuses. Challenge a new agent loop, scheduler, memory database, abstraction or deployment dependency when an existing assistant solves the task.

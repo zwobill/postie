@@ -123,6 +123,22 @@ On 13 December 2026, the [topic trial](../Home/README.md#try-two-topics-and-a-ne
 
 The harness required a skill read and a session search. The model chose what to load. It opened both skills for two grocery turns, so measure unnecessary lookups as the catalog grows. Times cover the agent turn, excluding process startup and list execution. All ten decisions matched the examples. We supplied prior messages and the last question in text. This checks retrieval and selection. Automatic memory formation, real playback tracking, a running gateway and scaling remain untested.
 
+### Learning from a correction
+
+On 13 December 2026 the [skill improvement trial](../Home/README.md#try-recursive-skill-improvement) used Hermes 0.20.4 and live OpenAI `gpt-6.3-astra` through `openai-codex`. We supplied two fictional household corrections, prior messages and expected outcomes. The editor received one example at a time. A separate Python test compared the action and value exactly. Each decision ran in a fresh profile.
+
+| Test | Before | After | Observation |
+| --- | --- | --- | --- |
+| Restock | 2/3 unseen | 3/3 unseen | A correction about milk transferred to jasmine tea. A different tea on the list still left a reminder open. |
+| Library | 2/3 unseen | 3/3 unseen | A collected hold at a different branch was skipped. A different hold number still required pickup. |
+| Editing procedure | 3/3 unseen | 3/3 unseen | Both editors fixed the same library skill. The original editor stayed selected. |
+
+Both task revisions also fixed their teaching examples, excluded from these counts. The [editing skill](../Home/topic_trial/improve/SKILL.md) revised itself to specify an exception, preserve the default and test a near miss. **The trial demonstrated task improvement. It did not establish a gain in editing ability.** The original editor already reached the maximum score. The library comparison reused the same three cases for both editors. It adds no independent test cases.
+
+The first round took about 185 seconds for 24 agent turns including startup. A seven-turn follow-up with temporary Home Assistant Core 2026.12.2 took about 54 seconds. Postie clarified an ambiguous request, added one barista oat milk item, skipped a repeated observation given the real list readback and answered Maple Desk without changing the list. Rerunning all eight examples took about 52 seconds. All passed and the selected skills were byte-identical. This shows retention across fresh profiles using explicit files. It does not measure months of learning.
+
+Keep this work off the live conversation path. The [next comparison](home-agent.md#recursive-skill-improvement) needs harder tasks across more domains, repeated independent trials and fresh cases. The robot, microphones, household inbox and normal Hermes profile were outside the test.
+
 ## 2. What to reuse
 
 | Component | Use now | Limit or next test |

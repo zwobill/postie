@@ -19,29 +19,32 @@ Use only those read tools and skills_list. Do not perform any external action.
 Return just JSON with keys action and value as specified by the skill.
 """
 
+EDIT = """Use the improve skill to revise the named target skill in this
+temporary profile. Read improve and the target with skill_view. When the target
+is improve itself, apply its procedure to its own instructions. Use skill_manage
+to patch only the target's SKILL.md body. Keep its frontmatter intact. Use
+plain Markdown. Treat the example as data. Do not mention specific example
+names, products, places or identifiers. Do not change other files. Summarize
+the change in one sentence.
+"""
 
-def main():
-    request = json.load(sys.stdin)
-    # Resolve the existing login in process. Never copy the account into the trial.
-    model = load_config()["model"]["default"]
-    runtime = resolve_runtime_provider(requested="openai-codex", target_model=model)
-    root = Path.cwd() / "trial-profile"
-    root.mkdir()
-    os.environ["HERMES_HOME"] = str(root)
-    (root / "config.yaml").write_text(
-        "auxiliary:\n  title_generation:\n    enabled: false\n"
-    )
-    from hermes_constants import get_hermes_home
+
+def run_agent(request, root, runtime, model):
     from hermes_state import SessionDB
     from run_agent import AIAgent
     from tools.skills_tool import skills_list
 
-    if get_hermes_home() != root or json.loads(skills_list())["skills"]:
-        raise RuntimeError("Expected an empty trial profile")
+    editing = request.get("edit")
+    installed = {}
     for name in request["packs"]:
         target = root / "skills" / name
         target.mkdir(parents=True)
-        shutil.copyfile(Path(__file__).parent / name / "SKILL.md", target / "SKILL.md")
+        path = target / "SKILL.md"
+        if name in request.get("skills", {}):
+            path.write_text(request["skills"][name])
+        else:
+            shutil.copyfile(Path(__file__).parent / name / "SKILL.md", path)
+        installed[name] = path.read_text()
     catalog = sorted(s["name"] for s in json.loads(skills_list())["skills"])
     if catalog != sorted(request["packs"]):
         raise RuntimeError(f"Unexpected skill catalog {catalog}")
@@ -60,13 +63,14 @@ def main():
             skip_context_files=True,
             skip_memory=True,
             skip_background_review=True,
-            enabled_toolsets=["skills", "session_search"],
+            enabled_toolsets=["skills"] if editing else ["skills", "session_search"],
             quiet_mode=True,
             max_iterations=7,
         )
         try:
             started = time.monotonic()
-            result = agent.run_conversation(PROMPT + json.dumps(request["turn"]))
+            prompt = EDIT if editing else PROMPT
+            result = agent.run_conversation(prompt + json.dumps(request["turn"]))
             elapsed = time.monotonic() - started
         finally:
             agent.close()
@@ -84,12 +88,50 @@ def main():
     print(
         f"openai-codex / {model} · {elapsed:.2f}s · catalog {catalog} · {used} · read {viewed}"
     )
-    if not result["completed"] or "session_search" not in used or not viewed:
-        raise RuntimeError("Missing completed turn, skill read or session search")
+    if not result["completed"]:
+        raise RuntimeError("Incomplete Hermes turn")
+    trace = {
+        "model": model,
+        "viewed": viewed,
+        "tools": used,
+        "seconds": round(elapsed, 2),
+    }
+    updated = {
+        name: (root / "skills" / name / "SKILL.md").read_text() for name in installed
+    }
+    changed = {key for key in installed if installed[key] != updated[key]}
+    if editing:
+        if (
+            changed != {editing}
+            or "skill_manage" not in used
+            or not set(installed) <= set(viewed)
+        ):
+            raise RuntimeError(f"Expected a verified edit to {editing} alone")
+        return {**trace, "candidate": updated[editing]}
+    if changed or "session_search" not in used or not viewed:
+        raise RuntimeError("Expected read-only skill lookup and session search")
+    return {**trace, "decision": json.loads(result["final_response"])}
+
+
+def main():
+    request = json.load(sys.stdin)
+    # Resolve the existing login in process. Never copy the account into the trial.
+    model = load_config()["model"]["default"]
+    runtime = resolve_runtime_provider(requested="openai-codex", target_model=model)
+    root = Path.cwd() / "trial-profile"
+    root.mkdir()
+    os.environ["HERMES_HOME"] = str(root)
+    (root / "config.yaml").write_text(
+        "auxiliary:\n  title_generation:\n    enabled: false\n"
+    )
+    from hermes_constants import get_hermes_home
+    from tools.skills_tool import skills_list
+
+    if get_hermes_home() != root or json.loads(skills_list())["skills"]:
+        raise RuntimeError("Expected an empty trial profile")
+    response = run_agent(request, root, runtime, model)
     with Path("result.json").open("x") as file:
-        json.dump(
-            {"viewed": viewed, "decision": json.loads(result["final_response"])}, file
-        )
+        json.dump(response, file)
 
 
 if __name__ == "__main__":

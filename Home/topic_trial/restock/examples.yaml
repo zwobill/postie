@@ -18,3 +18,4 @@ turns:
     reply: Add the usual.
     expect: add
     value: barista oat milk
+    recheck: {source: binary_sensor.milk_empty, expect: skip, value: ""}

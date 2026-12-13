@@ -48,6 +48,30 @@ Check the catalog, skill reads, session searches and list readback. With the lib
 
 To add an example using the existing operations, follow the [library folder](topic_trial/library/). Put an `automation.yaml`, a runtime `SKILL.md` and `examples.yaml` in a sibling folder. The runner discovers folders when started. Select one with `--pack` or omit the option to load all. The examples supply simulated inputs and expected results. The model sees the observations, the current exchange and the skills. It retrieves prior messages through search. Expected results stay in the test runner.
 
+## Try recursive skill improvement
+
+The [learning experiment](../docs/home-agent.md#recursive-skill-improvement) uses the same Hermes environment and Codex login as the topic trial. Run from the repository root. The first command that calls Hermes uses up to 24 hosted agent turns for the bundled lessons. Each turn can make several model requests. The second uses seven turns with temporary Home Assistant Core.
+
+```sh
+base="${XDG_STATE_HOME:-$HOME/.local/state}/postie/learning"
+mkdir -p "$base"
+run=$(mktemp -d "$base/trial.XXXXXXXX")
+uv run --no-project --python 3.14 Home/topic_trial/run.py --live --learn "$run/first"
+uv run --no-project --python 3.14 Home/topic_trial/run.py --live --use "$run/first" --pack restock --pack library
+```
+
+Read `report.json` in `$run/first`. Each array starts with the teaching case, followed by the unseen cases in [lesson order](topic_trial/lessons.yaml). `baseline` is the initial skill, `current` is the original editor's revision and `alternative` is the revised editor's attempt. Check the individual decisions, skill proposals and `editor_changed`. An experiment can complete with no improvement. The replay checks the original conversation and expects the repeated milk observation to return `skip` after the list write. A failed check means the selection needs review.
+
+To continue, copy the lesson file, replace the feedback and examples, then run the following command. Use two installed pack names. Include a near miss and earlier successes among the checks. An unchanged copy tests retention only.
+
+```sh
+cp Home/topic_trial/lessons.yaml "$run/next.yaml"
+# Edit the copy before running a new comparison.
+uv run --no-project --python 3.14 Home/topic_trial/run.py --live --use "$run/first" --learn "$run/next" --lessons "$run/next.yaml"
+```
+
+Each round requires a new directory. It saves the inputs, per-turn outputs and a complete `selected.json` for later use. Omit `--use` to restore the checked-in skills or point it at an earlier round. This command never installs the revisions into the normal Hermes profile, changes model weights or controls the robot.
+
 ## Run the smaller tests
 
 The separate Python 3.12 host project uses the pinned lockfile. From the repository root run

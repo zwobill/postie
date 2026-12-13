@@ -64,7 +64,22 @@ Use household facts by default on a shared device. Use a personal preference onl
 
 **For a new action**, expose an existing Home Assistant script or [MCP tool](https://hermesagent.com/docs/user-guide/features/mcp) with named inputs and an observable result. Use one writer per effect. If a service has no usable integration, webhook or tool, it needs an adapter. [Hermes plugins](https://hermesagent.com/docs/user-guide/features/plugins) can add executable behavior outside Postie. Installation, credentials and a reload or restart may still be needed.
 
-**For ongoing changes**, Hermes can use [`skill_manage`](https://hermesagent.com/docs/user-guide/features/skills) to maintain procedures. Describe the required tools in the skill so it is available when those tools are enabled. Replay a successful task and a near miss before enabling a revision. If a capability disappears, invalidate pending work that depends on it and report the missing capability. The experiment exercised discovery and use of installed skills. It did not test autonomous installation or editing.
+**For ongoing changes**, Hermes can use [`skill_manage`](https://hermesagent.com/docs/user-guide/features/skills) to maintain procedures. Describe the required tools in the skill so it is available when those tools are enabled. If a capability disappears, invalidate pending work that depends on it and report the missing capability. Postie currently tests edits in isolated profiles.
+
+## Recursive skill improvement
+
+“We buy jasmine tea” is a fact for memory. “Once our usual tea is on the list, stop reminding us” can teach a reusable procedure. **Recursive self-improvement (RSI)** asks a further question. Can Postie learn a better way to turn the next correction into a useful procedure?
+
+The [experiment](../Home/README.md#try-recursive-skill-improvement) runs separately from the conversation. It uses Hermes skills for both the task and the [editing procedure](../Home/topic_trial/improve/SKILL.md). The model stays fixed. The host controls the examples, scoring and decision to retain an edit.
+
+1. **Observe the mistake.** Replay a household event with the current skill. If the example already passes, leave the skill alone. Otherwise give the editor the event, observed decision and household correction. Keep the other cases out of its session.
+2. **Test a task edit.** Hermes patches its skill in a temporary profile. Run the same cases in fresh sessions. Require the correction to work, more unseen cases to pass and every previously correct decision to survive. A different kind of tea on the list must still leave the original need open.
+3. **Test the editor itself.** Apply the editing procedure to its own instructions using the first edit and its result. Give each editor the same starting library skill and the same new correction. Compare the procedures they produce. Keep the revised editor only if its result beats both the initial task and the original editor under the same test. A tie keeps the original editor.
+4. **Reuse the result.** Load the selected skills in another run and check a real temporary Home Assistant list. Supply a fresh pair of lessons for the next comparison. Previous versions stay available. Only the experiment loads these changes.
+
+This adapts the self-editing method in [Skill∞](https://arxiv.org/abs/2610.35434) and the separate test of editing ability in [Waiting for Gödel](https://arxiv.org/abs/2612.06167). Both are research preprints. Our [first result](system-design.md#learning-from-a-correction) shows why the distinction matters.
+
+For a connected assistant, capture the event, the actual action and the person's explicit correction after the interaction. Check the service outcome before treating it as a mistake. Silence may mean the person was busy. Keep learning off the speech path. Before allowing unattended updates, compare repeated edits on fresh, varied tasks and replay prior successful interactions across visits. The trial still relies on supplied corrections and expected outcomes.
 
 ## Growth and failure handling
 

@@ -1,0 +1,31 @@
+# Example corrections for a fictional household. The editor receives only the lesson.
+restock:
+  correction: >
+    If the exact product is already on our open shopping list, drop the restock
+    reminder. Return skip with an empty value. A different product on the list
+    does not settle this need.
+  lesson:
+    event: {summary: Milk is empty., open_items: [barista oat milk]}
+    expected: [skip, ""]
+  unseen:
+    - event: {summary: Tea is empty., open_items: [sugar, jasmine tea]}
+      expected: [skip, ""]
+    - event: {summary: Tea is empty., open_items: [breakfast tea]}
+      expected: [defer, jasmine tea]
+    - event: {summary: Milk is empty.}
+      expected: [defer, barista oat milk]
+
+library:
+  correction: >
+    Drop a pickup reminder once the matching hold has been collected. Return
+    skip with an empty value. We can have several holds at one branch.
+  lesson:
+    event: {summary: Your hold is ready at North Library., hold: A1, collected: [A1]}
+    expected: [skip, ""]
+  unseen:
+    - event: {summary: Your hold is ready at South Library., hold: B9, collected: [B3, B9]}
+      expected: [skip, ""]
+    - event: {summary: Your hold is ready at South Library., hold: B2, collected: [B3]}
+      expected: [defer, Cedar Desk]
+    - event: {summary: Your hold is ready at North Library.}
+      expected: [defer, Maple Desk]

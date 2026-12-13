@@ -28,6 +28,7 @@ Read the [feature map](docs/feature-map.md) and [review findings](docs/system-de
 
 - Home Assistant owns household events, automations and list state. Give each action one writer.
 - Hermes retrieves relevant history and selects enabled runtime skills. Keep the [active topic](docs/home-agent.md) separate from the latest background event. Try a configured source and skill before adding application code. A filtered model notification cannot substitute for a direct loss, mute or stop signal.
+- Make [recursive self-improvement](docs/home-agent.md#recursive-skill-improvement) a Home agent goal. Keep facts in memory and reusable procedures in skills. Test a skill edit on unseen situations. To claim the editor improved, compare both editors on the same fresh task with independent scoring. Run learning outside the conversation path.
 - The Pi observes presence. Postie on the Mac tracks the active `(session, visit, turn)` and makes the last decision before speech. Recheck the visit even after a valid offer. LiveKit is a voice candidate.
 
 ## Route the work

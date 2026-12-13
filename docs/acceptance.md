@@ -14,6 +14,16 @@ The current question is whether Postie can see what is happening, use an existin
 | A6 | [Resolve “add the usual”](../.agents/skills/verify-postie/features/topics.md) with two plausible groceries, with and without a preceding question. Repeat after adding the library example. | Passed with synthetic history and hosted inference. Clarify without a question. Add only barista oat milk after the milk question. Give the correct counter after the pickup question. Event-only turns defer and leave the list empty. |
 | A7 | On a connected robot, receive an unrelated calendar event during a spoken exchange. Try a complete question, a cancelled one and a different listener. | Pending. Only a delivered question in the right exchange can resolve a short reply. Verify no unintended writes. Reconnect and check that the task persists without reviving the old reply. |
 
+## Skill improvement
+
+Run the [learning recipe](../.agents/skills/verify-postie/features/improvement.md). Keep a task gain separate from a gain in editing ability.
+
+| ID | Experiment | Evidence |
+| --- | --- | --- |
+| R1 | Correct duplicate reminders for groceries and collected holds. Change the item, branch and hold number. | Fix the teaching case, improve the unseen score and preserve every previous pass. Keep reminders for a different product or a different hold. |
+| R2 | Let Hermes revise its editing instructions after the grocery edit. Apply both editors independently to the same library task. | Require a strict gain over both alternatives before selecting the new editor. [First run](system-design.md#learning-from-a-correction) tied. A recursive gain remains unproven. |
+| R3 | Reuse the selected skills during A6, repeat the milk observation with the actual list and rerun the original lessons. | Skip the repeat and verify one open item after the library reply. Already corrected examples should require no further edit. |
+
 ## Event experiments
 
 Run the [event and gateway recipes](../.agents/skills/verify-postie/features/late-reply.md). The automations live only in the verification skill.

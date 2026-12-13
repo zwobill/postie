@@ -24,6 +24,7 @@ from pathlib import Path
 
 import yaml
 from homeassistant import setup
+from learn import learn, load_selected
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent))
@@ -111,18 +112,27 @@ class TopicTrial(assist_trial.SharedListTrial):
             actual = await self.groceries()
             print("List readback", actual, flush=True)
             self.assertCountEqual(actual, expected)
+            if options.use and (check := case.get("recheck")):
+                source = next(e for e in observations if e["source"] == check["source"])
+                event = {**source, "open_items": actual}
+                print("Repeat with Core list", event, flush=True)
+                await self.check_decision(
+                    name, history, {"event": event}, check["expect"], check["value"]
+                )
+                self.assertCountEqual(await self.groceries(), actual)
 
     async def check_decision(self, name, history, turn, action, value):
         result = await asyncio.to_thread(
-            decide, {"packs": packs, "history": history, "turn": turn}
+            decide, {"packs": packs, "history": history, "turn": turn, "skills": skills}
         )
         decision = result["decision"]
         print("Proposed", decision, flush=True)
         self.assertIn(name, result["viewed"])
         self.assertEqual(decision["action"], action)
-        self.assertTrue(decision["value"].strip())
         if value is not None:
             self.assertEqual(decision["value"], value)
+        else:
+            self.assertTrue(decision["value"].strip())
         return decision
 
 
@@ -133,6 +143,47 @@ if __name__ == "__main__":
         "--live", action="store_true", help="Use the installed Hermes and Codex login"
     )
     parser.add_argument("--pack", action="append", choices=available)
+    parser.add_argument(
+        "--learn",
+        type=Path,
+        metavar="NEW_DIRECTORY",
+        help="Run one live skill improvement experiment",
+    )
+    parser.add_argument(
+        "--lessons",
+        type=Path,
+        metavar="YAML",
+        help="Supply a fresh pair of corrections and test cases for --learn",
+    )
+    parser.add_argument(
+        "--use",
+        type=Path,
+        metavar="DIRECTORY",
+        help="Use selected skills from a prior experiment",
+    )
     options = parser.parse_args()
+    if (options.learn or options.use) and not options.live:
+        parser.error("--learn and --use require --live")
+    if options.lessons and not options.learn:
+        parser.error("--lessons requires --learn")
+    if options.learn:
+        if options.pack:
+            parser.error(
+                "The learning comparison uses the two tasks in the lesson file"
+            )
+        lessons = yaml.safe_load((options.lessons or ROOT / "lessons.yaml").read_text())
+        if (
+            not isinstance(lessons, dict)
+            or len(lessons) != 2
+            or not set(lessons) <= set(available)
+        ):
+            parser.error("Supply lessons for exactly two installed task packs")
+        histories = {
+            name: yaml.safe_load((ROOT / name / "examples.yaml").read_text())["history"]
+            for name in lessons
+        }
+        learn(options.learn, lessons, histories, decide, options.use)
+        sys.exit(0)
     packs = options.pack or available
+    skills = load_selected(options.use, packs)
     unittest.main(argv=[sys.argv[0]], defaultTest="TopicTrial.test_topics")
