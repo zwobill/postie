@@ -1,0 +1,4 @@
+interface:
+  display_name: "Postie Architect"
+  short_description: "Design the home system and its next small iteration"
+  default_prompt: "Use $postie-architect to design a reversible next step for Postie and show how the same behavior will work with the internet disconnected."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Postie Interaction Designer"
+  short_description: "Define how Postie greets, waits and respects quiet"
+  default_prompt: "Use $postie-experience to design a household interaction with explicit silence, interruption and guest behavior."

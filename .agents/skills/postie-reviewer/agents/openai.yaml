@@ -1,0 +1,4 @@
+interface:
+  display_name: "Postie Reviewer"
+  short_description: "Check changes against private offline family use"
+  default_prompt: "Use $postie-reviewer to review this change for drift from the private home goal, citing evidence and the smallest correction for each issue."

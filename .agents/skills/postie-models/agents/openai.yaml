@@ -1,0 +1,4 @@
+interface:
+  display_name: "Postie Model Engineer"
+  short_description: "Integrate optional hosted and local inference"
+  default_prompt: "Use $postie-models to design or implement a replaceable model adapter and test it without credentials."
