@@ -3,9 +3,9 @@ import threading
 import unittest
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from phone_bridge import Brain, Handler, respond, turn
+from phone_bridge import Brain, Handler, assist, respond, turn
 
 
 class PhoneTests(unittest.TestCase):
@@ -20,8 +20,6 @@ class PhoneTests(unittest.TestCase):
                 turn(body)
 
     def test_invitation_is_specific_to_requested_arrivals(self):
-        from unittest.mock import patch
-
         with patch.dict("sys.modules", {"PIL": Mock()}):
             from PIL import Image
 
@@ -73,6 +71,77 @@ class PhoneTests(unittest.TestCase):
         part = body["contents"][0]["parts"][0]
         self.assertEqual(part["text"], "Good morning!")
         self.assertEqual(set(part), {"text", "speechMetadata"})
+
+    def test_no_mail_access_on_arrival_or_before_connect(self):
+        decision = '{"skill":"inbox","mood":"happy","speech":"Check mail"}'
+        with patch("phone_bridge.inbox") as read:
+            brain = Mock(return_value=decision)
+            body = {"kind": "question", "text": "Who emailed me?"}
+            setup = assist(brain, body, turn(body))
+            self.assertEqual(setup["skill"], "inbox")
+            self.assertIn("Connect Mail", setup["speech"])
+            arrival = assist(
+                brain,
+                {"kind": "arrival", "connectMail": True, "mailConnected": True},
+                [],
+            )
+            self.assertNotIn("skill", arrival)
+            read.assert_not_called()
+
+    def test_connect_resumes_request_and_uses_bounded_mail_readback(self):
+        question = {"kind": "question", "text": "Any mail?", "connectMail": True}
+        result = {"unreadCount": 1, "sample": [{"subject": "New appointment"}]}
+        brain = Mock(
+            return_value='{"speech":"An appointment","mood":"happy","skill":"none"}'
+        )
+        with patch("phone_bridge.inbox", return_value=result) as read:
+            reply = assist(brain, question, turn(question))
+            self.assertEqual(reply["speech"], "An appointment")
+            read.assert_called_once()
+            self.assertIn("Any mail?", brain.call_args.args[0][1]["text"])
+            self.assertIn("New appointment", brain.call_args.args[0][-1]["text"])
+            brain.side_effect = [
+                '{"skill":"inbox","mood":"happy","speech":""}',
+                brain.return_value,
+            ]
+            repeat = {"kind": "question", "text": "Check again", "mailConnected": True}
+            self.assertEqual(assist(brain, repeat, turn(repeat)), reply)
+            self.assertEqual(read.call_count, 2)
+
+    def test_mail_errors_offer_recovery_without_fabricated_data(self):
+        body = {"kind": "question", "text": "Email?", "connectMail": True}
+        for reason, step in [
+            ("permission", "Automation"),
+            ("account", "Add Account"),
+            ("unavailable", "retry"),
+        ]:
+            brain = Mock()
+            with patch("phone_bridge.inbox", return_value={"issue": reason}):
+                result = assist(brain, body, turn(body))
+                self.assertEqual(result["mailIssue"], reason)
+                self.assertIn(step, result["speech"])
+                brain.assert_not_called()
+
+    def test_validate_reminder_and_calendar(self):
+        request = {"kind": "question", "text": "Plan today", "agenda": ["9am routine"]}
+        self.assertIn("9am routine", turn(request)[1]["text"])
+        with self.assertRaises(ValueError):
+            turn(dict(request, agenda=["event"] * 13))
+        draft = {
+            "mood": "happy",
+            "speech": "OK",
+            "skill": "reminder",
+            "title": "Call the vet",
+        }
+        for due in ("", "2000-01-01T00:00:00Z", "2099-01-01T09:00:00"):
+            self.assertNotIn(
+                "skill", respond(json.dumps(dict(draft, due=due)), "question")
+            )
+        result = respond(
+            json.dumps(dict(draft, due="2099-01-01T09:00:00-08:00")), "question"
+        )
+        self.assertEqual(result["title"], "Call the vet")
+        self.assertIn("Save", result["speech"])
 
     def test_pairing_and_single_turn(self):
         brain = Mock(return_value='{"speech":"Hi!","mood":"happy"}')

@@ -84,6 +84,14 @@ final class RoomTests: XCTestCase {
             let answer = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'yellow'")).firstMatch
             XCTAssertTrue(answer.waitForExistence(timeout: 35))
             snapshot("Home")
+            app.buttons["Type a question"].tap()
+            field.tap()
+            field.typeText("Can you check my email?")
+            app.buttons["sendMessage"].tap()
+            XCTAssertTrue(app.buttons["Connect Mail"].waitForExistence(timeout: 35))
+            snapshot("ConnectMail")
+            app.buttons["Cancel"].tap()
+            XCTAssertFalse(app.buttons["Connect Mail"].exists)
         }
     #endif
 }

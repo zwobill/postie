@@ -25,6 +25,8 @@ struct Room: View {
     @State private var controls = true
     @State private var reset = 0
     @State private var showReply = false
+    @State private var restoreMic = false
+    @State private var restoreCamera = false
 
     var body: some View {
         GeometryReader { geo in
@@ -92,6 +94,15 @@ struct Room: View {
                         .frame(maxHeight: .infinity, alignment: .bottom)
                         .allowsHitTesting(false)
                 }
+                if bot.live {
+                    MicMeter(enabled: bot.micEnabled, level: bot.micLevel)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .padding(.top, show && !wide ? 58 : 6)
+                        .allowsHitTesting(false)
+                }
+                if let action = bot.action {
+                    SkillCard(bot: bot, action: action).padding(.horizontal, 20)
+                }
             }
             .foregroundStyle(Color.ink)
             .onChange(of: wide, initial: true) { _, _ in reveal() }
@@ -122,13 +133,28 @@ struct Room: View {
             }
         }
         .onChange(of: scene) { _, phase in
-            if phase == .background { bot.cameraOff() }
+            if phase == .background {
+                restoreMic = restoreMic || (bot.live && bot.micEnabled)
+                restoreCamera = bot.live && bot.watching
+                bot.setMic(false)
+                bot.cameraOff()
+            } else if phase == .active {
+                if restoreMic { bot.setMic(true) }
+                if restoreCamera && !bot.watching { bot.toggleCamera() }
+                restoreMic = false
+                restoreCamera = false
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { event in
             if (event.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt)
                 == AVAudioSession.InterruptionType.began.rawValue
             {
+                restoreMic = restoreMic || bot.micEnabled
+                bot.setMic(false)
                 bot.interrupt()
+            } else if restoreMic && scene == .active {
+                restoreMic = false
+                bot.setMic(true)
             }
         }
         .alert("Postie", isPresented: Binding(get: { bot.notice != nil }, set: { if !$0 { bot.notice = nil } })) {
@@ -345,12 +371,13 @@ struct Preferences: View {
                 }
                 Section {
                     Toggle("Speak replies", isOn: $bot.voice)
-                    Toggle("Listen after a question", isOn: $bot.followUp).disabled(!bot.voice)
+                    Toggle("Keep microphone on", isOn: Binding(get: { bot.micEnabled }, set: { bot.setMic($0) }))
+                        .disabled(!bot.live)
                 } header: {
                     Text("Conversation")
                 } footer: {
                     Text(
-                        "Tap the microphone to speak English. Tap the face to stop. Enable the camera and sound for greetings. Muting prevents automatic greetings."
+                        "When connected, speak English at any time. Say “stop” or tap the face to interrupt. Mute to pause spoken offers."
                     )
                 }
                 Section("Desk mode") {
@@ -378,6 +405,10 @@ struct Preferences: View {
                 let model = try await home.connect()
                 guard !Task.isCancelled else { return }
                 bot.configure(home, model: model)
+                #if !targetEnvironment(simulator)
+                    bot.setMic(true)
+                    if !bot.watching { bot.toggleCamera() }
+                #endif
                 dismiss()
             } catch { self.error = error.localizedDescription }
         }

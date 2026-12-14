@@ -27,7 +27,9 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
         NSCameraUsageDescription: Postie looks for faces to greet you and can show a snapshot to Postie Home for a reply.
-        NSMicrophoneUsageDescription: Postie listens when you start a voice turn.
+        NSMicrophoneUsageDescription: Postie keeps listening for questions and interruptions while connected and open.
+        NSCalendarsFullAccessUsageDescription: Postie checks your next meetings and helps plan your day.
+        NSRemindersFullAccessUsageDescription: Postie adds reminders you choose to save.
         NSSpeechRecognitionUsageDescription: Convert your spoken questions to text for Postie.
         NSLocalNetworkUsageDescription: Connect to Postie Home on your Mac for live replies.
         NSAppTransportSecurity:
@@ -40,6 +42,13 @@ targets:
     type: application
     platform: macOS
     deploymentTarget: "14.0"
+    preBuildScripts:
+      - name: Prepare WebRTC echo cancellation
+        script: |
+          bash "$SRCROOT/Audio/build.sh"
+          mkdir -p "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+          cp "$SRCROOT/.cache/aec-$(uname -m)/WebRTC-Notices.txt" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/"
+        basedOnDependencyAnalysis: false
     sources:
       - Mac
       - path: Postie
@@ -54,8 +63,15 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.zwobill.Postie.Mac
         CODE_SIGN_IDENTITY: "-"
         ENABLE_APP_SANDBOX: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        ONLY_ACTIVE_ARCH: YES
+        SWIFT_OBJC_BRIDGING_HEADER: Audio/PostieAEC.h
+        OTHER_LDFLAGS: '$(inherited) "$(SRCROOT)/.cache/aec-$(NATIVE_ARCH_ACTUAL)/PostieAEC.o" "$(SRCROOT)/.cache/aec-$(NATIVE_ARCH_ACTUAL)/WebRTC.a" -lc++ -framework CoreFoundation'
         INFOPLIST_KEY_NSCameraUsageDescription: Postie looks for you and sends a snapshot to Postie Home to start a conversation.
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: Postie listens for your answer after speaking or when you click the mic.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Postie keeps listening for questions and interruptions while open.
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: Postie checks inbox headers in Mail when you connect it and ask about email.
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: Postie checks your next meetings and helps plan your day.
+        INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: Postie adds reminders you choose to save.
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Postie converts spoken replies to text to continue the conversation.
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.lifestyle
   PostieTests:

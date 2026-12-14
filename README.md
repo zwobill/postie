@@ -1,6 +1,6 @@
 # Postie
 
-Postie is a little desk companion that sees you arrive and can start a conversation. The first interaction prototype uses an iPhone as its face, camera, microphone and speaker.
+Postie is a personal assistant that can see when you need help, speak first and help manage your day. The live Mac and iPhone apps keep listening during replies. Ask about your inbox or schedule, or prepare a reminder. [Try the assistant skills](iOS/README.md#manage-your-day).
 
 [**Try the iPhone app**](iOS/README.md) · [Watch the preview](iOS/Preview/Postie.mp4) · [Open the Xcode project](iOS/Postie.xcodeproj)
 

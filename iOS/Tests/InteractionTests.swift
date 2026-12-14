@@ -70,6 +70,114 @@ final class InteractionTests: XCTestCase {
         XCTAssertTrue(bot.history.isEmpty)
     }
 
+    func testAttentionNeedsAChangeAndDoesNotRepeatWhileLooking() {
+        var cue = Attention()
+        for i in 0...100 {
+            XCTAssertNil(cue.observe(facing: true, open: false, at: Double(i) / 4))
+        }
+        for t in [25.25, 25.5, 25.75, 26] {
+            XCTAssertNil(cue.observe(facing: false, open: false, at: t))
+        }
+        XCTAssertNil(cue.observe(facing: true, open: false, at: 26.25))
+        XCTAssertEqual(cue.observe(facing: true, open: false, at: 26.75), .lookBack)
+        XCTAssertNil(cue.observe(facing: true, open: false, at: 30))
+        XCTAssertNil(cue.observe(facing: true, open: false, at: 31.25))
+        XCTAssertNil(cue.observe(facing: true, open: true, at: 31.5))
+        XCTAssertEqual(cue.observe(facing: true, open: true, at: 31.75), .aboutToSpeak)
+        XCTAssertNil(cue.observe(facing: true, open: true, at: 50))
+        cue.lostSight(at: 52)
+        XCTAssertNil(cue.observe(facing: true, open: false, at: 53))
+        XCTAssertEqual(cue.observe(facing: true, open: false, at: 55.1), .lookBack)
+    }
+
+    func testEyeDirectionNeedsAgreement() {
+        XCTAssertTrue(Observation.eyesAverted(left: 0.2, right: 0.25))
+        XCTAssertFalse(Observation.eyesAverted(left: 0.2, right: 0.6))
+        XCTAssertFalse(Observation.eyesAverted(left: 0.8, right: nil))
+        XCTAssertFalse(Observation.eyesAverted(left: 0.55, right: 0.6))
+    }
+
+    func testMissedFrameDoesNotEndVisit() {
+        var visit = Visit()
+        for t in [0.0, 0.5, 1] { _ = visit.observe(true, at: t) }
+        XCTAssertNil(visit.observe(false, at: 1.25))
+        XCTAssertTrue(visit.present)
+        XCTAssertNil(visit.observe(true, at: 1.5))
+        XCTAssertNil(visit.observe(false, at: 2))
+        XCTAssertEqual(visit.observe(false, at: 2.5), .lost)
+        XCTAssertFalse(visit.present)
+    }
+
+    func testRepeatedPlaybackOverlapCannotStartASelfLoop() {
+        var guardrail = PlaybackGuard()
+        guardrail.began()
+        XCTAssertTrue(guardrail.accept("One interruption", at: 1))
+        guardrail.ended(at: 1)
+        guardrail.began()
+        XCTAssertFalse(guardrail.accept("Suspicious overlap", at: 6))
+        XCTAssertFalse(guardrail.accept("Suspicious overlap gets longer", at: 7))
+        XCTAssertTrue(guardrail.accept("Postie check my schedule", at: 8))
+        guardrail.ended(at: 8)
+        XCTAssertFalse(guardrail.accept("Delayed echo", at: 8.2))
+        guardrail.clearPartial()
+        XCTAssertTrue(guardrail.accept("New question", at: 10))
+        guardrail.began()
+        XCTAssertTrue(guardrail.accept("Another interruption", at: 15))
+    }
+
+    func testIgnoreSpeakerButKeepInterruptions() {
+        var echo = EchoFilter()
+        echo.begin("Your appointment is in ten minutes. Ready?")
+        XCTAssertEqual(echo.input("your appointment", at: 3), "")
+        XCTAssertEqual(echo.input("in ten minutes, reschedule it", at: 4), "reschedule it")
+        XCTAssertEqual(echo.input("your appointments in ten minutes", at: 4), "")
+        XCTAssertEqual(echo.input("your appointment is soon", at: 4), "")
+        XCTAssertEqual(echo.input("your appointment stop", at: 4), "stop")
+        XCTAssertEqual(echo.input("Can we change that?", at: 4), "Can we change that?")
+        XCTAssertEqual(echo.input("Stop!", at: 4), "Stop!")
+        echo.end(at: 5)
+        XCTAssertEqual(echo.input("ten minutes", at: 6), "")
+        XCTAssertEqual(echo.input("ten minutes", at: 8), "ten minutes")
+    }
+
+    @MainActor
+    func testSpeechPreemptsAnOfferAndStopClearsOnlyTheTurn() async throws {
+        let bot = Companion()
+        let t = ProcessInfo.processInfo.systemUptime
+        for offset in [-1.1, -0.5, -0.1] {
+            bot.observe(Observation(gaze: .zero, photo: Data([1]), time: t + offset))
+        }
+        XCTAssertEqual(bot.phase, .thinking)
+        bot.receive("My question", done: false)
+        XCTAssertEqual(bot.phase, .listening)
+        try await Task.sleep(for: .milliseconds(550))
+        XCTAssertEqual(bot.caption, "My question")
+        bot.receive("Stop", done: false)
+        XCTAssertEqual(bot.phase, .idle)
+        XCTAssertTrue(bot.history.isEmpty)
+        bot.voice = false
+        bot.receive("Show me hearts", done: true)
+        try await Task.sleep(for: .milliseconds(550))
+        XCTAssertEqual(bot.history.first, "You: Show me hearts")
+    }
+
+    @MainActor
+    func testAlertWindowAndSetupCard() throws {
+        let now = Date()
+        let events = [5, 420, 720].map {
+            Appointment(id: String($0), start: now.addingTimeInterval(Double($0)), title: "Meeting")
+        }
+        XCTAssertEqual(DayPlan.imminent(events, at: now)?.id, "420")
+        let reply = Reply(speech: "Connect", mood: .gentle, skill: .inbox)
+        XCTAssertNil(AssistantAction(reply, question: ""))
+        let card = try XCTUnwrap(AssistantAction(reply, question: "Any emails?"))
+        XCTAssertEqual(card.button, "Connect Mail")
+        XCTAssertEqual(card.question, "Any emails?")
+        let draft = Reply(
+            speech: "Save", mood: .happy, skill: .reminder, title: "Read", due: "2026-12-14T09:00:00-08:00")
+        XCTAssertNotNil(AssistantAction(draft, question: "Remind me")?.due)
+    }
+
     func testVoiceWireFormat() throws {
         let raw = Data(#"{"speech":"Hello","mood":"happy","audio":"YWJj","voiceName":"Sulafat"}"#.utf8)
         let reply = try JSONDecoder().decode(Reply.self, from: raw)
@@ -104,7 +212,9 @@ final class InteractionTests: XCTestCase {
             }
             XCTAssertEqual(bot.phase, .speaking)
             XCTAssertEqual(bot.voiceName, "Sulafat")
-            bot.interrupt()
+            bot.receive(bot.caption, done: false)
+            XCTAssertEqual(bot.phase, .speaking)
+            bot.receive("Postie stop", done: true)
             try await Task.sleep(for: .milliseconds(300))
             XCTAssertTrue(bot.history.isEmpty)
             XCTAssertEqual(bot.phase, .idle)
@@ -122,6 +232,7 @@ final class InteractionTests: XCTestCase {
             bot.configure(home, model: try await home.connect())
             let clock = ProcessInfo.processInfo
             let frame = try Observation.analyze(image, context: CIContext(), at: clock.systemUptime)
+            print("Portrait orientation facing \(frame.facing), parted lips \(frame.lipsParted)")
             XCTAssertNotNil(frame.gaze)
             XCTAssertNotNil(frame.photo)
             let start = clock.systemUptime

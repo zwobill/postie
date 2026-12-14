@@ -6,7 +6,7 @@ I sit down at my desk with a grocery note in view. I'm on the phone. Postie stay
 
 **An arrival is a reason to pay attention.** Deciding whether to speak takes two more judgments. Is there something worth saying to this person? Would saying it now help more than waiting? A whole visit can pass without an offer.
 
-The [first iPhone interaction](../iOS/README.md) tests one decision on arrival. The phone owns final speech and interruption. The Pi-to-Mac path below remains a separate baseline. Reconsidering the moment during a continuous visit is future work.
+The [live Mac and iPhone apps](../iOS/README.md) reconsider an offer when attention returns, lips part or a meeting approaches. The device owns final speech and interruption. The Pi-to-Mac path below remains a separate baseline.
 
 ## What the research changes
 

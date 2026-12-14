@@ -3,7 +3,7 @@
 ## Sub-features
 
 - Tap through six expressions, ask by keyboard or voice, and rotate to desk mode.
-- Detect a face, consider one greeting, cancel on loss, mute, stop or background.
+- Consider a first offer, a renewed look, a possible speech cue and a meeting alert. Cancel stale offers on loss, mute, stop or background.
 - Send one image or question to Gemini 4 Hydrogen, carry forward delivered dialogue, and play a spoken answer.
 
 ## How to get to it (user POV)
@@ -19,7 +19,7 @@ From the repository root choose an iPhone simulator from `xcrun simctl list devi
   -destination "platform=iOS Simulator,id=$DEV" -parallel-testing-enabled NO test
 ```
 
-Expect seven local interaction tests and two UI tests to pass. The three live cases skip when their prerequisites are absent. Check the UI test attachments for the portrait face, hearts and desk mode. Inspect the speaking state before tapping Stop.
+Expect fourteen local interaction tests and two UI tests to pass. The three live cases skip when their prerequisites are absent. Check the UI test attachments for the portrait face, hearts and desk mode. Inspect the speaking state before tapping Stop.
 
 For live testing start `uv run --no-project --script Home/phone_bridge.py` with [ADC](../../../../iOS/README.md#set-up-google-cloud-on-the-mac) in another terminal. For the arrival case set `PORTRAIT` to a PNG portrait intended for online inference. The trial used the scikit-image astronaut sample. Copy the test image only into the simulator app's Documents folder. Rerun the test command above.
 
@@ -35,12 +35,27 @@ cp -n "$PORTRAIT" "$fixture"
 
 ## Driving it on a Mac
 
-Use the [Mac instructions](../../../../iOS/README.md#try-it-on-the-mac) for M1. From the root run `xcodebuild -project iOS/Postie.xcodeproj -scheme PostieMac -destination 'platform=macOS' -derivedDataPath "$OUT/Mac" build` with `OUT` set to a temporary folder. Launch `open --stdout "$OUT/home.log" --stderr "$OUT/events.log" "$OUT/Mac/Build/Products/Debug/Postie.app"`. Use the Mac’s Google ADC. Check that `/hello` reports `gemini-4-hydrogen`. Listen for the Sulafat voice and verify `Postie Gemini playback Sulafat` in the app log. Expect camera frames, a detected arrival, thinking, speaking, listening and microphone start, then another thinking and speaking cycle on a reply. Check the bridge log for one arrival and the subsequent question. Record observed speech separately from state transitions. Check loss, return, mute and closing the app when the live trial ends.
+Use the [Mac instructions](../../../../iOS/README.md#try-it-on-the-mac) for M1. From the root run `xcodebuild -project iOS/Postie.xcodeproj -scheme PostieMac -destination 'platform=macOS' -derivedDataPath "$OUT/Mac" build` with `OUT` set to a temporary folder. Launch `open --stdout "$OUT/home.log" --stderr "$OUT/events.log" "$OUT/Mac/Build/Products/Debug/Postie.app"`. Use the Mac’s Google ADC. Check that `/hello` reports `gemini-4-hydrogen`. Listen for the Sulafat voice and verify `Postie Gemini playback Sulafat` in the app log. Check that the mic meter works before, during and after playback. The app should log incoming audio every fifteen seconds even when the turn state is idle. Look away and back without leaving the chair. After a quiet minute, speak a new question without touching anything. Interrupt a reply and verify that another reply cannot start a recursive loop. Check the bridge log for one arrival and the subsequent question. Record observed speech separately from state transitions. Check loss, return, mute and closing the app when the live trial ends.
+
+## Speaker echo
+
+With Xcode and uv installed, run the following in the repository root. The first command builds the static Mac library and tests three synthetic room delays against the bundled Sulafat sample and an overlapping synthetic speaker. The second command uses a Debug build from the Mac recipe above. Close the regular app first. This plays the same clip twice through the Mac speaker, counts nonempty recognition callbacks with and without a reference, then closes. It does not start the model or camera. Run in a quiet room at an audible volume.
+
+~~~sh
+"$v/scripts/record" echo-replay uv run --no-project --script iOS/Audio/test_echo.py
+open --env POSTIE_ECHO_TEST_WAV="$PWD/iOS/Preview/Sulafat.wav" --stderr "$OUT/echo.log" "$OUT/Mac/Build/Products/Debug/Postie.app"
+~~~
+
+Inspect both “Postie echo check” lines. The first pass needs measurable pickup for a useful comparison. Look for zero transcripts with the reference and check a separate live run for a complete reply and no immediate automatic question. Test an intentional interruption separately. Never count a simulator question as Mac speech.
+
+## Daily tasks
+
+Use [Manage your day](../../../../iOS/README.md#manage-your-day). The live UI test asks to check mail and cancels the resulting card. For an account test, choose Connect Mail, approve access on the Mac and compare the answer with the actual header sample. Check missing account and denied permission guidance. For Calendar, supply a timed event in the next ten minutes, confirm the hour in the local time zone and check for a single useful offer during presence. For Reminders, inspect a draft, cancel it, then save a separate requested test reminder and verify the actual list and alarm. Keep credentials, headers and personal data out of evidence. The bridge tests use fixtures for these private services.
 
 ## Driving it on a phone
 
-Verify camera orientation and eye tracking in portrait and both landscape directions. Walk in, stay, then leave and return after ten seconds. Repeat with a brief glance away, an empty chair and a busy person. With Home enabled, show a note, speak a question, ask a follow-up, and leave while a reply is pending. Repeat during speech, then with mute, stop, Wi-Fi loss and backgrounding. Record words actually heard, time to first sound and to silence, missed greetings, repeated prompts, recognition errors and stale responses. Try **Listen after a question** and check that the phone does not transcribe its own voice.
+Verify camera orientation and eye tracking in portrait and both landscape directions. Walk in, stay, then leave and return after ten seconds. Repeat with a brief glance away, an empty chair and a busy person. With Home enabled, show a note, speak a question, ask a follow-up, and leave while a reply is pending. Repeat during speech, then with mute, stop, Wi-Fi loss and backgrounding. Record words actually heard, time to first sound and to silence, missed greetings, repeated prompts, recognition errors and stale responses. Verify that **Keep microphone on** restores input after a system interruption and that the phone does not answer its own voice.
 
 ## Gotchas
 
-A still portrait tests detection and transport. It cannot validate a moving listener, phone audio, LAN access or a camera angle. The simulator selects CPU execution for Vision. On hardware Apple chooses the compute device. A photo may count as a person. A single missed detection during an established visit interrupts the turn. No tests here claim household actions.
+A still portrait tests detection and transport. It cannot validate a moving listener, phone audio, LAN access or a camera angle. The simulator selects CPU execution for Vision. On hardware Apple chooses the compute device. A photo may count as a person. A transient miss blocks proactive playback until visibility returns. A sustained loss clears the exchange. The mic stays available. A visual cue can be wrong.

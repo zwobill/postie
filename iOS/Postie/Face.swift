@@ -165,3 +165,31 @@ struct Face: View {
         star.fill(path, with: .color(Color(rgb: 0xFFAB32)))
     }
 }
+
+/// Green requires recent audio samples, independent of the conversation phase.
+struct MicMeter: View {
+    let enabled: Bool
+    let level: Int?
+
+    var body: some View {
+        let online = enabled && level != nil
+        HStack(spacing: 5) {
+            Image(systemName: enabled ? "mic.fill" : "mic.slash.fill")
+            Text(enabled ? (online ? "Mic on" : "Connecting") : "Mic off")
+            if let level, enabled {
+                HStack(alignment: .center, spacing: 2) {
+                    ForEach(0..<5) { bar in
+                        Capsule().opacity(bar < level ? 1 : 0.22)
+                            .frame(width: 3, height: CGFloat(5 + bar * 2))
+                    }
+                }
+            }
+        }
+        .font(.system(size: 12, weight: .bold, design: .rounded))
+        .foregroundStyle(online ? Color(rgb: 0x267259) : Color(rgb: 0x895342))
+        .padding(.horizontal, 10).padding(.vertical, 6)
+        .background(.white.opacity(0.72), in: Capsule())
+        .accessibilityElement(children: .combine)
+        .allowsHitTesting(false)
+    }
+}

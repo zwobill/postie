@@ -1,6 +1,6 @@
 # Postie for iPhone
 
-Stand your iPhone sideways, turn on its camera and look at Postie. The eyes follow the largest face. Stay in view for about a second and Postie gets one opportunity to speak first. In Preview it always says hello. With Postie Home the assistant looks at one picture and can decide to wait quietly.
+Stand your iPhone sideways and connect to Home. Postie watches for a person arriving, looking back or preparing to speak. The eyes follow the largest face. A direct question takes priority over a spontaneous offer.
 
 ![Postie smiling in landscape desk mode](Preview/Desk.png)
 
@@ -21,11 +21,24 @@ Postie uses the project resolved by Google Auth or, when launched from Finder wi
 
 ## Try it on the Mac
 
-The **PostieMac** scheme uses the Mac camera, microphone and speakers. It shares the iPhone face, vision, visit tracking and conversation code. Build with Xcode for macOS 14 or later. Complete the Google Cloud setup above. The app starts its own loopback bridge on port 8765 or uses an already running loopback bridge. Close the physical phone LAN launcher first.
+The **PostieMac** scheme uses the Mac camera, microphone and speakers. It shares the iPhone face, vision, visit tracking and conversation code. Build with Xcode for macOS 14 or later. The first Mac build runs [build.sh](Audio/build.sh) to compile WebRTC audio processing 1.3 and Abseil for the local architecture. It needs internet and uv. The download and build stay in the ignored iOS cache. Subsequent builds reuse the static library. Complete the Google Cloud setup above. The app starts its own loopback bridge on port 8765 or uses an already running loopback bridge. Close the physical phone LAN launcher first.
 
-Allow Camera, Microphone and Speech Recognition when prompted. Look at the camera for about a second. The Mac requests an opening question for a visible person and listens after each spoken reply. The microphone waits up to ten seconds for speech. You can click the center button to talk again. Step away for ten seconds and return to trigger another greeting.
+Allow Camera, Microphone and Speech Recognition when prompted. Look toward the camera for about a second. Answer aloud, wait well over ten seconds, then ask a second question without touching the controls. You can interrupt during thinking or playback. Say “stop” to cancel the current turn. A quiet microphone stays ready. Turn away for a second and look back. Postie can speak again while you remain seated.
 
-The waveform button toggles automatic listening. The speaker button mutes speech and suppresses greetings. The camera button ends the visit and stops capture. Closing the window quits Postie and stops the bridge it started. In live conversation, Google receives a snapshot and the transcribed words.
+The green **Mic on** indicator requires actual incoming samples. The level bars show input after echo cancellation. Postie automatically retries stalled input. **Stop** cancels a turn while the microphone keeps listening. WebRTC uses the scheduled Gemini voice as a reference to suppress speaker pickup on Mac. If two replies in a row would be interrupted by speech, address her by name or wait a moment for the second reply to end. This limits feedback loops. Apple speech fallback has only the text and timing checks.
+
+The green waveform button controls the microphone. The speaker button mutes speech and suppresses automatic offers. Turning off the camera ends the visit and leaves voice input available. Closing the window quits Postie and stops the bridge it started. While live, nearby speech can be mistaken for a request. Apple speech recognition converts audio to text. Gemini receives the question, recent dialogue and a snapshot when available.
+
+## Manage your day
+
+| Try saying | What happens |
+| --- | --- |
+| “Can you check my email?” | Choose **Connect Mail**. Allow access to Mail on the Mac that runs the bridge. If needed, in Apple Mail choose **Mail → Add Account**, sign in with your provider and choose **Retry Mail** in Postie. For a denied permission, check **System Settings → Privacy & Security → Automation** on the Mac for Postie or the launching terminal. |
+| “What’s next on my schedule?” | Choose **Connect Calendar** and allow full access on the device running the face. Postie retries the question and can flag a timed event within ten minutes while you’re present. |
+| “Remind me to call the vet in fifteen minutes.” | Check the proposed task and local time. Choose **Save** and allow Reminders access to add one reminder with an alarm to the default list. **Cancel** discards the proposal. |
+| “Book a haircut tomorrow.” | If a booking integration is missing, expect an actionable alternative such as a call reminder. |
+
+Mail and Calendar come from built-in skills. Google Cloud login only provides inference. On an inbox request the bridge checks the unread count and up to ten headers in Apple Mail’s inbox order. It sends the sender, subject, date and read status to Gemini. Message bodies, sending and mailbox changes are outside this skill. The Mail connection lasts for the live session. On connection Calendar supplies Gemini with the next twelve timed events in the coming 24 hours, including titles and start times. Revoke access in system settings. Real account access needs the operating system prompts.
 
 ## Try it on an iPhone
 
@@ -34,20 +47,20 @@ The waveform button toggles automatic listening. The speaker button mutes speech
 3. Press **⌘R**. The app starts in **Preview** with camera and microphone off. Tap the face to cycle through six expressions, or tap the keyboard and try **Show me hearts**. The built-in replies work without the Mac.
 4. Tap the microphone, allow microphone and speech recognition access and say “Surprise me.” Pause briefly or tap the center button to finish. Apple voice input is set to US English. Apple speech recognition may use the network. The keyboard also works for quiet testing.
 5. Tap the camera button and allow access. The green button means the camera is active. With sound enabled, leave the frame for ten seconds and come back. Expect one greeting. Try turning away while Postie is talking. Loss of the visible face cancels the current interaction.
-6. Turn off portrait orientation lock and rotate the phone sideways. The controls disappear after four seconds. Tap to bring them back. Tap the face during a reply to interrupt it. With sound muted, manual questions still get captions. In **Settings** you can also enable **Listen after a question** for a hands-free reply to a spoken question.
+6. Turn off portrait orientation lock and rotate the phone sideways. The controls disappear after four seconds. Tap to bring them back. Tap the face during a reply to interrupt it. With sound muted, manual questions still get captions. In live mode use **Settings → Keep microphone on** to control hands-free input.
 
-Use the app in the foreground. The screen stays awake while the camera is active. Backgrounding ends the visit and switches off capture. Turn the camera back on after returning. A picture can trigger detection. A person moving out of frame, poor light or a brief detection miss can also interrupt an exchange.
+Use the app in the foreground. The screen stays awake while the camera is active. Backgrounding ends the visit and switches off capture. Live mode restores active sensors on return. A photo can trigger a greeting. Poor light or sustained face loss can interrupt a reply.
 
 ## Connect the live assistant
 
 Use the same trusted Wi-Fi network for the Mac and phone. The Mac runs an HTTP bridge on TCP port 8765 and uses the Google Cloud credentials set up above. Quit the Mac app before starting the LAN launcher.
 
 1. Double-click [Start Postie Home.command](../Home/Start%20Postie%20Home.command) on the Mac and keep the terminal open. Alternatively, from the repository root run `bash "Home/Start Postie Home.command"`. Allow incoming connections if macOS prompts you.
-2. On the phone tap **Preview** or the sliders. Enter the displayed Mac name ending in `.local` and the eight-character pairing code. Enter just the name, without the port or protocol. Tap **Connect to Home** and allow local network access. The badge changes to **Home**. If name resolution fails, use the Mac’s local IPv4 address.
+2. On the phone tap **Preview** or the sliders. Enter the displayed Mac name ending in `.local` and the eight-character pairing code. Enter just the name, without the port or protocol. Tap **Connect to Home** and allow local network access. The badge changes to **Home**. On a physical iPhone the camera and microphone start automatically once you grant access. If name resolution fails, use the Mac’s local IPv4 address.
 3. Try “What do you see?” while holding a note in view. Ask a follow-up without repeating the item. Then leave before a reply comes back. A later visitor should hear nothing from that turn.
 4. Stop the Mac bridge with **Control-C**. A new launch generates a new code. Disconnect in Settings to restore Preview. The app never silently substitutes built-in replies on a failed live turn.
 
-The pairing code travels over plain HTTP on the local network. Keep the bridge off public networks. The phone sends a transcript, up to eight recent dialogue lines and one recent JPEG if available. The bridge sends these to Hydrogen. Only the reply and delivery style go to speech synthesis. Speech playback runs on the phone. Credentials remain on the Mac. This first interaction has no household actions, motor control, persistent memory or background listening.
+The pairing code travels over plain HTTP on the local network. Keep the bridge off public networks. The phone sends a transcript, up to eight recent dialogue lines and one recent JPEG if available. The bridge sends these to Hydrogen. Only the reply and delivery style go to speech synthesis. Speech playback runs on the phone. Credentials remain on the Mac. The app can use the [daily skills](#manage-your-day) above. Motor control, persistent dialogue and iPhone background listening remain separate.
 
 ## Simulator and development
 

@@ -65,6 +65,12 @@ final class MacHome: ObservableObject {
     }
 
     func start(_ bot: Companion) async {
+        #if DEBUG
+            if let file = ProcessInfo.processInfo.environment["POSTIE_ECHO_TEST_WAV"] {
+                await checkEcho(path: file, bot: bot)
+                return
+            }
+        #endif
         error = nil
         status = "Starting Postie Home…"
         do {
@@ -72,14 +78,13 @@ final class MacHome: ObservableObject {
             NSLog("Postie Home connected to %@", model)
             bot.configure(home, model: model)
             bot.invited = true
+            bot.setMic(true)
             status = "Waiting for camera access"
             NSLog("Postie requesting camera access")
             let video = await AVCaptureDevice.requestAccess(for: .video)
             NSLog("Postie camera permission %@", video ? "allowed" : "denied")
-            status = "Setting up voice input"
-            bot.followUp = await Microphone.authorize()
             if video { bot.toggleCamera() }
-            if !video || !bot.followUp {
+            if !video {
                 bot.notice =
                     "Allow Camera, Microphone and Speech Recognition for Postie in System Settings → Privacy & Security, then reopen the app."
             }
@@ -115,6 +120,7 @@ struct Desk: View {
                         .rotationEffect(.degrees(-12))
                     Text("postie").font(.system(size: 27, weight: .black, design: .rounded)).tracking(-1)
                     Spacer()
+                    if bot.live { MicMeter(enabled: bot.micEnabled, level: bot.micLevel) }
                     Circle().fill(bot.live ? Color(rgb: 0x358564) : .orange).frame(width: 9, height: 9)
                     VStack(alignment: .trailing, spacing: 2) {
                         Text(bridge.status).font(.system(size: 14, weight: .bold))
@@ -152,6 +158,7 @@ struct Desk: View {
                         .minimumScaleFactor(0.62).lineLimit(3).multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity, minHeight: 34)
                 }
+                if let action = bot.action, !keyboard { SkillCard(bot: bot, action: action) }
                 Text(bot.live ? bot.hint.replacingOccurrences(of: "Tap", with: "Click") : "Connecting…")
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(Color(rgb: 0x895342))
@@ -171,9 +178,11 @@ struct Desk: View {
                         if bot.phase != .idle { bot.interrupt() }
                         showKeyboard(!keyboard)
                     }
-                    action("waveform", "Listen after each spoken reply", active: bot.followUp) {
-                        bot.followUp.toggle()
-                        if !bot.followUp && bot.phase == .listening { bot.interrupt() }
+                    action(
+                        bot.micEnabled ? "waveform" : "mic.slash",
+                        bot.micEnabled ? "Turn microphone off" : "Turn microphone on", active: bot.micEnabled
+                    ) {
+                        bot.setMic(!bot.micEnabled)
                     }
                 }.padding(.top, 9).disabled(!bot.live)
             }
@@ -187,10 +196,12 @@ struct Desk: View {
             if let message { NSLog("Postie notice %@", message) }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+            bot.setMic(false)
             bot.cameraOff()
             bridge.quit()
         }
         .onDisappear {
+            bot.setMic(false)
             bot.cameraOff()
             bridge.quit()
         }

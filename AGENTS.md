@@ -2,7 +2,7 @@
 
 ## What we are building
 
-Postie is the physical interface to a family's personal AI assistant. The defining experience is that it sees someone arrive, understands enough of the situation to be useful and can speak first. A face detector alone cannot tell us whether the conversation is worthwhile. Test that distinction.
+Postie is the physical interface to a family's personal AI assistant. Help people manage their daily lives. Keep the microphone and speaker available throughout a live session, including replies, until the user turns them off. Notice a person arriving, looking back or preparing to speak. Initiate a useful exchange and yield immediately to their voice. A face alone cannot establish intent. When a capability is missing, find an existing integration, guide setup and resume the request. Give the next practical step if no integration is available. Verify actions before claiming success.
 
 ## Current milestone · validate the architecture with real models
 

@@ -1,4 +1,5 @@
 import AVFoundation
+import Accelerate
 import CoreImage
 import Speech
 import Vision
@@ -8,8 +9,28 @@ struct Observation {
     let photo: Data?
     let time: Double
 
+    // Face location drives the animation. Orientation and lip movement are separate cues.
+    var facing = false
+    var lipsParted = false
+
+    // Both pupils must agree before treating a sideways glance as looking away.
+    // Fall back to head pose if the face is too small or a landmark is missing.
+    static func eyesAverted(left: CGFloat?, right: CGFloat?) -> Bool {
+        guard let left, let right else { return false }
+        return (left < 0.32 && right < 0.32) || (left > 0.68 && right > 0.68)
+    }
+
+    private static func pupilPosition(_ pupil: VNFaceLandmarkRegion2D?, in eye: VNFaceLandmarkRegion2D?)
+        -> CGFloat?
+    {
+        guard let x = pupil?.normalizedPoints.first?.x, let contour = eye?.normalizedPoints,
+            let low = contour.map(\.x).min(), let high = contour.map(\.x).max(), high > low, x >= low, x <= high
+        else { return nil }
+        return (x - low) / (high - low)
+    }
+
     static func analyze(_ image: CIImage, context: CIContext, at time: Double) throws -> Self {
-        let request = VNDetectFaceRectanglesRequest()
+        let request = VNDetectFaceLandmarksRequest()
         #if targetEnvironment(simulator)
             // Simulator cannot always create the default hardware inference context.
             for device in try request.supportedComputeStageDevices[.main] ?? [] {
@@ -17,14 +38,25 @@ struct Observation {
             }
         #endif
         try VNImageRequestHandler(ciImage: image).perform([request])
-        let rect = request.results?.map(\.boundingBox).max { $0.width < $1.width }
+        let face = request.results?.max { $0.boundingBox.width < $1.boundingBox.width }
+        let rect = face?.boundingBox
+        let yaw = face?.yaw?.doubleValue ?? .infinity
+        let pitch = face?.pitch?.doubleValue ?? 0
+        let landmarks = face?.landmarks
+        let away = eyesAverted(
+            left: pupilPosition(landmarks?.leftPupil, in: landmarks?.leftEye),
+            right: pupilPosition(landmarks?.rightPupil, in: landmarks?.rightEye))
+        let points = landmarks?.innerLips?.normalizedPoints ?? []
+        let mouth = points.reduce(CGRect.null) { $0.union(CGRect(origin: $1, size: .zero)) }
+        let open = !mouth.isNull && mouth.width > 0 && mouth.height / mouth.width > 0.18
         // The front sensor sees the opposite horizontal direction from the display.
         let gaze = rect.map { CGPoint(x: 1 - 2 * $0.midX, y: 1 - 2 * $0.midY) }
         return Observation(
             gaze: gaze,
             photo: context.jpegRepresentation(
                 of: image,
-                colorSpace: CGColorSpaceCreateDeviceRGB()), time: time)
+                colorSpace: CGColorSpaceCreateDeviceRGB()), time: time,
+            facing: !away && abs(yaw) < 0.32 && abs(pitch) < 0.4, lipsParted: open)
     }
 }
 
@@ -113,11 +145,92 @@ final class Camera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     }
 }
 
-final class Microphone {
+// The serial queue owns all mutable state except the lock-protected audio tap.
+final class Microphone: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.zwobill.Postie.microphone", qos: .userInitiated)
     private var engine: AVAudioEngine?
     private var task: SFSpeechRecognitionTask?
     private let speech = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+
+    private var receive: ((String?, Bool) -> Void)?
+    private var level: ((Int?) -> Void)?
+    private var monitor: DispatchSourceTimer?
+    private var lastAudio = 0.0
+    private var lastReport = 0.0
+    private var retryAt = 0.0
+    private var lastRecognition = 0.0
+    private var generation = UUID()
+    private var retries = 0
+
+    // Only the recognition request changes at an utterance boundary. Audio never
+    // queues behind speech callbacks or model requests on the main thread.
+    private final class Input {
+        private let lock = NSLock()
+        private var active: SFSpeechAudioBufferRecognitionRequest?
+        #if os(macOS)
+            private var processor: AcousticEcho?
+            var echo: AcousticEcho? {
+                get {
+                    lock.lock()
+                    defer { lock.unlock() }
+                    return processor
+                }
+                set {
+                    lock.lock()
+                    processor = newValue
+                    lock.unlock()
+                }
+            }
+        #endif
+        private var frames = 0
+        private var peak: Float = 0
+
+        func takeLevel() -> (Int, Float) {
+            lock.lock()
+            defer { lock.unlock() }
+            let reading = (frames, peak)
+            frames = 0
+            peak = 0
+            return reading
+        }
+
+        func replace(_ request: SFSpeechAudioBufferRecognitionRequest?) {
+            lock.lock()
+            active = request
+            lock.unlock()
+        }
+        func append(_ raw: AVAudioPCMBuffer, time: AVAudioTime) {
+            #if os(macOS)
+                let buffer = echo?.clean(raw, time: time) ?? raw
+            #else
+                let buffer = raw
+            #endif
+            var value: Float = 0
+            if let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 {
+                vDSP_maxmgv(samples, 1, &value, vDSP_Length(buffer.frameLength))
+            }
+            lock.lock()
+            peak = max(peak, value)
+            frames += Int(buffer.frameLength)
+            let request = active
+            lock.unlock()
+            request?.append(buffer)
+        }
+    }
+    private let input = Input()
+
+    func play(_ player: AVAudioPlayer) -> Bool {
+        #if os(macOS)
+            if let processor = input.echo { return processor.play(player) }
+        #endif
+        return player.play()
+    }
+
+    func cancelReference() {
+        #if os(macOS)
+            input.echo?.cancel()
+        #endif
+    }
 
     static func authorize() async -> Bool {
         #if os(macOS)
@@ -143,7 +256,9 @@ final class Microphone {
             await withCheckedContinuation { continuation in
                 queue.async {
                     let session = AVAudioSession.sharedInstance()
-                    try? session.setCategory(.playback, mode: .spokenAudio)
+                    if self.engine == nil {
+                        try? session.setCategory(.playback, mode: .spokenAudio)
+                    }
                     let player = try? AVAudioPlayer(data: data)
                     continuation.resume(returning: player?.prepareToPlay() == true ? player : nil)
                 }
@@ -152,55 +267,176 @@ final class Microphone {
 
         func deactivatePlayback() {
             queue.async {
+                guard self.engine == nil else { return }
                 try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
             }
         }
     #endif
 
-    func start(_ update: @escaping (String?, Bool) -> Void, failed: @escaping () -> Void) {
-        queue.async {
-            do { try self.begin(update) } catch { failed() }
+    func start(_ update: @escaping (String?, Bool) -> Void, level: @escaping (Int?) -> Void) {
+        queue.async { [self] in
+            receive = update
+            self.level = level
+            guard monitor == nil else { return }
+            let timer = DispatchSource.makeTimerSource(queue: queue)
+            monitor = timer
+            timer.setEventHandler { [weak self] in self?.checkInput() }
+            timer.schedule(deadline: .now(), repeating: .milliseconds(200))
+            timer.resume()
         }
     }
 
-    private func begin(_ update: @escaping (String?, Bool) -> Void) throws {
-        guard let speech, speech.isAvailable else { throw CocoaError(.featureUnsupported) }
+    private func checkInput() {
+        guard monitor != nil else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        if engine == nil {
+            guard now >= retryAt else { return }
+            do {
+                try begin()
+                lastAudio = now
+                lastReport = 0
+            } catch {
+                recover()
+            }
+            return
+        }
+        let (frames, peak) = input.takeLevel()
+        if frames > 0 {
+            lastAudio = now
+            let bars = min(5, max(0, Int(6 + log10(max(peak, 0.000001)) * 2)))
+            level?(retries > 0 ? nil : bars)
+            #if os(macOS)
+                if now - lastReport >= 15 {
+                    NSLog(
+                        "Postie input flowing · %d audio frames · recognition %@", frames,
+                        task?.state == .running ? "running" : "starting")
+                    lastReport = now
+                }
+            #endif
+        }
+        // Check the audio tap itself. A running engine can still stop supplying buffers.
+        if engine?.isRunning != true || now - lastAudio > 1.5 {
+            recover()
+        } else if now - lastRecognition > 45 && retries == 0 {
+            // Rotate a silent recognizer, keeping the engine and tap connected.
+            recognize()
+        }
+    }
+
+    private func recover() {
+        level?(nil)
+        closeEngine()
+        retryAt = ProcessInfo.processInfo.systemUptime + 1
+        #if os(macOS)
+            NSLog("Postie audio input stalled · retrying")
+        #endif
+    }
+
+    private func begin() throws {
+        guard speech != nil else { throw CocoaError(.featureUnsupported) }
         #if os(iOS)
             let audio = AVAudioSession.sharedInstance()
-            try audio.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+            try audio.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker])
             try audio.setActive(true)
         #endif
         let capture = AVAudioEngine()
         let node = capture.inputNode
+        // The Mac's voice-processing unit produced repeated I/O faults even
+        // when CoreAudio reported that both directions were running.
+        #if os(iOS)
+            try? node.setVoiceProcessingEnabled(true)
+            if node.isVoiceProcessingEnabled {
+                node.voiceProcessingOtherAudioDuckingConfiguration.duckingLevel = .min
+            }
+        #endif
         let format = node.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else { throw CocoaError(.featureUnsupported) }
-        let request = SFSpeechAudioBufferRecognitionRequest()
-        request.shouldReportPartialResults = true
-        node.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
-            request.append(buffer)
+        #if os(macOS)
+            input.echo = AcousticEcho(rate: format.sampleRate)
+        #endif
+        node.installTap(onBus: 0, bufferSize: 1024, format: format) { [input] buffer, time in
+            input.append(buffer, time: time)
         }
         engine = capture
         try capture.start()
         #if os(macOS)
-            NSLog("Postie microphone started at %.0f Hz", format.sampleRate)
+            NSLog(
+                "Postie continuous microphone started at %.0f Hz · voice processing %@", format.sampleRate,
+                node.isVoiceProcessingEnabled ? "on" : "off")
         #endif
-        task = speech.recognitionTask(with: request) { result, error in
-            update(result?.bestTranscription.formattedString, result?.isFinal == true || error != nil)
+        recognize()
+    }
+
+    private func recognize() {
+        guard let speech, engine != nil else { return }
+        let id = UUID()
+        generation = id
+        task?.cancel()
+        let request = SFSpeechAudioBufferRecognitionRequest()
+        request.shouldReportPartialResults = true
+        input.replace(request)
+        let started = ProcessInfo.processInfo.systemUptime
+        lastRecognition = started
+        task = speech.recognitionTask(with: request) { [weak self] result, error in
+            let text = result?.bestTranscription.formattedString
+            let done = result?.isFinal == true || error != nil
+            self?.queue.async { [weak self] in
+                guard let self, self.generation == id else { return }
+                self.lastRecognition = ProcessInfo.processInfo.systemUptime
+                if text != nil { self.retries = 0 }
+                self.receive?(text, done)
+                guard done else { return }
+                let transient = error != nil && ProcessInfo.processInfo.systemUptime - started < 1
+                self.retries = transient ? self.retries + 1 : 0
+                #if os(macOS)
+                    NSLog(
+                        "Postie recognition cycle ended · input %@",
+                        self.engine?.isRunning == true ? "running" : "stopped")
+                #endif
+                // Recognition service errors must never turn off the audio input.
+                let delay = min(3, Double(self.retries) * 0.5)
+                self.queue.asyncAfter(deadline: .now() + delay) { [weak self] in
+                    guard let self, self.generation == id else { return }
+                    self.recognize()
+                }
+            }
+        }
+    }
+
+    func newUtterance(_ update: @escaping (String?, Bool) -> Void) {
+        queue.async {
+            guard self.monitor != nil else { return }
+            self.receive = update
+            self.recognize()
         }
     }
 
     func stop() {
-        queue.async { self.end() }
+        queue.async { [self] in
+            monitor?.cancel()
+            monitor = nil
+            receive = nil
+            level = nil
+            retryAt = 0
+            closeEngine()
+            #if os(iOS)
+                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            #endif
+        }
     }
 
-    private func end() {
-        engine?.stop()
-        engine?.inputNode.removeTap(onBus: 0)
+    private func closeEngine() {
+        generation = UUID()
+        retries = 0
+        input.replace(nil)
         task?.cancel()
         task = nil
+        engine?.stop()
+        engine?.inputNode.removeTap(onBus: 0)
         engine = nil
-        #if os(iOS)
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        #if os(macOS)
+            input.echo = nil
         #endif
+        _ = input.takeLevel()
     }
 }

@@ -23,12 +23,16 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Postie checks your next meetings and helps plan your day.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Postie looks for faces to greet you and can show a snapshot to Postie Home for a reply.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Connect to Postie Home on your Mac for live replies.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Postie listens when you start a voice turn.</string>
+	<string>Postie keeps listening for questions and interruptions while connected and open.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Postie adds reminders you choose to save.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Convert your spoken questions to text for Postie.</string>
 	<key>UILaunchScreen</key>
