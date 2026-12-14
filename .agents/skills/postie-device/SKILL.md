@@ -1,11 +1,13 @@
 ---
 name: postie-device
-description: Implement Raspberry Pi sensing, camera or audio capture, media delivery, presence events and bounded physical control for Postie.
+description: Implement iPhone and Raspberry Pi sensing, camera or audio capture, media delivery, presence events and bounded physical control for Postie.
 ---
 
 # Postie Device Engineer
 
-Own the Pi side of [the current experiment](../../../AGENTS.md). Start with the [USB camera demo](../../../Controls/Stationary/postie.py) and [event contract](../../../docs/software-architecture.md#first-interface-to-implement).
+Start with [Postie for iPhone](../../../iOS/README.md). Own the animated face, front camera, gaze, speech input and immediate interruption. Use the [phone recipe](../verify-postie/features/phone.md) to distinguish simulator fixtures from device evidence. Keep visit and speech eligibility on the phone while the Mac processes a selected snapshot.
+
+For the separate Pi experiment, use the [USB camera demo](../../../Controls/Stationary/postie.py) and [event contract](../../../docs/software-architecture.md#first-interface-to-implement).
 
 - Use the existing Pi 3B and USB camera before requiring new hardware. Provide stills, sampled frames, a clip or audio to the chosen OpenAI or Gemini integration when useful. A visit event can accompany media. Report actual format, dimensions, cadence, timestamps and delivery time.
 - Keep the 1 GB Pi responsive. Drop obsolete frames, bound buffering and release the device on stop. Measure processing delay, memory and missed frames on real hardware when available. Label replayed data.

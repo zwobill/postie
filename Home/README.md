@@ -2,6 +2,10 @@
 
 [Feature map](../docs/feature-map.md) · [Event design](../docs/system-design.md#event-driven-design-review) · [Verification recipes](../.agents/skills/verify-postie/features/README.md)
 
+## Connect the iPhone
+
+Follow the [iPhone setup](../iOS/README.md) for the conversational prototype. [Start Postie Home](Start%20Postie%20Home.command) launches the Mac bridge for a phone. The separate list experiment below exercises household actions.
+
 ## Run the vision and shopping list test
 
 Use a Mac with [uv](https://docs.astral.sh/uv/), the [Hermes CLI](https://github.com/NousResearch/hermes-agent) and a Codex account. Select **OpenAI → ChatGPT or Codex Subscription** in `hermes model` if needed. Use a vision-capable model. The tested configuration used Hermes 0.20.4, `openai-codex` and `gpt-6.3-astra`. Account configuration stays on the computer.

@@ -1,0 +1,66 @@
+import json
+import threading
+import unittest
+from http.client import HTTPConnection
+from http.server import ThreadingHTTPServer
+from unittest.mock import Mock
+
+from phone_bridge import Handler, respond, turn
+
+
+class PhoneTests(unittest.TestCase):
+    def test_requires_evidence_for_arrival_and_words_for_question(self):
+        for body in (
+            {"kind": "arrival"},
+            {"kind": "question", "text": "  "},
+            {"kind": "question", "text": "hi", "history": ["hi"] * 9},
+            {"kind": "action", "text": "open"},
+        ):
+            with self.subTest(body=body), self.assertRaises(ValueError):
+                turn(body)
+
+    def test_silence_is_valid_only_on_arrival(self):
+        reply = '{"mood":"gentle","speech":""}'
+        self.assertEqual(respond(reply, "arrival")["speech"], "")
+        for invalid in [reply, "Something went wrong", '{"speech":"hi","mood":"new"}']:
+            with self.assertRaises(ValueError):
+                respond(invalid, "question")
+
+    def test_pairing_and_single_turn(self):
+        brain = Mock(return_value='{"speech":"Hi!","mood":"happy"}')
+        brain.model = "fixture"
+        with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+            server.code = "abc12345"
+            server.brain = brain
+            server.slot = threading.BoundedSemaphore(1)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+
+            def post(path, body, code="abc12345"):
+                client = HTTPConnection(*server.server_address, timeout=2)
+                try:
+                    client.request(
+                        "POST", path, json.dumps(body), {"X-Postie-Code": code}
+                    )
+                    response = client.getresponse()
+                    return response.status, json.load(response)
+                finally:
+                    client.close()
+
+            try:
+                self.assertEqual(post("/hello", {}, "bad")[0], 403)
+                self.assertEqual(post("/hello", {})[1]["model"], "fixture")
+                body = {"kind": "question", "text": "hi", "history": ["Postie: hello"]}
+                self.assertEqual(post("/turn", body, "")[0], 403)
+                self.assertEqual(post("/turn", {"kind": "arrival"})[0], 400)
+                with server.slot:
+                    self.assertEqual(post("/turn", body)[0], 503)
+                brain.assert_not_called()
+                self.assertEqual(
+                    post("/turn", body), (200, {"mood": "happy", "speech": "Hi!"})
+                )
+                brain.assert_called_once()
+                self.assertIn("Postie: hello", brain.call_args.args[0][0]["text"])
+            finally:
+                server.shutdown()
+                thread.join()

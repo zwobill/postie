@@ -10,7 +10,7 @@ Postie is the physical interface to a family's personal AI assistant. The defini
 - **Optimize for learning.** Prioritize usefulness, natural timing, successful actions, iteration speed and what can run on the existing hardware. Privacy, safety hardening and offline operation are outside this prototype’s optimization and acceptance criteria. Do not build consent flows, redaction systems, local inference or permission infrastructure to qualify a demo. Keep credentials and personal test media out of this public repository.
 - **Reuse a working assistant.** Try existing bots, tools, memory, scheduling and voice integrations before writing equivalents. Start with Hermes Agent for model-driven conversation and Home Assistant for supported household actions. A framework alone is insufficient evidence of a useful assistant. Keep custom work focused on embodiment, timing and integration.
 - **Prove the full interaction.** Follow an input through a live model, the assistant's decision, its action and the observable result. Record provider, model, inputs, timing, mistakes and what was simulated. Mocks and replays are useful regression tests. A successful offline fixture cannot validate the cloud architecture.
-- **Use today's hardware.** The Pi 3B has 1 GB of RAM. It handles camera capture and device I/O. The Mac runs lightweight coordination, assistant clients and speech. Do not install weights or run an LLM on this Mac or the Pi. The stationary USB camera experiment can proceed without wheels or ROS.
+- **Use today's hardware.** Start with the [iPhone app](iOS/README.md) for the face, camera, microphone, visit timing and speech. The Mac runs the Hermes bridge. Keep the Pi 3B USB experiment and hardware kit available separately. Do not install weights or run an LLM on this Mac or the Pi.
 
 ## Future direction · 2027–2028 and beyond
 
@@ -29,7 +29,7 @@ Read the [feature map](docs/feature-map.md) and [review findings](docs/system-de
 - Home Assistant owns household events, automations and list state. Give each action one writer.
 - Use Hermes for the [stateful prototype](docs/system-design.md#memory-and-editing-after-a-restart). Freehand is a comparison tool. The robot should need only one runtime. Try one call when the context is already available. Keep the [active topic](docs/home-agent.md), visit IDs and household task references independent of the runtime. A filtered model notification cannot substitute for a direct loss, mute or stop signal.
 - Make [recursive self-improvement](docs/home-agent.md#recursive-skill-improvement) a Home agent goal. Keep facts in memory and reusable procedures in skills. Test a skill edit on unseen situations. To claim the editor improved, compare both editors on the same fresh task with independent scoring. Run learning outside the conversation path.
-- The Pi observes presence. Postie on the Mac tracks the active `(session, visit, turn)` and makes the last decision before speech. Recheck the visit even after a valid offer. LiveKit is a voice candidate.
+- The playback device makes the last eligibility check. On iPhone, session and turn tokens invalidate stale callbacks on loss or stop. On the separate Pi route the Mac owns the active `(session, visit, turn)`. Keep phone speech independent of Pi, ROS and Home Assistant availability.
 
 ## Route the work
 
@@ -37,7 +37,7 @@ Read the [feature map](docs/feature-map.md) and [review findings](docs/system-de
 | --- | --- | --- |
 | [$postie-architect](.agents/skills/postie-architect/SKILL.md) | Platform selection and integration boundaries | The smallest end-to-end experiment that resolves the main uncertainty |
 | [$postie-experience](.agents/skills/postie-experience/SKILL.md) | Proactive behavior and dialogue | A household timeline and observable success criteria |
-| [$postie-device](.agents/skills/postie-device/SKILL.md) | Pi capture, media transport, device status and control | Real or replayed input with timing and hardware observations |
+| [$postie-device](.agents/skills/postie-device/SKILL.md) | iPhone and Pi capture, media transport, device status and control | Real or replayed input with timing and hardware observations |
 | [$postie-home](.agents/skills/postie-home/SKILL.md) | Assistant sessions, actions, interruptions and speech | One working interaction with verified effects |
 | [$postie-models](.agents/skills/postie-models/SKILL.md) | Live OpenAI and Gemini integration | Model result, modality, latency, cost when known and failure details |
 | [$verify-postie](.agents/skills/verify-postie/SKILL.md) | Mapped entry points, isolated experiments and evidence capture | A command, observed result and the paths still untested |

@@ -10,6 +10,7 @@ Follow [Launch and Doctor](../SKILL.md#launch) from the repository root. Set `v=
 
 | Journey | Entry points | Proof |
 | --- | --- | --- |
+| [Talk to Postie on iPhone](phone.md) | SwiftUI app, front camera, Apple speech and Mac bridge | I1 to I3. Separate simulated input, hosted responses and real phone audio. |
 | [Hear one greeting per visit](greeting.md) | Mac launcher, Pi console, replay | V1, V2 and V3. Separate audible words from printed decisions. |
 | [Read a grocery note](shopping.md) | Image trial with hosted or fixed decisions | A1 and A2. Check the item itself and the final empty list. |
 | [Pick up the right topic](topics.md) | Synthetic state changes and mail, a [runtime comparison](topics.md#compare-runtimes), [restart and archive tests](topics.md#test-memory-across-restarts) | A6 and A8 to A10. Check the actual list after switching runtimes. Distinguish supplied context from retrieval. |

@@ -6,6 +6,8 @@ I sit down at my desk with a grocery note in view. I'm on the phone. Postie stay
 
 **An arrival is a reason to pay attention.** Deciding whether to speak takes two more judgments. Is there something worth saying to this person? Would saying it now help more than waiting? A whole visit can pass without an offer.
 
+The [first iPhone interaction](../iOS/README.md) tests one decision on arrival. The phone owns final speech and interruption. The Pi-to-Mac path below remains a separate baseline. Reconsidering the moment during a continuous visit is future work.
+
 ## What the research changes
 
 - **Timing depends on the activity.** In [Cha et al.'s week-long smart speaker study](https://kimauk.github.io/file/paper/IMWUT20_smartspeaker.pdf), 40 dorm residents often reported being open to conversation on entry. Busyness, competing speech and other people also mattered. An arrival is a useful cue. The study did not test whether families wanted a particular reminder.

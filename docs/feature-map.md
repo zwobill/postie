@@ -2,7 +2,7 @@
 
 [How Postie decides to speak](software-architecture.md) · [Design review](system-design.md) · [Verification recipes](../.agents/skills/verify-postie/features/README.md) · [Acceptance cases](acceptance.md)
 
-**Current milestone.** Can Postie notice a useful opportunity, do the requested task and avoid interrupting at the wrong time? A real hosted image and list trial works on the Mac. Connecting it to the Pi and to live conversation remains the main gap.
+**Current milestone.** Can Postie notice a useful opportunity, do the requested task and avoid interrupting at the wrong time? Start with an iPhone and Hermes on the Mac. The first real-device conversation and the connection to verified household actions remain open.
 
 ## What a person can try
 
@@ -10,6 +10,7 @@ Each feature links to its entry points, commands and expected observations. The 
 
 | Outcome | What runs today | Evidence limit | Owner |
 | --- | --- | --- | --- |
+| [Interact on iPhone](../.agents/skills/verify-postie/features/phone.md) | Animated face, front camera, microphone, speech, keyboard and a live Mac bridge | I1 to I3. Simulator and hosted model tested. Real phone pending. | [Device](../.agents/skills/postie-device/SKILL.md) and [Home](../.agents/skills/postie-home/SKILL.md) |
 | [Hear a greeting on arrival](../.agents/skills/verify-postie/features/greeting.md) | USB camera on Pi 3B, OpenCV and Mac speech over SSH | V1 to V3 cover replay and detector logic. Verify sound and timing on the desk. | [Device](../.agents/skills/postie-device/SKILL.md) |
 | [Add a grocery from a note](../.agents/skills/verify-postie/features/shopping.md) | Hermes reads two generated images through OpenAI. Home Assistant adds oat milk once and checks it off. | A1 uses real inference and a temporary list. A2 prints a prompt for a simulated arrival. | [Models](../.agents/skills/postie-models/SKILL.md) for vision, [Home](../.agents/skills/postie-home/SKILL.md) for the action |
 | [Pick up the right topic](../.agents/skills/verify-postie/features/topics.md) | Background observations, skill discovery, session search and a checked list write. Add a library notice through YAML and Markdown. | [A6](system-design.md#finding-a-topic-without-a-chat-window) uses synthetic events, past messages and playback context. A7 needs a live exchange. | [Home](../.agents/skills/postie-home/SKILL.md) |
@@ -22,7 +23,7 @@ Each feature links to its entry points, commands and expected observations. The 
 
 ## What to prove next
 
-The [desk trial plan](desk-trial-plan.md) connects these outcomes in three stages. Start with a real Pi image and an audible offer that can be cancelled while a response is pending.
+The [desk trial plan](desk-trial-plan.md) connects these outcomes in three stages. Start with a real iPhone image and an audible offer that can be cancelled while a response is pending.
 
 | Order | User outcome | Missing capability and exit test | Owner |
 | --- | --- | --- | --- |

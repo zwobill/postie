@@ -2,9 +2,19 @@
 
 **Design review · 13 December 2026** · [Product map](feature-map.md) · [Interaction design](software-architecture.md) · [Verification recipes](../.agents/skills/verify-postie/features/README.md)
 
+## iPhone interaction
+
+The [iPhone prototype](../iOS/README.md) puts the face, front camera, visit tracking, speech recognition and playback in one foreground app. The Mac runs [one bridge](../Home/phone_bridge.py) to Hermes. The phone sends an arrival still or a direct question, with up to eight delivered dialogue lines. Hermes returns speech and an expression. A future household model can implement the same two responses behind the bridge.
+
+The camera samples about four times a second. After one second of stable detection, an unmuted phone may send one image. The assistant can decline. Losing the face clears the exchange and invalidates the turn. A 1.5-second observation gap also cancels eligibility. Ten seconds of observed absence rearm the next greeting. These are initial settings to measure on a phone. Capture sessions and in-flight requests have separate tokens. Cancelling on the phone blocks a stale result even if the Mac finishes the request. The first version neither identifies a listener nor revisits timing during continuous presence.
+
+**13 December 2026 · Simulator evidence.** Hermes 0.20.4 used OpenAI Codex `gpt-6.3-astra`. Apple Vision initially failed to create the default inference context on the simulator. Selecting CPU execution there enabled detection on a scikit-image astronaut portrait. Repeating that observation triggered one JPEG request. Postie entered its speaking state after 6.69 seconds and asked about a mission patch. A second run reached speech after 5.63 seconds and asked about space travel. Both received the speech completion callback. A typed question about a ripe lemon displayed “Yellow” with 1.59 seconds in the bridge on the final run.
+
+A direct bridge control with a generated grocery note and no listener returned silence on arrival. On request the model read the note, then answered “It was oat milk!” with the previous answer supplied and no second image. The first follow-up probe accidentally supplied the silent response and failed. This checks immediate dialogue only. The signed phone, moving faces, LAN, microphone, audible timing and household actions remain untested in this app. See the [phone recipe](../.agents/skills/verify-postie/features/phone.md).
+
 ## Event-driven design review
 
-**Verdict.** Home Assistant Core owns household events and actions. Postie on the Mac tracks what was actually said and when to speak. Keep the [assistant runtime replaceable](#how-replaceable-is-hermes). Use Hermes for experiments that require retrieval and skill editing. Test small interactions with one model call first. [How the Home agent follows a topic](home-agent.md) explains how these roles fit together. The physical robot still needs the live connection between them.
+**Verdict.** Home Assistant Core owns household events and actions. The playback device tracks what was actually said and when to speak. The Pi experiments below use Mac playback. Keep the [assistant runtime replaceable](#how-replaceable-is-hermes). Use Hermes for experiments that require retrieval and skill editing. Test small interactions with one model call first. [How the Home agent follows a topic](home-agent.md) explains how these roles fit together. The physical robot still needs the live connection between them.
 
 Two designs can react to an arrival. In the first, Hermes subscribes to the presence sensor and decides when to speak. In the second, Postie tracks visibility while Home Assistant dispatches selected work to Hermes. Choose the second. A departure must still cancel a pending greeting while an image request is in flight.
 

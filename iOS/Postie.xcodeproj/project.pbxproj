@@ -1,0 +1,527 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		20ADD45D39970DF25D1CB921 /* Companion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DDD20685A6D708C3790ABD5 /* Companion.swift */; };
+		2AB9A610CF886D32F50734A5 /* PostieApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62AE1F00B5A19F1BD543F71E /* PostieApp.swift */; };
+		513147A532B25011B308C0BC /* Sensors.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9B1BDF61E284811758BD24 /* Sensors.swift */; };
+		5AFAB59A6E67FE9D9337B487 /* InteractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E17E88DE3C14255E2FC57F91 /* InteractionTests.swift */; };
+		8A435359C325DF11953CF2F6 /* RoomTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6787CC5D86D96C8F0E6A05B4 /* RoomTests.swift */; };
+		B4D4DBB4211F127D49ED6D88 /* Face.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A11708441D3264F54AE127 /* Face.swift */; };
+		BC3AFAFC226F08779FECF358 /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8FF0D4D0AF81E74DB21242 /* Conversation.swift */; };
+		D2FAA886CDCE16AD3EA42EE6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2C63E6CD01227BA5F9D93104 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CA0788CB57C1239B578F3B21 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B34605F175C9B4B31699F4D5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7F1E20C537651416517348F2;
+			remoteInfo = Postie;
+		};
+		D374B78AC628B4399256C2A1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B34605F175C9B4B31699F4D5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7F1E20C537651416517348F2;
+			remoteInfo = Postie;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0168680AC6D42672A3A1E010 /* Postie.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Postie.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2C63E6CD01227BA5F9D93104 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4DDD20685A6D708C3790ABD5 /* Companion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Companion.swift; sourceTree = "<group>"; };
+		62AE1F00B5A19F1BD543F71E /* PostieApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostieApp.swift; sourceTree = "<group>"; };
+		6787CC5D86D96C8F0E6A05B4 /* RoomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomTests.swift; sourceTree = "<group>"; };
+		8D8FF0D4D0AF81E74DB21242 /* Conversation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conversation.swift; sourceTree = "<group>"; };
+		9D5F940E7C0351F6BF57D72A /* PostieTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PostieTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A79F934D1747D148095D7FB3 /* PostieUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PostieUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D8A11708441D3264F54AE127 /* Face.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Face.swift; sourceTree = "<group>"; };
+		E17E88DE3C14255E2FC57F91 /* InteractionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionTests.swift; sourceTree = "<group>"; };
+		E7637795F3E5378762B0402C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		EA9B1BDF61E284811758BD24 /* Sensors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sensors.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		35F87A792340B48EADA454FE /* Postie */ = {
+			isa = PBXGroup;
+			children = (
+				2C63E6CD01227BA5F9D93104 /* Assets.xcassets */,
+				4DDD20685A6D708C3790ABD5 /* Companion.swift */,
+				8D8FF0D4D0AF81E74DB21242 /* Conversation.swift */,
+				D8A11708441D3264F54AE127 /* Face.swift */,
+				E7637795F3E5378762B0402C /* Info.plist */,
+				62AE1F00B5A19F1BD543F71E /* PostieApp.swift */,
+				EA9B1BDF61E284811758BD24 /* Sensors.swift */,
+			);
+			path = Postie;
+			sourceTree = "<group>";
+		};
+		733D68586A9A8A2B62EB2123 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0168680AC6D42672A3A1E010 /* Postie.app */,
+				9D5F940E7C0351F6BF57D72A /* PostieTests.xctest */,
+				A79F934D1747D148095D7FB3 /* PostieUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7A003B34D27F7A8359BE65CF /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				E17E88DE3C14255E2FC57F91 /* InteractionTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		BD20A3805F935E1F5D14929B = {
+			isa = PBXGroup;
+			children = (
+				35F87A792340B48EADA454FE /* Postie */,
+				7A003B34D27F7A8359BE65CF /* Tests */,
+				ED21AE25E2DBEE90712F8072 /* UITests */,
+				733D68586A9A8A2B62EB2123 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		ED21AE25E2DBEE90712F8072 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				6787CC5D86D96C8F0E6A05B4 /* RoomTests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7F1E20C537651416517348F2 /* Postie */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9536858B39F5F30833EE7712 /* Build configuration list for PBXNativeTarget "Postie" */;
+			buildPhases = (
+				9B09613CE21FA3A7C990FD27 /* Sources */,
+				AA62927B9B7B38FFD3C31F41 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Postie;
+			packageProductDependencies = (
+			);
+			productName = Postie;
+			productReference = 0168680AC6D42672A3A1E010 /* Postie.app */;
+			productType = "com.apple.product-type.application";
+		};
+		916CBC00D795F6763D246AB9 /* PostieTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CFE6ABE4B296F86EA66BF26B /* Build configuration list for PBXNativeTarget "PostieTests" */;
+			buildPhases = (
+				1F750FBCD3145A266B6F09BB /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EEED3622BD2B15C7AAF3384E /* PBXTargetDependency */,
+			);
+			name = PostieTests;
+			packageProductDependencies = (
+			);
+			productName = PostieTests;
+			productReference = 9D5F940E7C0351F6BF57D72A /* PostieTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A21AF9561049BC5C046ABE0D /* PostieUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9DD6DFF7522A723ED82A9EB7 /* Build configuration list for PBXNativeTarget "PostieUITests" */;
+			buildPhases = (
+				D9BC57F26F9A17CDFBF461D8 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C2C9D1E51A8CF151F39A4D38 /* PBXTargetDependency */,
+			);
+			name = PostieUITests;
+			packageProductDependencies = (
+			);
+			productName = PostieUITests;
+			productReference = A79F934D1747D148095D7FB3 /* PostieUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B34605F175C9B4B31699F4D5 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					7F1E20C537651416517348F2 = {
+						ProvisioningStyle = Automatic;
+					};
+					916CBC00D795F6763D246AB9 = {
+						ProvisioningStyle = Automatic;
+					};
+					A21AF9561049BC5C046ABE0D = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 7F1E20C537651416517348F2;
+					};
+				};
+			};
+			buildConfigurationList = 52BE541FCAE5E6BF0DD2409A /* Build configuration list for PBXProject "Postie" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = BD20A3805F935E1F5D14929B;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 733D68586A9A8A2B62EB2123 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7F1E20C537651416517348F2 /* Postie */,
+				916CBC00D795F6763D246AB9 /* PostieTests */,
+				A21AF9561049BC5C046ABE0D /* PostieUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA62927B9B7B38FFD3C31F41 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D2FAA886CDCE16AD3EA42EE6 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1F750FBCD3145A266B6F09BB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5AFAB59A6E67FE9D9337B487 /* InteractionTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9B09613CE21FA3A7C990FD27 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				20ADD45D39970DF25D1CB921 /* Companion.swift in Sources */,
+				BC3AFAFC226F08779FECF358 /* Conversation.swift in Sources */,
+				B4D4DBB4211F127D49ED6D88 /* Face.swift in Sources */,
+				2AB9A610CF886D32F50734A5 /* PostieApp.swift in Sources */,
+				513147A532B25011B308C0BC /* Sensors.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D9BC57F26F9A17CDFBF461D8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8A435359C325DF11953CF2F6 /* RoomTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C2C9D1E51A8CF151F39A4D38 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7F1E20C537651416517348F2 /* Postie */;
+			targetProxy = D374B78AC628B4399256C2A1 /* PBXContainerItemProxy */;
+		};
+		EEED3622BD2B15C7AAF3384E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7F1E20C537651416517348F2 /* Postie */;
+			targetProxy = CA0788CB57C1239B578F3B21 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		26A67FC8E5B37BEB2C393106 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		30CB93579BF89B218C815D13 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Postie/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zwobill.Postie;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		4AE548969C0DDCE068EBB662 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zwobill.PostieUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Postie;
+			};
+			name = Debug;
+		};
+		501A4B877935369201B1ED4C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Postie/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zwobill.Postie;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		7BE497EC97DFC9B62024A20A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zwobill.PostieUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Postie;
+			};
+			name = Release;
+		};
+		8E5C036A6A3ED5DF7F882B9E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		91814A04EC06ECCB35009955 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zwobill.PostieTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Postie.app/Postie";
+			};
+			name = Release;
+		};
+		ABE8B666270A310A0497E019 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zwobill.PostieTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Postie.app/Postie";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		52BE541FCAE5E6BF0DD2409A /* Build configuration list for PBXProject "Postie" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E5C036A6A3ED5DF7F882B9E /* Debug */,
+				26A67FC8E5B37BEB2C393106 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9536858B39F5F30833EE7712 /* Build configuration list for PBXNativeTarget "Postie" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				30CB93579BF89B218C815D13 /* Debug */,
+				501A4B877935369201B1ED4C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9DD6DFF7522A723ED82A9EB7 /* Build configuration list for PBXNativeTarget "PostieUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4AE548969C0DDCE068EBB662 /* Debug */,
+				7BE497EC97DFC9B62024A20A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CFE6ABE4B296F86EA66BF26B /* Build configuration list for PBXNativeTarget "PostieTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ABE8B666270A310A0497E019 /* Debug */,
+				91814A04EC06ECCB35009955 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B34605F175C9B4B31699F4D5 /* Project object */;
+}

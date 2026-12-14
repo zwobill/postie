@@ -6,6 +6,9 @@ The current question is whether Postie can see what is happening, use an existin
 
 | ID | Experiment | Evidence |
 | --- | --- | --- |
+| I1 | Launch Preview, tap the face, type, rotate and interrupt speech. Cancel on departure and mute. | Passed on the simulator with injected presence for departure. Speech state and interruption were observed in the app. |
+| I2 | Send a typed question and separately supply a portrait through Vision to live Hermes. | [Passed on the simulator](system-design.md#iphone-interaction). Check actual caption, decision and playback callback. |
+| I3 | [Try the physical phone](../.agents/skills/verify-postie/features/phone.md). Test gaze, first greeting, voice follow-up, interruption, mute and stale replies. | Pending. Record microphone quality, words heard, delay and errors on a signed device. |
 | A1 | Send the two grocery note images through Hermes and OpenAI. Use the assistant's decision with Home Assistant. | First note adds oat milk. Second note triggers no add. Read the actual list after both. Check off the item and verify no remaining open items. Passed with generated images and a temporary list. |
 | A2 | Start a simulated visit with the list pending. Repeat the decision, mute and retry on a stale visit. | One printed offer on a fresh visit. No repeated, muted or expired offer. Passed in the same trial. |
 | A3 | Show the corresponding physical notes to the Pi camera at different distances and light levels. Include an unrelated object. | Record capture quality, model decision, actual action, time to first response and incorrect offers for each case. Still requires hardware. |

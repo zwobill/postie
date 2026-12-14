@@ -1,6 +1,6 @@
 ---
 name: verify-postie
-description: Exercise Postie's Mac and Pi entry points, check live Hermes vision and Home Assistant actions, and replay stale or duplicate offers. Use for verification, evidence, and feature map updates.
+description: Exercise Postie’s iPhone, Mac and Pi entry points, check live Hermes vision and Home Assistant actions, and replay stale or duplicate offers. Use for verification, evidence, and feature map updates.
 ---
 
 # Verify Postie

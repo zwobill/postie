@@ -1,6 +1,14 @@
 # Postie
 
-A small Raspberry Pi robot with a simple ambition. Walk up to your desk and Postie says hello. Stay to work and it leaves you in peace.
+Postie is a little desk companion that sees you arrive and can start a conversation. The first interaction prototype uses an iPhone as its face, camera, microphone and speaker.
+
+[**Try the iPhone app**](iOS/README.md) · [Watch the preview](iOS/Preview/Postie.mp4) · [Open the Xcode project](iOS/Postie.xcodeproj)
+
+![Postie in landscape desk mode](iOS/Preview/Desk.png)
+
+Start in Preview to try the expressions. Connect to Hermes on your Mac for live conversation and image-based greetings. The phone can run this experiment without the Pi or printed parts.
+
+## Raspberry Pi robot kit
 
 [**Download the 44B.15 kit**](https://github.com/zwobill/postie/releases/download/v44B.15/Postie-44B.15-kit.zip) · [Try the greeting](Controls/Stationary/Read%20me.md) · [Explore the parts](STL/) · [Release notes](https://github.com/zwobill/postie/releases/tag/v44B.15)
 
@@ -10,7 +18,7 @@ A small Raspberry Pi robot with a simple ambition. Walk up to your desk and Post
 
 **44B.15 is the first public design snapshot.** The image is a render. The camera demo, encoder drive and optional projector are separate experiments. The design has passed software and model checks. Physical fit, power under load and stopping behavior still need bench tests.
 
-## Try a greeting first
+## Try the Pi greeting
 
 Start with a Raspberry Pi 3B or 3B+, a USB webcam, a bootable microSD card, a suitable power supply and a Mac on the same network. No printing is required.
 
