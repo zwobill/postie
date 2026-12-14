@@ -141,7 +141,7 @@ Keep this work off the live conversation path. The [next comparison](home-agent.
 
 ### How replaceable is Hermes?
 
-**Decision · 13 December 2026.** Keep Hermes available as a provider of search, skill discovery and editing. For a short reply where Postie already has the relevant context, start with a single model call. The [topic trial](../Home/README.md#compare-runtimes) can switch with one flag. Run one runtime at a time. No additional router, scheduler or memory service is needed to make this choice.
+**Decision · 13 December 2026.** Use Hermes alone for the next stateful prototype. Keep Freehand in verification as a comparison. Avoid making the robot depend on two runtimes. For a short reply where Postie already has the relevant context, start with a single model call. The [topic trial](../Home/README.md#compare-runtimes) can switch with one flag. No additional router, scheduler or memory service is needed to make this choice.
 
 We compared the same six decisions on the Mac using hosted OpenAI `gpt-6.3-astra`, temporary Core 2026.12.2 and synthetic household events. A second scenario loaded the saved Hermes revisions and repeated the milk observation after the write. All paths clarified the ambiguous reply, added barista oat milk once, returned Maple Desk and skipped the extra reminder when tested.
 
@@ -159,9 +159,35 @@ Removing mandatory lookups saved more time here than changing the client. Even t
 | --- | --- |
 | Events, list writes, device and speech | Low. The runtime proposes an action and value. The existing host and Core keep event IDs, actual effects and eligibility. The gateway diagnostic still missed a rapid departure. Keep loss on the direct path. |
 | Conversation and vision | Moderate. [Hermes internals](../Home/topic_trial/recall.py) include `AIAgent`, `SessionDB`, tool traces and profile setup. The separate [image trial](../Home/assist_trial.py) launches the Hermes CLI. Only the text decision path was switched. Keep named tool checks in capability tests. |
-| Lasting memory, pending commitments and learning | Highest future cost. Selected Markdown procedures transferred unchanged. Creating revisions still uses `skill_manage`. Real family history, job scheduling and recovery across runtimes have no migration evidence. Keep corrections and task references exportable alongside their source and time. Treat runtime indexes as rebuildable. |
+| Lasting memory, pending commitments and learning | Both runtimes can revise Markdown. The [recursive editing trial](#learning-from-a-correction) uses Hermes `skill_manage`. Real family history, job scheduling and recovery of open tasks still have no migration evidence. Keep corrections and task references exportable alongside their source and time. Treat runtime indexes as rebuildable. |
 
-**Next decision.** Start a conversation with one runtime, correct an earlier preference, restart with the other and introduce an unrelated event. Require the new preference, one verified effect and no stale reply without handing the model a curated history. Compare warm time, missed context and work to add one unfamiliar capability. Favor Hermes where its native tools save implementing retrieval or materially improve outcomes. Retire a dependency when the smaller path passes the same test with less work. Repeat on a future household model before carrying over today's choice.
+### Memory and editing after a restart
+
+The short-prompt comparison gave the model four facts. The [restart trial](../.agents/skills/verify-postie/scripts/restart_trial.py) instead asks each assistant to remember randomly labeled milk and tea, then replace the milk preference. Every turn starts a new process. The same “add the usual” follows a milk question and an unrelated library and tea notice. The test checks the written notes, recovers the old and new labels and verifies a single write against temporary Home Assistant Core. It never supplies the product label in a recall request.
+
+We tested the installed Hermes 0.20.4 and Freehand 0.1.2 on the same hosted OpenAI model. The [two adapters](../.agents/skills/verify-postie/scripts/household_turn.py) give the runtimes different means to do the work. Hermes loads its [memory snapshot](https://hermesagent.com/docs/user-guide/features/memory) and exposes its memory and skill tools. Freehand gets a directory convention and its shell. Only the Markdown notes and two skill files cross the boundary. A successful handoff says nothing about migrating session indexes or pending work.
+
+**Observed in two rounds.** We reversed the starting order in round two. Each runtime executed 18 turns with files it created and six with files from the other runtime. Each column counts actual turns, including failures. Medians include startup. These are repeated checks of one scenario.
+
+| Measure | Hermes | Freehand |
+| --- | ---: | ---: |
+| Restart and handoff checks | 24/24 | 22/24 |
+| Median seconds per turn | 5.49 | 8.04 |
+| Model calls for those 24 turns | 56 | 72 |
+| Median seconds per read-only turn | 5.21 | 7.64 |
+| Model calls per read-only turn | 2 | 3 |
+
+The corrected product survived all four handoffs. Each list contained exactly one correct item. All four skill edits changed the intended file. Freehand twice deferred a tea reminder it should have skipped after learning the rule on milk. Both edits referred to spares in memory, while the stock event carried the spares. Hermes interpreted the same transferred files correctly. A test helper change interrupted the first Freehand-to-Hermes transfer. We restored the recorded Markdown verbatim and counted only the three new live handoff turns from that recovery. The original failed tea decision still counts.
+
+**Wording check.** We replayed the two Freehand edits in fresh processes. Both original versions again missed the matching tea spare. We changed only “spares in memory” to “spares in the current event” in temporary copies. Both copies skipped the correct reminder and preserved the unrelated reminder. We reversed the order for the second pair. These were diagnostic retries on seen cases. The original scores stand. Require each procedure to say where current facts come from.
+
+**What this buys us.** Hermes already supplies note loading and targeted tools. The tested read path used fewer model calls and avoids writing file discovery instructions for the model. Freehand needed only a CLI and a file convention to perform these same operations. It remains a credible fallback. We measured no engineering hours saved. Hermes integration depends on internal Python APIs, so keep those details in the adapter. The extra comparison scripts are verification tools only. Neither handoff established an advantage in recursive improvement.
+
+**Archive check.** In a separate [1,000-message experiment](../.agents/skills/verify-postie/scripts/history_trial.py) both answered three of three correctly. They found a corrected tag despite similar records, matched “collapsible seats for outdoor lunches” to folding picnic chairs and returned unknown for a missing branch and activity combination. Hermes queried 100 synthetic sessions. Freehand searched a 58,665-character file. The histories were supplied to storage by the test. This checks retrieval from one artificial archive. It cannot establish sustained memory quality, automatic retention or scale.
+
+**Capacity check.** In a temporary Hermes `MemoryStore` with defaults, repeated 64-character sample entries filled the household notes to 2,141 of 2,200 characters. The next add was declined. The user notes reached 1,337 of 1,375 before a refusal. These configurable limits apply to the notes loaded into a session. Searchable history is separate. No automatic consolidation was tested.
+
+**Reopen the choice** when a warm voice test can compare time to the first useful word, correction accuracy and cancellation after departure using both clients. If the simpler client preserves these outcomes with lower maintenance or latency, choose it. Repeat on the future household model. These trials used explicit corrections, synthetic inputs and a simulated listener. They cannot settle the choice for a live family or a different model.
 
 ## 2. What to reuse
 

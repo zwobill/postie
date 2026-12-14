@@ -18,6 +18,8 @@ Postie asks, “Shall I put milk on the shopping list?” A library email arrive
 
 Start with Hermes when testing retrieval. For a turn with enough context already available, [compare one call](system-design.md#how-replaceable-is-hermes) before requiring search. Preserve corrections and source references in a form a future runtime can read. The community [Memory integration for Assist](https://github.com/jayzuccarelli/ha-memory) is an alternative if Assist owns conversation. Running both memory stores would complicate corrections. Evaluate a [Hermes memory provider](https://hermesagent.com/docs/user-guide/features/memory-providers) if full-text search repeatedly misses paraphrases or mixes family members. Measure those failures first.
 
+The [restart experiment](system-design.md#memory-and-editing-after-a-restart) checks whether a correction survives a process exit and a switch of runtime. Keep the source of each fact clear. A usual product can come from saved preferences. Spares in the cupboard come from the latest inventory observation. An agent can faithfully remember the product and still make a bad decision if its skill looks for the inventory in the wrong place.
+
 ## How an event reaches the right topic
 
 ```mermaid
