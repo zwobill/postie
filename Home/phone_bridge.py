@@ -1,4 +1,4 @@
-"""A foreground iPhone conversation, using the Mac's Hermes / Codex login."""
+"""A foreground iPhone or Mac conversation, using the Mac's Hermes / Codex login."""
 
 import argparse
 import base64
@@ -47,8 +47,15 @@ def turn(payload):
     ):
         raise ValueError
     data = {"kind": payload["kind"], "recent_dialogue": history, "message": message}
+    prompt = PROMPT
+    if payload["kind"] == "arrival" and payload.get("invited") is True:
+        prompt += (
+            "\nFor this visit the person explicitly invited a greeting. When a person is "
+            "visible, start with a warm hello and one short, natural question even "
+            "if the scene is ordinary. Stay silent if nobody is visible."
+        )
     parts = [
-        {"type": "text", "text": PROMPT + "\n" + json.dumps(data, ensure_ascii=False)}
+        {"type": "text", "text": prompt + "\n" + json.dumps(data, ensure_ascii=False)}
     ]
     photo = payload.get("image")
     if photo:

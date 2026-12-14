@@ -38,6 +38,7 @@ struct Turn: Encodable {
     let text: String
     let history: [String]
     let image: Data?
+    var invited: Bool? = nil
 }
 
 struct Home {

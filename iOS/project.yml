@@ -5,7 +5,6 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    TARGETED_DEVICE_FAMILY: "1"
     GENERATE_INFOPLIST_FILE: YES
     CODE_SIGN_STYLE: Automatic
 targets:
@@ -15,6 +14,7 @@ targets:
     sources: [Postie]
     settings:
       base:
+        TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_BUNDLE_IDENTIFIER: com.zwobill.Postie
         MARKETING_VERSION: "0.1"
         CURRENT_PROJECT_VERSION: "1"
@@ -36,12 +36,35 @@ targets:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+  PostieMac:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - Mac
+      - path: Postie
+        excludes: [PostieApp.swift, Info.plist, Assets.xcassets]
+      - path: ../Home/phone_bridge.py
+        buildPhase: resources
+      - path: Postie/Assets.xcassets/AppIcon.appiconset/Postie.png
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: Postie
+        PRODUCT_BUNDLE_IDENTIFIER: com.zwobill.Postie.Mac
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_APP_SANDBOX: NO
+        INFOPLIST_KEY_NSCameraUsageDescription: Postie looks for you and sends a snapshot to Postie Home to start a conversation.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Postie listens for your answer after speaking or when you click the mic.
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Postie converts spoken replies to text to continue the conversation.
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.lifestyle
   PostieTests:
     type: bundle.unit-test
     platform: iOS
     sources: [Tests]
     settings:
       base:
+        TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_BUNDLE_IDENTIFIER: com.zwobill.PostieTests
     dependencies:
       - target: Postie
@@ -51,6 +74,7 @@ targets:
     sources: [UITests]
     settings:
       base:
+        TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_BUNDLE_IDENTIFIER: com.zwobill.PostieUITests
     dependencies:
       - target: Postie
@@ -63,3 +87,7 @@ schemes:
       targets:
         - PostieTests
         - PostieUITests
+  PostieMac:
+    build:
+      targets:
+        PostieMac: all

@@ -19,6 +19,23 @@ class PhoneTests(unittest.TestCase):
             with self.subTest(body=body), self.assertRaises(ValueError):
                 turn(body)
 
+    def test_invitation_is_specific_to_requested_arrivals(self):
+        from unittest.mock import patch
+
+        with patch.dict("sys.modules", {"PIL": Mock()}):
+            from PIL import Image
+
+            Image.open.return_value.format = "JPEG"
+            Image.open.return_value.size = (640, 480)
+            body = {"kind": "arrival", "image": "YQ=="}
+            phrase = "explicitly invited"
+            self.assertNotIn(phrase, turn(body)[0]["text"])
+            self.assertIn(phrase, turn(dict(body, invited=True))[0]["text"])
+            self.assertNotIn(
+                phrase,
+                turn({"kind": "question", "text": "hi", "invited": True})[0]["text"],
+            )
+
     def test_silence_is_valid_only_on_arrival(self):
         reply = '{"mood":"gentle","speech":""}'
         self.assertEqual(respond(reply, "arrival")["speech"], "")

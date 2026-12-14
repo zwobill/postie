@@ -6,6 +6,7 @@ The current question is whether Postie can see what is happening, use an existin
 
 | ID | Experiment | Evidence |
 | --- | --- | --- |
+| M1 | [Launch PostieMac](../iOS/README.md#try-it-on-the-mac), look at the camera and reply aloud. | Passed on a MacBook Air with Hermes 0.20.4 and OpenAI Codex `gpt-6.3-astra`. A real arrival frame produced a greeting in 3.59 seconds at the bridge. The 48 kHz microphone opened after playback and two voice turns produced replies in 2.23 and 2.07 seconds. These timings exclude detection and playback. Recognition accuracy and sound quality were not scored. |
 | I1 | Launch Preview, tap the face, type, rotate and interrupt speech. Cancel on departure and mute. | Passed on the simulator with injected presence for departure. Speech state and interruption were observed in the app. |
 | I2 | Send a typed question and separately supply a portrait through Vision to live Hermes. | [Passed on the simulator](system-design.md#iphone-interaction). Check actual caption, decision and playback callback. |
 | I3 | [Try the physical phone](../.agents/skills/verify-postie/features/phone.md). Test gaze, first greeting, voice follow-up, interruption, mute and stale replies. | Pending. Record microphone quality, words heard, delay and errors on a signed device. |

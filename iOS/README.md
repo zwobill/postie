@@ -6,6 +6,14 @@ Stand your iPhone sideways, turn on its camera and look at Postie. The eyes foll
 
 [Watch the two layouts side by side](Preview/Postie.mp4) · [Portrait screenshot](Preview/Portrait.png)
 
+## Try it on the Mac
+
+The **PostieMac** scheme uses the Mac camera, microphone and speakers. It shares the iPhone face, vision, visit tracking and conversation code. Build with Xcode for macOS 14 or later. Use the [Hermes setup](../Home/README.md) on this Mac. The app starts its own loopback bridge on port 8765 or uses an already running loopback bridge. Close the physical phone LAN launcher first.
+
+Allow Camera, Microphone and Speech Recognition when prompted. Look at the camera for about a second. The Mac requests an opening question for a visible person and listens after each spoken reply. The microphone waits up to ten seconds for speech. You can click the center button to talk again. Step away for ten seconds and return to trigger another greeting.
+
+The waveform button toggles automatic listening. The speaker button mutes speech and suppresses greetings. The camera button ends the visit and stops capture. Closing the window quits Postie and stops the bridge it started. During live conversation, Hermes receives a snapshot and the transcribed words.
+
 ## Try it on an iPhone
 
 1. Open [Postie.xcodeproj](Postie.xcodeproj) in Xcode. The project targets iOS 17 or later and includes the Postie scheme. No external Swift packages are needed.

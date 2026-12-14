@@ -32,6 +32,10 @@ cp -n "$PORTRAIT" "$fixture"
 - **Arrival.** Vision runs on the image once. The test repeats the observation every 250 ms and waits for a hosted decision. Record the text and elapsed time to the speaking state or explicit silence. A spoken turn must reach the synthesizer completion callback and enter dialogue. Inspect whether the decision made sense for this photo.
 - **Cleanup.** Stop the bridge. Remove only the test portrait you copied. Look up the simulator container path again if Xcode moved it.
 
+## Driving it on a Mac
+
+Use the [Mac instructions](../../../../iOS/README.md#try-it-on-the-mac) for M1. From the root run `xcodebuild -project iOS/Postie.xcodeproj -scheme PostieMac -destination 'platform=macOS' -derivedDataPath "$OUT/Mac" build` with `OUT` set to a temporary folder. Launch `open --stdout "$OUT/home.log" --stderr "$OUT/events.log" "$OUT/Mac/Build/Products/Debug/Postie.app"`. Use a trusted local Hermes installation. Expect camera frames, a detected arrival, thinking, speaking, listening and microphone start, then another thinking and speaking cycle on a reply. Check the bridge log for one arrival and the subsequent question. Record observed speech separately from state transitions. Check loss, return, mute and closing the app when the live trial ends.
+
 ## Driving it on a phone
 
 Verify camera orientation and eye tracking in portrait and both landscape directions. Walk in, stay, then leave and return after ten seconds. Repeat with a brief glance away, an empty chair and a busy person. With Home enabled, show a note, speak a question, ask a follow-up, and leave while a reply is pending. Repeat during speech, then with mute, stop, Wi-Fi loss and backgrounding. Record words actually heard, time to first sound and to silence, missed greetings, repeated prompts, recognition errors and stale responses. Try **Listen after a question** and check that the phone does not transcribe its own voice.

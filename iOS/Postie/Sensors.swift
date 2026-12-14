@@ -1,6 +1,6 @@
 import AVFoundation
+import CoreImage
 import Speech
-import UIKit
 import Vision
 
 struct Observation {
@@ -39,19 +39,33 @@ final class Camera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
 
     func start(_ callback: @escaping (Observation?) -> Void) {
         queue.async { [self] in
-            guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front),
-                let input = try? AVCaptureDeviceInput(device: device)
+            #if os(macOS)
+                let camera =
+                    AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .unspecified)
+                    ?? AVCaptureDevice.default(for: .video)
+            #else
+                let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front)
+            #endif
+            guard let device = camera, let input = try? AVCaptureDeviceInput(device: device)
             else { return callback(nil) }
             let output = AVCaptureVideoDataOutput()
             output.alwaysDiscardsLateVideoFrames = true
             output.setSampleBufferDelegate(self, queue: queue)
             guard session.canAddInput(input) else { return callback(nil) }
             session.addInput(input)
-            guard session.canSetSessionPreset(.vga640x480) else { return callback(nil) }
-            session.sessionPreset = .vga640x480
+            #if os(macOS)
+                let preset: AVCaptureSession.Preset =
+                    session.canSetSessionPreset(.hd1280x720) ? .hd1280x720 : .medium
+            #else
+                let preset: AVCaptureSession.Preset = .vga640x480
+            #endif
+            guard session.canSetSessionPreset(preset) else { return callback(nil) }
+            session.sessionPreset = preset
             guard session.canAddOutput(output) else { return callback(nil) }
             session.addOutput(output)
-            rotation = .init(device: device, previewLayer: nil)
+            #if os(iOS)
+                rotation = .init(device: device, previewLayer: nil)
+            #endif
             receive = callback
             session.startRunning()
             if !session.isRunning { callback(nil) }
@@ -88,7 +102,12 @@ final class Camera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
             connection.isVideoMirrored = false
             return
         }
-        if let frame = try? Observation.analyze(CIImage(cvPixelBuffer: buffer), context: context, at: now) {
+        var image = CIImage(cvPixelBuffer: buffer)
+        #if os(macOS)
+            let scale = min(1, 800 / image.extent.width)
+            image = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+        #endif
+        if let frame = try? Observation.analyze(image, context: context, at: now) {
             receive(frame)
         }
     }
@@ -101,11 +120,19 @@ final class Microphone {
     private let speech = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
 
     static func authorize() async -> Bool {
-        let permitted = await AVAudioApplication.requestRecordPermission()
+        #if os(macOS)
+            let permitted = await AVCaptureDevice.requestAccess(for: .audio)
+            NSLog("Postie microphone permission %@", permitted ? "allowed" : "denied")
+        #else
+            let permitted = await AVAudioApplication.requestRecordPermission()
+        #endif
         guard permitted else { return false }
         let access = await withCheckedContinuation { continuation in
             SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
         }
+        #if os(macOS)
+            NSLog("Postie speech recognition %@", access == .authorized ? "allowed" : "unavailable")
+        #endif
         return access == .authorized
     }
 
@@ -117,9 +144,11 @@ final class Microphone {
 
     private func begin(_ update: @escaping (String?, Bool) -> Void) throws {
         guard let speech, speech.isAvailable else { throw CocoaError(.featureUnsupported) }
-        let audio = AVAudioSession.sharedInstance()
-        try audio.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
-        try audio.setActive(true)
+        #if os(iOS)
+            let audio = AVAudioSession.sharedInstance()
+            try audio.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+            try audio.setActive(true)
+        #endif
         let capture = AVAudioEngine()
         let node = capture.inputNode
         let format = node.outputFormat(forBus: 0)
@@ -131,6 +160,9 @@ final class Microphone {
         }
         engine = capture
         try capture.start()
+        #if os(macOS)
+            NSLog("Postie microphone started at %.0f Hz", format.sampleRate)
+        #endif
         task = speech.recognitionTask(with: request) { result, error in
             update(result?.bestTranscription.formattedString, result?.isFinal == true || error != nil)
         }
@@ -146,6 +178,8 @@ final class Microphone {
         task?.cancel()
         task = nil
         engine = nil
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        #if os(iOS)
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        #endif
     }
 }

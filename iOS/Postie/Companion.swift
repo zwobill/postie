@@ -14,6 +14,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     @Published var model: String?
     @Published var notice: String?
     @Published var editing = false
+    var invited = false
     private var home: Home?
     private let camera = Camera()
     private let microphone = Microphone()
@@ -47,7 +48,9 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     override init() {
         super.init()
         speaker.delegate = self
-        speaker.usesApplicationAudioSession = false
+        #if os(iOS)
+            speaker.usesApplicationAudioSession = false
+        #endif
     }
 
     func configure(_ destination: Home?, model: String?) {
@@ -102,7 +105,9 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             history = []
             watching = true
             lastFrame = now
-            UIApplication.shared.isIdleTimerDisabled = true
+            #if os(iOS)
+                UIApplication.shared.isIdleTimerDisabled = true
+            #endif
             camera.start { [weak self] sample in
                 Task { @MainActor in
                     guard let self, self.session == id else { return }
@@ -135,19 +140,31 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         watchdog = nil
         if watching { camera.stop() }
         watching = false
-        UIApplication.shared.isIdleTimerDisabled = false
+        #if os(iOS)
+            UIApplication.shared.isIdleTimerDisabled = false
+        #endif
         visit = Visit()
         depart()
     }
 
     func observe(_ sample: Observation) {
         guard now - sample.time < 1.5 else { return }
+        #if os(macOS)
+            if latest == nil { NSLog("Postie receiving camera frames") }
+        #endif
         lastFrame = sample.time
         latest = sample
         gaze = sample.gaze
         switch visit.observe(gaze != nil, at: sample.time) {
-        case .lost: depart()
+        case .lost:
+            #if os(macOS)
+                NSLog("Postie lost sight of face")
+            #endif
+            depart()
         case .arrived:
+            #if os(macOS)
+                NSLog("Postie detected arrival")
+            #endif
             history = []
             if phase == .idle && !editing { ask("", arrival: true) }
         case nil: break
@@ -227,7 +244,9 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         if arrival && (!visit.present || image == nil || !voice) { return }
         stop()
         let id = turn
-        let input = Turn(kind: arrival ? "arrival" : "question", text: question, history: history, image: image)
+        let input = Turn(
+            kind: arrival ? "arrival" : "question", text: question, history: history, image: image,
+            invited: arrival && invited ? true : nil)
         phase = .thinking
         mood = .curious
         caption = arrival ? "…" : question
@@ -286,7 +305,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
             current = nil
             phase = .idle
             delivered()
-            if followUp && !editing && caption.hasSuffix("?") { listen() }
+            if followUp && !editing && (caption.hasSuffix("?") || invited) { listen() }
         }
     }
 }

@@ -1,0 +1,218 @@
+import AVFoundation
+import SwiftUI
+
+@main
+struct PostieMac: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    var body: some Scene {
+        Window("Postie", id: "desk") {
+            Desk()
+                .preferredColorScheme(.light)
+                .fontDesign(.rounded)
+        }
+        .windowStyle(.hiddenTitleBar)
+        .defaultSize(width: 690, height: 580)
+        .windowResizability(.contentMinSize)
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApplication.shared.applicationIconImage = NSImage(named: "Postie")
+        NSApplication.shared.activate(ignoringOtherApps: true)
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+}
+
+/// The Mac app owns only the bridge process that it starts.
+@MainActor
+final class MacHome: ObservableObject {
+    private var process: Process?
+    let home = Home(host: "127.0.0.1", code: "")
+    @Published var status = "Starting Postie Home…"
+    @Published var error: String?
+
+    func connect() async throws -> String {
+        if let model = try? await home.connect() { return model }
+        guard let script = Bundle.main.url(forResource: "phone_bridge", withExtension: "py") else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        let python =
+            ProcessInfo.processInfo.environment["HERMES_PYTHON"]
+            ?? NSHomeDirectory() + "/.hermes/hermes-agent/venv/bin/python"
+        let child = Process()
+        child.executableURL = URL(fileURLWithPath: python)
+        child.arguments = ["-u", script.path]
+        try child.run()
+        process = child
+        for _ in 0..<60 {
+            try await Task.sleep(for: .milliseconds(350))
+            if let model = try? await home.connect() { return model }
+            if !child.isRunning { break }
+        }
+        throw Home.Failure.failed
+    }
+
+    func quit() {
+        if let process, process.isRunning { process.interrupt() }
+        process = nil
+    }
+
+    func start(_ bot: Companion) async {
+        error = nil
+        status = "Starting Postie Home…"
+        do {
+            let model = try await connect()
+            NSLog("Postie Home connected to %@", model)
+            bot.configure(home, model: model)
+            bot.invited = true
+            status = "Waiting for camera access"
+            NSLog("Postie requesting camera access")
+            let video = await AVCaptureDevice.requestAccess(for: .video)
+            NSLog("Postie camera permission %@", video ? "allowed" : "denied")
+            status = "Setting up voice input"
+            bot.followUp = await Microphone.authorize()
+            if video { bot.toggleCamera() }
+            if !video || !bot.followUp {
+                bot.notice =
+                    "Allow Camera, Microphone and Speech Recognition for Postie in System Settings → Privacy & Security, then reopen the app."
+            }
+            status = "Postie Home"
+        } catch {
+            quit()
+            self.error = "Couldn’t connect to Hermes. Check the Mac installation and port 8765."
+            NSLog("Postie Home failed %@", error.localizedDescription)
+        }
+    }
+}
+
+struct Desk: View {
+    @StateObject private var bot = Companion()
+    @StateObject private var bridge = MacHome()
+    @State private var input = ""
+    @State private var keyboard = false
+    @State private var launchID = 0
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: [Color(rgb: 0xFFF7DE), Color(rgb: 0xFFE8BD), Color(rgb: 0xFFD9AC)],
+                startPoint: .top, endPoint: .bottom
+            ).ignoresSafeArea()
+            VStack(spacing: 8) {
+                HStack(spacing: 9) {
+                    Image(systemName: "envelope.fill")
+                        .foregroundStyle(Color.poppy)
+                        .font(.system(size: 22, weight: .heavy))
+                        .overlay(Image(systemName: "heart.fill").font(.system(size: 11)).foregroundStyle(.white))
+                        .rotationEffect(.degrees(-12))
+                    Text("postie").font(.system(size: 27, weight: .black, design: .rounded)).tracking(-1)
+                    Spacer()
+                    Circle().fill(bot.live ? Color(rgb: 0x358564) : .orange).frame(width: 9, height: 9)
+                    Text(bridge.status).font(.system(size: 14, weight: .bold))
+                }
+                .padding(.horizontal, 8)
+                Face(
+                    mood: bot.mood, talking: bot.phase == .speaking, listening: bot.phase == .listening,
+                    gaze: bot.gaze
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .onTapGesture { bot.nextFace() }
+                if let error = bridge.error {
+                    Text(error)
+                    Button("Retry") { launchID += 1 }
+                } else if keyboard {
+                    TextField("Ask Postie", text: $input)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.title3)
+                        .focused($focused)
+                        .onSubmit {
+                            bot.ask(input)
+                            input = ""
+                            showKeyboard(false)
+                        }
+                        .onExitCommand { showKeyboard(false) }
+                        .padding(.horizontal, 30)
+                } else {
+                    Text(bot.caption.isEmpty ? "I’m here." : bot.caption)
+                        .font(.system(size: 26, weight: .bold, design: .rounded))
+                        .minimumScaleFactor(0.62).lineLimit(3).multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, minHeight: 34)
+                }
+                Text(bot.live ? bot.hint.replacingOccurrences(of: "Tap", with: "Click") : "Connecting…")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Color(rgb: 0x895342))
+                HStack(spacing: 18) {
+                    action(bot.voice ? "speaker.wave.2.fill" : "speaker.slash.fill", "Toggle sound") {
+                        bot.interrupt()
+                        bot.voice.toggle()
+                    }
+                    action(bot.watching ? "video.fill" : "video.slash", "Toggle camera", active: bot.watching) {
+                        bot.toggleCamera()
+                    }
+                    action(bot.phase == .idle ? "mic.fill" : "stop.fill", "Talk or stop", primary: true) {
+                        showKeyboard(false)
+                        bot.micTapped()
+                    }
+                    action("keyboard", "Type a message", active: keyboard) {
+                        if bot.phase != .idle { bot.interrupt() }
+                        showKeyboard(!keyboard)
+                    }
+                    action("waveform", "Listen after each spoken reply", active: bot.followUp) {
+                        bot.followUp.toggle()
+                        if !bot.followUp && bot.phase == .listening { bot.interrupt() }
+                    }
+                }.padding(.top, 9).disabled(!bot.live)
+            }
+            .foregroundStyle(Color.ink)
+            .padding(.horizontal, 26).padding(.top, 15).padding(.bottom, 24)
+        }
+        .frame(minWidth: 480, minHeight: 465)
+        .task(id: launchID) { await bridge.start(bot) }
+        .onChange(of: bot.phase) { _, value in NSLog("Postie state %@", String(describing: value)) }
+        .onChange(of: bot.notice) { _, message in
+            if let message { NSLog("Postie notice %@", message) }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+            bot.cameraOff()
+            bridge.quit()
+        }
+        .onDisappear {
+            bot.cameraOff()
+            bridge.quit()
+        }
+        .alert("Postie", isPresented: Binding(get: { bot.notice != nil }, set: { if !$0 { bot.notice = nil } })) {
+            Button("OK") { bot.notice = nil }
+        } message: {
+            Text(bot.notice ?? "")
+        }
+    }
+
+    private func showKeyboard(_ visible: Bool) {
+        keyboard = visible
+        bot.editing = visible
+        focused = visible
+    }
+
+    private func action(
+        _ image: String, _ label: String, primary: Bool = false, active: Bool = false,
+        perform: @escaping () -> Void
+    ) -> some View {
+        Button(action: perform) {
+            Image(systemName: image)
+                .font(.system(size: primary ? 26 : 18, weight: .semibold))
+                .foregroundStyle((primary || active) ? Color.white : .ink)
+                .frame(width: primary ? 66 : 46, height: primary ? 66 : 46)
+                .background(
+                    primary ? Color.poppy : active ? Color(rgb: 0x33836A) : .white.opacity(0.72), in: Circle()
+                )
+                .shadow(color: Color.ink.opacity(0.07), radius: 6, y: 4)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .help(label)
+    }
+}
