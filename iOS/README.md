@@ -33,12 +33,15 @@ The green waveform button controls the microphone. The speaker button mutes spee
 
 | Try saying | What happens |
 | --- | --- |
-| “Can you check my email?” | Choose **Connect Mail**. Allow access to Mail on the Mac that runs the bridge. If needed, in Apple Mail choose **Mail → Add Account**, sign in with your provider and choose **Retry Mail** in Postie. For a denied permission, check **System Settings → Privacy & Security → Automation** on the Mac for Postie or the launching terminal. |
-| “What’s next on my schedule?” | Choose **Connect Calendar** and allow full access on the device running the face. Postie retries the question and can flag a timed event within ten minutes while you’re present. |
-| “Remind me to call the vet in fifteen minutes.” | Check the proposed task and local time. Choose **Save** and allow Reminders access to add one reminder with an alarm to the default list. **Cancel** discards the proposal. |
+| “Can you check my email?” | Postie asks which service or account. Say “Gmail” to get guidance from the installed Hermes skills. This prototype cannot sign in to Gmail or read it through Google. |
+| “Check the combined inbox in Apple Mail.” | Choose **Read Apple Mail** for this request and allow access on the Mac. If needed, add an account in Apple Mail or allow Automation access in System Settings. **Retry Apple Mail** repeats the original request. |
+| “What’s next on my schedule?” | Choose **Use Apple Calendar** to allow access to the device schedule. Postie retries the question and can flag a timed event within ten minutes while you’re present. |
+| “Remind me to call the vet in fifteen minutes.” | Check the proposed task and local time. Choose **Save to Reminders** and allow Reminders access to add one reminder with an alarm to the default list. **Cancel** discards the proposal. |
 | “Book a haircut tomorrow.” | If a booking integration is missing, expect an actionable alternative such as a call reminder. |
 
-Mail and Calendar come from built-in skills. Google Cloud login only provides inference. On an inbox request the bridge checks the unread count and up to ten headers in Apple Mail’s inbox order. It sends the sender, subject, date and read status to Gemini. Message bodies, sending and mailbox changes are outside this skill. The Mail connection lasts for the live session. On connection Calendar supplies Gemini with the next twelve timed events in the coming 24 hours, including titles and start times. Revoke access in system settings. Real account access needs the operating system prompts.
+[Service guidance](../docs/system-design.md#service-setup) needs Hermes on the Mac and its OpenAI Codex login. It receives the original words and up to eight delivered lines. The Mac reads the user's installed skill directory in a temporary Hermes profile without access to personal MCP servers. The question can take several seconds longer. Google ADC covers Gemini inference. Each service needs its own account authorization.
+
+The optional Apple Mail action shares the combined unread count and up to ten headers with Gemini. These include sender, subject, date and read status. The action cannot target a single mailbox, read bodies or send mail. Confirmations expire after two minutes and work once. The device calendar can supply the next twelve timed events within 24 hours. Revoke native access in system settings.
 
 ## Try it on an iPhone
 

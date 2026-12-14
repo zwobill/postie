@@ -1,4 +1,4 @@
 interface:
   display_name: "Postie Reviewer"
   short_description: "Audit event handling and evidence for each feature"
-  default_prompt: "Use $postie-reviewer to review the feature map against live evidence and flag stale speech, duplicate actions or unsupported claims."
+  default_prompt: "Use $postie-reviewer to choose a fresh counterexample, check live effects and block silent substitutions, unnecessary infrastructure or stale replies."

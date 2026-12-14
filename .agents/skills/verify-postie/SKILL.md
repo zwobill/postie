@@ -1,11 +1,13 @@
 ---
 name: verify-postie
-description: Exercise Postie’s iPhone, Mac and Pi entry points, check live Hermes vision and Home Assistant actions, and replay stale or duplicate offers. Use for verification, evidence, and feature map updates.
+description: Verify Postie through its real entry points. Exercise variations, check service effects and negative cases, and update the feature map and evidence.
 ---
 
 # Verify Postie
 
 Read [the project goal](../../../AGENTS.md) and pick a row in the [verification map](features/README.md). Run the mapped entry points for that claim. Name omitted paths and why. Keep a bench result, a hosted result and a simulated result distinct.
+
+Run [the shared cases](../../../docs/acceptance.md#changing-a-feature) through the claimed entry point. Inspect the target, arguments, call count and resulting service state. Exercise an altered example and a different task. For corrections, demonstrate failure against the old behavior before reporting a pass. Separate discovery, access, execution and delivery in the evidence.
 
 ## Launch
 

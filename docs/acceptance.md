@@ -2,12 +2,28 @@
 
 The current question is whether Postie can see what is happening, use an existing assistant to help and speak at the right moment. Test real hosted inference for the model-dependent parts. Report the actual provider, model, input, observed result, wall time and any simulated steps. Use the [feature map](feature-map.md) to find the owner and the [verification recipes](../.agents/skills/verify-postie/features/README.md) to run a case. See [measured results](system-design.md).
 
+## Changing a feature
+
+Write the household outcome in one sentence. Mark what the person chose and what the example left open. Vary an open choice and try an unrelated situation that uses the same decision. Identify the existing owner, the observed gap, the expected effect and what must stay untouched. Use the smallest test that would have rejected the previous mistake. The reviewer adds a different case.
+
+For M4 the goal is to use the requested service and continue the task. A person who says “email” has specified neither an app nor an account.
+
+| Variation | Expected behavior and evidence |
+| --- | --- |
+| Ask for email, then specify Gmail | Ask which service or account. Preserve the request on the follow-up. No Apple read, including with old connection flags. |
+| Ask for a second account, an unavailable provider or a send instead of a read | Clarify or give relevant setup guidance. Zero substitute operations. A listing or a successful login proves no mailbox result. |
+| Ask about Google Calendar or Notion | Same service handoff. No new client provider case, device permission request or reminder. Check the actual skill consulted. |
+| Specifically request the combined Apple Mail inbox | Offer the named operation. Only a current confirmation reads once. Compare with the actual result. A canceled, changed, expired or repeated request must produce no additional read. |
+| Lose attention or interrupt while waiting | Keep listening and discard a stale result. Ask an ordinary question with Hermes unavailable. The ordinary turn should still use Gemini directly. |
+
+Apply the same reasoning outside integrations. A grocery example with oat milk must also handle a corrected preference, a different item and a library notice arriving mid-question. A face arriving and a person turning back have different timing. Neither proves intent. Explicitly single-device work can stay scoped to that device.
+
 ## Current milestone
 
 | ID | Experiment | Evidence |
 | --- | --- | --- |
 | M3 | Remain ready for interruption through prolonged silence, inference and playback. Check a look back and avoid a feedback loop. | [Echo trial](../.agents/skills/verify-postie/features/phone.md#speaker-echo) on MacBook Air, 13 December 2026. Same 3.56-second Sulafat clip, eight nonempty recognition callbacks without the reference and zero with it. Three synthetic delays produced 23–45 dB echo attenuation after the first second. Simulated overlap retained a measurable second voice. Long room trials and physical iPhone pending. |
-| M4 | [Connect a skill](../.agents/skills/verify-postie/features/phone.md#daily-tasks) and resume a task. | Live Hydrogen selected Mail and Calendar setup, interpreted a sample inbox, used a fixture meeting on renewed attention and prepared a timed reminder. The simulator verified the Connect Mail button and cancellation. Real mailbox contents, calendar accuracy and saved alarms were outside this test. |
+| M4 | [Ask for a service](../.agents/skills/verify-postie/features/phone.md#daily-tasks) and preserve the original request. | [Measured](system-design.md#service-setup) with Gemini, Hermes and installed skills. Native reads and errors use fixtures. Authenticated Google actions, setup completion and physical device effects remain open. |
 | M2 | Connect with Google ADC. Ask a question by voice, listen to the response and test interrupting another reply. | On Mac, Hydrogen returned a reply in 2.81 seconds and Gemini 3.8 Flash TTS took 1.99 seconds. The player started the 3.64-second Sulafat clip. The simulator interruption test verified no cancelled line entered history. |
 | M1 | [Launch PostieMac](../iOS/README.md#try-it-on-the-mac), look at the camera and reply aloud. | Earlier baseline on a MacBook Air with Hermes 0.20.4 and OpenAI Codex `gpt-6.3-astra`. A real arrival frame produced a greeting in 3.59 seconds at the bridge. The 48 kHz microphone opened after playback and two voice turns produced replies in 2.23 and 2.07 seconds. These timings exclude detection and playback. Recognition accuracy and sound quality were not scored. |
 | I1 | Launch Preview, tap the face, type, rotate and interrupt speech. Cancel on departure and mute. | Passed on the simulator with injected presence for departure. Speech state and interruption were observed in the app. |

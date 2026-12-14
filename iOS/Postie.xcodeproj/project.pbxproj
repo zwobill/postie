@@ -15,6 +15,7 @@
 		513147A532B25011B308C0BC /* Sensors.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9B1BDF61E284811758BD24 /* Sensors.swift */; };
 		58275B9FE3417E281CF1B5F9 /* AcousticEcho.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C8C48F0F67F18AFEAABA015 /* AcousticEcho.swift */; };
 		5AFAB59A6E67FE9D9337B487 /* InteractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E17E88DE3C14255E2FC57F91 /* InteractionTests.swift */; };
+		6BB24DC87B05C1C9BC78E778 /* service_help.py in Resources */ = {isa = PBXBuildFile; fileRef = 8DA8E387B8C88B090153F016 /* service_help.py */; };
 		716DC6138BBEFE5D331A6AE3 /* Sensors.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9B1BDF61E284811758BD24 /* Sensors.swift */; };
 		8708519073691B427213781F /* EchoTrial.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA236652A4FCD19770ECCD6 /* EchoTrial.swift */; };
 		8A435359C325DF11953CF2F6 /* RoomTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6787CC5D86D96C8F0E6A05B4 /* RoomTests.swift */; };
@@ -22,6 +23,7 @@
 		9E002464D2318F54F11F33EB /* phone_bridge.py in Resources */ = {isa = PBXBuildFile; fileRef = 53E7B835B23E9C2C20305C19 /* phone_bridge.py */; };
 		B4D4DBB4211F127D49ED6D88 /* Face.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A11708441D3264F54AE127 /* Face.swift */; };
 		BC3AFAFC226F08779FECF358 /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8FF0D4D0AF81E74DB21242 /* Conversation.swift */; };
+		CA69FFFCC0A520BF4303DFCD /* mac_mail.py in Resources */ = {isa = PBXBuildFile; fileRef = 0C6293C2B6A8DF017CBC1EA3 /* mac_mail.py */; };
 		CFCA5FC31A544C0C3D1BB3F6 /* Face.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A11708441D3264F54AE127 /* Face.swift */; };
 		D2FAA886CDCE16AD3EA42EE6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2C63E6CD01227BA5F9D93104 /* Assets.xcassets */; };
 		F0F35E325C34E81B6CBD957C /* Postie.png in Resources */ = {isa = PBXBuildFile; fileRef = DCC7DF7D85DE64F0FC8BA8A8 /* Postie.png */; };
@@ -47,6 +49,7 @@
 
 /* Begin PBXFileReference section */
 		0168680AC6D42672A3A1E010 /* Postie.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Postie.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0C6293C2B6A8DF017CBC1EA3 /* mac_mail.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = mac_mail.py; sourceTree = "<group>"; };
 		0C8C48F0F67F18AFEAABA015 /* AcousticEcho.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcousticEcho.swift; sourceTree = "<group>"; };
 		0CF1C5FA4A31AF8F225716CC /* PostieMac.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostieMac.swift; sourceTree = "<group>"; };
 		2C63E6CD01227BA5F9D93104 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -57,6 +60,7 @@
 		6787CC5D86D96C8F0E6A05B4 /* RoomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomTests.swift; sourceTree = "<group>"; };
 		7DA236652A4FCD19770ECCD6 /* EchoTrial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EchoTrial.swift; sourceTree = "<group>"; };
 		8D8FF0D4D0AF81E74DB21242 /* Conversation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conversation.swift; sourceTree = "<group>"; };
+		8DA8E387B8C88B090153F016 /* service_help.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = service_help.py; sourceTree = "<group>"; };
 		9D5F940E7C0351F6BF57D72A /* PostieTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PostieTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A79F934D1747D148095D7FB3 /* PostieUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PostieUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D8A11708441D3264F54AE127 /* Face.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Face.swift; sourceTree = "<group>"; };
@@ -124,7 +128,9 @@
 		A7AD39770F7134F9899C0423 /* Home */ = {
 			isa = PBXGroup;
 			children = (
+				0C6293C2B6A8DF017CBC1EA3 /* mac_mail.py */,
 				53E7B835B23E9C2C20305C19 /* phone_bridge.py */,
+				8DA8E387B8C88B090153F016 /* service_help.py */,
 			);
 			name = Home;
 			path = ../Home;
@@ -279,7 +285,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				F0F35E325C34E81B6CBD957C /* Postie.png in Resources */,
+				CA69FFFCC0A520BF4303DFCD /* mac_mail.py in Resources */,
 				9E002464D2318F54F11F33EB /* phone_bridge.py in Resources */,
+				6BB24DC87B05C1C9BC78E778 /* service_help.py in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

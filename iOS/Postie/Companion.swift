@@ -24,7 +24,6 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
     private var nextCalendarCheck = 0.0
     private var activeAlert: String?
     private let day = DayPlan()
-    private var mailConnected = false
     @Published var model: String?
     @Published var notice: String?
     @Published var editing = false
@@ -83,7 +82,6 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
     func configure(_ destination: Home?, model: String?) {
         setMic(false)
         stop()
-        mailConnected = false
         voiceName = nil
         home = destination
         self.model = model
@@ -363,15 +361,16 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
     func dismissAction() { interrupt() }
 
     func useSkill(_ value: AssistantAction) {
-        guard action != nil else { return }
+        guard action?.id == value.id else { return }
         stop()
         let id = turn
         phase = .thinking
         work = Task {
             do {
+                guard id == turn else { return }
                 switch value.skill {
-                case .inbox:
-                    ask(value.question, connectMail: true)
+                case .confirm:
+                    ask(value.question, resume: value.resume)
                 case .agenda:
                     try await day.connect()
                     guard id == turn else { return }
@@ -394,7 +393,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         }
     }
 
-    func ask(_ raw: String, cue: Attention.Cue? = nil, connectMail: Bool = false) {
+    func ask(_ raw: String, cue: Attention.Cue? = nil, resume: String? = nil) {
         let arrival = cue != nil
         let question = String(raw.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1500))
         guard arrival || !question.isEmpty else { return }
@@ -409,7 +408,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
             invited: arrival && invited ? true : nil, speak: voice,
             cue: activeAlert == nil ? cue?.rawValue : Attention.Cue.upcomingEvent.rawValue,
             agenda: live ? day.upcoming()?.map(\.description) : nil,
-            mailConnected: mailConnected, connectMail: connectMail)
+            resume: resume)
         phase = .thinking
         mood = .curious
         caption = arrival ? "…" : question
@@ -439,8 +438,6 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
                         activeAlert == nil || activeAlert == day.nextAlert()?.id
                     else { return interrupt() }
                 }
-                if connectMail { mailConnected = reply.skill != .inbox }
-                if reply.mailIssue != nil { mailConnected = false }
                 action = AssistantAction(reply, question: question)
                 phase = .idle
                 mood = reply.mood

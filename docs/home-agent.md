@@ -60,6 +60,12 @@ Use household facts by default on a shared device. Use a personal preference onl
 
 ## Add a capability without editing Postie
 
+[Current service trial](system-design.md#service-setup) separates setup advice from action. Start with the installed agent. Inspect `hermes skills list` and `hermes mcp list` in the intended profile. Look for an existing procedure, CLI, integration or server for the specific operation. Check the intended account. Do not install a second integration for a task the existing one can perform.
+
+For a missing tool, try `hermes mcp catalog` or the provider's supported endpoint with `hermes mcp add`. Use `hermes mcp configure` to choose tools and the provider's supported sign-in flow. `hermes mcp test` checks discovery. Verify a small real operation separately. Keep configuration and credentials with the runtime. Gemini ADC, the Hermes model subscription and the service's access grant have separate purposes.
+
+Keep the user's requested outcome and explicit choices through setup. Ask one question when the provider or account matters and is ambiguous. On return, verify that the selected tool, operation and account still match. If access disappeared, explain what is missing. Do not replay an uncertain write. Reconcile it against the service first. A different visitor must never hear the result. The current phone prototype stops at advice for external services.
+
 **For a supported source**, configure the integration and a Home Assistant automation or [blueprint](https://www.home-assistant.io/docs/blueprint/). Have it [fire a common event](https://www.home-assistant.io/actions/event/) such as `postie_observation`. The proposed Mac bridge subscribes to that event over the [WebSocket API](https://developers.home-assistant.io/docs/api/websocket/). The [Hermes Home Assistant adapter](https://hermesagent.com/docs/user-guide/messaging/homeassistant) watches filtered `state_changed` events. An IMAP event or a calendar trigger needs its own mapping.
 
 **For a new procedure**, install a Hermes runtime `SKILL.md` with a description, evidence to retrieve, examples of uncertainty and expected effects. Let the agent select it from the catalog. The repository's `.agents/skills` guide the developers. Runtime skills belong to the household assistant.

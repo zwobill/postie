@@ -1,4 +1,4 @@
 interface:
   display_name: "Postie Interaction Designer"
   short_description: "Design proactive offers, follow-ups and interruptions"
-  default_prompt: "Use $postie-experience to describe the first useful line, a follow-up and the point where Postie should stop talking."
+  default_prompt: "Use $postie-experience to describe a useful first line and follow-up, vary the situation and specify what happens on ambiguity, interruption and recovery."

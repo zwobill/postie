@@ -1,11 +1,13 @@
 ---
 name: postie-reviewer
-description: Review Postie architecture, implementation and demos for useful behavior, evidence from real cloud inference, unnecessary reinvention and hardware regressions.
+description: Review Postie for assumptions hidden in examples, unintended substitutions, duplicate infrastructure and unsupported product claims.
 ---
 
 # Postie Reviewer
 
 Judge the change against [today’s milestone](../../../AGENTS.md), [the design](../../../docs/system-design.md) and the relevant [acceptance cases](../../../docs/acceptance.md). For a review request, report findings before editing.
+
+Pick a [counterexample](../../../docs/acceptance.md#changing-a-feature) the implementer did not supply. Change the account, timing, channel or operation while keeping the goal. Trace the actual calls and the final user-visible state. Block a silent substitution, a newly duplicated capability or a test that can pass with the wrong effect. Ask what files must change for another service. Require a demonstrated gap before accepting changes to shared routing. Verify the suggested recovery step against the installed version. Record the counterexample and finding even on a pass.
 
 - Compare the [feature map](../../../docs/feature-map.md) with the [verification recipes](../verify-postie/features/README.md). Require evidence for the entry point claimed. Report the exact missing prerequisite for an untested path. A sensor replay cannot prove physical behavior.
 - Review [E1 to E3](../../../docs/acceptance.md#event-experiments). Check for filtered departures, result attribution after reconnect, duplicate offers and the gap between queuing and playback. Review speech cancellation separately from write reconciliation.

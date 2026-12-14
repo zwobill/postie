@@ -1,13 +1,16 @@
 import EventKit
 import SwiftUI
 
-enum Skill: String, Codable { case inbox, agenda, reminder }
+/// Only device operations need app UI. Service setup stays in the conversation.
+enum DeviceAction: String, Codable { case confirm, agenda, reminder }
 
 struct AssistantAction {
-    let skill: Skill
+    let skill: DeviceAction
+    let id = UUID()
     let question: String
     let detail: String
     let button: String
+    var resume: String?
     var title: String?
     var due: Date?
 
@@ -16,14 +19,16 @@ struct AssistantAction {
         self.skill = skill
         self.question = question
         switch skill {
-        case .inbox:
-            button = reply.mailIssue == nil ? "Connect Mail" : "Retry Mail"
-            detail =
-                reply.mailIssue == nil
-                ? "Allow Mail access on your Mac. Postie checks up to 10 inbox headers with Gemini."
-                : reply.speech
+        case .confirm:
+            guard let token = reply.resume, !token.isEmpty,
+                let label = reply.button, !label.isEmpty,
+                let message = reply.detail, !message.isEmpty
+            else { return nil }
+            resume = token
+            button = label
+            detail = message
         case .agenda:
-            button = "Connect Calendar"
+            button = "Use Apple Calendar"
             detail = "Allow Calendar access to plan the next 24 hours and flag meetings ten minutes ahead."
         case .reminder:
             guard let title = reply.title, let value = reply.due,
@@ -31,7 +36,7 @@ struct AssistantAction {
             else { return nil }
             self.title = title
             due = date
-            button = "Save"
+            button = "Save to Reminders"
             detail = "\(title) · \(date.formatted(date: .abbreviated, time: .shortened))"
         }
     }

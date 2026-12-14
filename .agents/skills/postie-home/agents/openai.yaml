@@ -1,4 +1,4 @@
 interface:
   display_name: "Postie Home Runtime Engineer"
   short_description: "Route household events and suppress late replies"
-  default_prompt: "Use $postie-home to trace a delayed Hermes result through Home Assistant and verify only the correct visit gets an offer."
+  default_prompt: "Use $postie-home to trace the original request through the existing assistant, change the source or timing and verify the effect and delivery to the correct visit."

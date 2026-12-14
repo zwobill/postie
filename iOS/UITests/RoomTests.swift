@@ -88,10 +88,35 @@ final class RoomTests: XCTestCase {
             field.tap()
             field.typeText("Can you check my email?")
             app.buttons["sendMessage"].tap()
-            XCTAssertTrue(app.buttons["Connect Mail"].waitForExistence(timeout: 35))
-            snapshot("ConnectMail")
+            let clarify = app.staticTexts.matching(
+                NSPredicate(
+                    format:
+                        "identifier == 'caption' AND label CONTAINS '?' AND label != 'Can you check my email?' AND (label CONTAINS[c] 'mail' OR label CONTAINS[c] 'service' OR label CONTAINS[c] 'account')"
+                )
+            ).firstMatch
+            XCTAssertTrue(clarify.waitForExistence(timeout: 35))
+            XCTAssertFalse(app.buttons["Read Apple Mail"].exists)
+            snapshot("ClarifyAccount")
+            app.buttons["Type a question"].tap()
+            field.tap()
+            field.typeText("Use Gmail. Any unread messages?")
+            app.buttons["sendMessage"].tap()
+            let setup = app.staticTexts.matching(
+                NSPredicate(
+                    format:
+                        "identifier == 'caption' AND label CONTAINS[c] 'Gmail' AND label != 'Use Gmail. Any unread messages?'"
+                )
+            ).firstMatch
+            XCTAssertTrue(setup.waitForExistence(timeout: 35))
+            XCTAssertFalse(app.buttons["Read Apple Mail"].exists)
+            snapshot("GmailSetup")
+            app.buttons["Type a question"].tap()
+            field.tap()
+            field.typeText("Instead, check the combined inbox in Apple Mail.")
+            app.buttons["sendMessage"].tap()
+            XCTAssertTrue(app.buttons["Read Apple Mail"].waitForExistence(timeout: 35))
             app.buttons["Cancel"].tap()
-            XCTAssertFalse(app.buttons["Connect Mail"].exists)
+            XCTAssertFalse(app.buttons["Read Apple Mail"].exists)
         }
     #endif
 }

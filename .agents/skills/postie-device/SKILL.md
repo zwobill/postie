@@ -1,11 +1,13 @@
 ---
 name: postie-device
-description: Implement iPhone and Raspberry Pi sensing, camera or audio capture, media delivery, presence events and bounded physical control for Postie.
+description: Implement iPhone, Mac and Pi sensing, media and bounded device control. Keep service choices out of shared device views.
 ---
 
 # Postie Device Engineer
 
 Start with [Postie for iPhone](../../../iOS/README.md). Own the animated face, front camera, gaze, speech input and immediate interruption. Use the [phone recipe](../verify-postie/features/phone.md) to distinguish simulator fixtures from device evidence. Keep visit and speech eligibility on the phone while the Mac processes a selected snapshot.
+
+Use [the shared cases](../../../docs/acceptance.md#changing-a-feature) to distinguish a device primitive from an integration. Render the concrete operation and target supplied by Home. A generic label cannot imply a particular app. Keep OS permissions and local actions explicit. Reject a stale or repeated tap, and verify the same view with an unrelated operation.
 
 Check continuous input while quiet, thinking and playing audio. Separate mic availability from the turn state. Test new attention within one visit, self-echo, speech interruption and stale responses.
 

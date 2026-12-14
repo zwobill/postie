@@ -10,7 +10,7 @@ Follow [Launch and Doctor](../SKILL.md#launch) from the repository root. Set `v=
 
 | Journey | Entry points | Proof |
 | --- | --- | --- |
-| [Manage the day on Mac and iPhone](phone.md#daily-tasks) | Always-ready voice, attention cues, Mail, Calendar and Reminders | M3 and M4. Distinguish connection cards from actual account actions. |
+| [Request a service on Mac or iPhone](phone.md#daily-tasks) | Gemini, Hermes setup guidance, local confirmations and EventKit | [M4 variations](../../../../docs/acceptance.md#changing-a-feature). Inspect selected skill, service calls and effect. Use the phone recipe for voice continuity. |
 | [Talk to Postie on iPhone](phone.md) | SwiftUI app, front camera, Apple speech and Mac bridge | I1 to I3. Separate simulated input, hosted responses and real phone audio. |
 | [Hear one greeting per visit](greeting.md) | Mac launcher, Pi console, replay | V1, V2 and V3. Separate audible words from printed decisions. |
 | [Read a grocery note](shopping.md) | Image trial with hosted or fixed decisions | A1 and A2. Check the item itself and the final empty list. |

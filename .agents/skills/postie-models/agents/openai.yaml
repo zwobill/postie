@@ -1,4 +1,4 @@
 interface:
   display_name: "Postie Model Engineer"
   short_description: "Measure hosted vision and conversation turns"
-  default_prompt: "Use $postie-models to verify the live image decisions, identify the model used and distinguish CLI time from model latency."
+  default_prompt: "Use $postie-models to compare live decisions on an example and a changed request. Record modality, model, tools, response time and the actual outcome."

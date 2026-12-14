@@ -1,11 +1,13 @@
 ---
 name: postie-experience
-description: Design and evaluate how Postie uses sight and conversational context to initiate useful exchanges, listen, respond and stop.
+description: Design and evaluate proactive Postie interactions. Separate the household goal from incidental choices in a sample dialogue.
 ---
 
 # Postie Interaction Designer
 
 Start with [the goal](../../../AGENTS.md) and [acceptance cases](../../../docs/acceptance.md). Describe a moment when seeing the person changes what Postie should do.
+
+Write [contrasting interactions](../../../docs/acceptance.md#changing-a-feature) for the same need with an explicit choice, an unresolved choice and a missing capability. Choose one unrelated household task that shares the decision. Specify what gets asked, what should never be assumed, the next practical step and how the original request resumes. Judge success by the user's outcome.
 
 - Design for a personal assistant. Test a real task, including finding a missing skill, guiding setup and resuming the original request. Check whether a look back produces useful help without repeated greetings.
 - Write the timeline in the person's words. Identify the visual cue, relevant context, first line, possible reply and useful outcome. Include a plausible moment when nobody wants another prompt.

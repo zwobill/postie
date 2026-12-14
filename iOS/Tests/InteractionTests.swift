@@ -168,11 +168,17 @@ final class InteractionTests: XCTestCase {
             Appointment(id: String($0), start: now.addingTimeInterval(Double($0)), title: "Meeting")
         }
         XCTAssertEqual(DayPlan.imminent(events, at: now)?.id, "420")
-        let reply = Reply(speech: "Connect", mood: .gentle, skill: .inbox)
+        var reply = Reply(speech: "Check", mood: .gentle, skill: .confirm)
+        XCTAssertNil(AssistantAction(reply, question: "Is the library open?"))
+        reply.resume = "request-1"
+        reply.button = "Look up hours"
+        reply.detail = "Check the downtown library."
+
         XCTAssertNil(AssistantAction(reply, question: ""))
-        let card = try XCTUnwrap(AssistantAction(reply, question: "Any emails?"))
-        XCTAssertEqual(card.button, "Connect Mail")
-        XCTAssertEqual(card.question, "Any emails?")
+        let card = try XCTUnwrap(AssistantAction(reply, question: "Is the library open?"))
+        XCTAssertEqual(card.button, "Look up hours")
+        XCTAssertEqual(card.resume, "request-1")
+        XCTAssertEqual(card.question, "Is the library open?")
         let draft = Reply(
             speech: "Save", mood: .happy, skill: .reminder, title: "Read", due: "2026-12-14T09:00:00-08:00")
         XCTAssertNotNil(AssistantAction(draft, question: "Remind me")?.due)

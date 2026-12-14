@@ -55,6 +55,10 @@ targets:
         excludes: [PostieApp.swift, Info.plist, Assets.xcassets]
       - path: ../Home/phone_bridge.py
         buildPhase: resources
+      - path: ../Home/mac_mail.py
+        buildPhase: resources
+      - path: ../Home/service_help.py
+        buildPhase: resources
       - path: Postie/Assets.xcassets/AppIcon.appiconset/Postie.png
         buildPhase: resources
     settings:

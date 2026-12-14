@@ -1,4 +1,4 @@
 interface:
   display_name: "Postie Device Engineer"
   short_description: "Check camera observations, visit timing and device I/O"
-  default_prompt: "Use $postie-device to check arrival, loss and reconnect behavior on the Pi path and label what was simulated."
+  default_prompt: "Use $postie-device to test one device interaction across changed inputs, interruption and reconnect. Check which effects are real and which are simulated."

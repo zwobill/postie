@@ -5,6 +5,7 @@ from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
 from unittest.mock import Mock, patch
 
+import mac_mail
 from phone_bridge import Brain, Handler, assist, respond, turn
 
 
@@ -72,53 +73,54 @@ class PhoneTests(unittest.TestCase):
         self.assertEqual(part["text"], "Good morning!")
         self.assertEqual(set(part), {"text", "speechMetadata"})
 
-    def test_no_mail_access_on_arrival_or_before_connect(self):
-        decision = '{"skill":"inbox","mood":"happy","speech":"Check mail"}'
-        with patch("phone_bridge.inbox") as read:
-            brain = Mock(return_value=decision)
-            body = {"kind": "question", "text": "Who emailed me?"}
-            setup = assist(brain, body, turn(body))
-            self.assertEqual(setup["skill"], "inbox")
-            self.assertIn("Connect Mail", setup["speech"])
-            arrival = assist(
-                brain,
-                {"kind": "arrival", "connectMail": True, "mailConnected": True},
-                [],
-            )
-            self.assertNotIn("skill", arrival)
-            read.assert_not_called()
-
-    def test_connect_resumes_request_and_uses_bounded_mail_readback(self):
-        question = {"kind": "question", "text": "Any mail?", "connectMail": True}
-        result = {"unreadCount": 1, "sample": [{"subject": "New appointment"}]}
+    def test_read_requires_a_current_offer_and_never_repeats(self):
+        body = {"kind": "question", "text": "Read the combined Apple Mail inbox"}
         brain = Mock(
             return_value='{"speech":"An appointment","mood":"happy","skill":"none"}'
         )
-        with patch("phone_bridge.inbox", return_value=result) as read:
-            reply = assist(brain, question, turn(question))
+        result = {"unreadCount": 1, "sample": [{"subject": "New appointment"}]}
+        with patch("mac_mail.inbox", return_value=result) as read:
+            offer = mac_mail.offer(body["text"])
+            key = offer["resume"]
+            self.assertIn("Apple Mail", offer["button"])
+            assist(brain, {"kind": "arrival", "resume": key}, [])
+            read.assert_not_called()
+            reply = assist(brain, dict(body, resume=key), turn(body))
             self.assertEqual(reply["speech"], "An appointment")
-            read.assert_called_once()
-            self.assertIn("Any mail?", brain.call_args.args[0][1]["text"])
+            self.assertIn(body["text"], brain.call_args.args[0][1]["text"])
             self.assertIn("New appointment", brain.call_args.args[0][-1]["text"])
-            brain.side_effect = [
-                '{"skill":"inbox","mood":"happy","speech":""}',
-                brain.return_value,
-            ]
-            repeat = {"kind": "question", "text": "Check again", "mailConnected": True}
-            self.assertEqual(assist(brain, repeat, turn(repeat)), reply)
-            self.assertEqual(read.call_count, 2)
+            for invalid in (key, "unknown", True, None):
+                self.assertIn(
+                    "expired",
+                    assist(brain, dict(body, resume=invalid), turn(body))["speech"],
+                )
+            changed = dict(
+                body,
+                resume=mac_mail.offer(body["text"])["resume"],
+                text="Check Gmail instead",
+            )
+            self.assertIn("expired", assist(brain, changed, turn(changed))["speech"])
+            with patch("mac_mail.time.monotonic", return_value=100):
+                old = mac_mail.offer(body["text"])["resume"]
+            with patch("mac_mail.time.monotonic", return_value=221):
+                self.assertIn(
+                    "expired",
+                    assist(brain, dict(body, resume=old), turn(body))["speech"],
+                )
+            read.assert_called_once()
 
     def test_mail_errors_offer_recovery_without_fabricated_data(self):
-        body = {"kind": "question", "text": "Email?", "connectMail": True}
+        body = {"kind": "question", "text": "Read Apple Mail"}
         for reason, step in [
             ("permission", "Automation"),
             ("account", "Add Account"),
             ("unavailable", "retry"),
         ]:
             brain = Mock()
-            with patch("phone_bridge.inbox", return_value={"issue": reason}):
+            body["resume"] = mac_mail.offer(body["text"])["resume"]
+            with patch("mac_mail.inbox", return_value={"issue": reason}):
                 result = assist(brain, body, turn(body))
-                self.assertEqual(result["mailIssue"], reason)
+                self.assertNotEqual(result["resume"], body["resume"])
                 self.assertIn(step, result["speech"])
                 brain.assert_not_called()
 

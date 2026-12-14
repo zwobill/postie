@@ -6,6 +6,8 @@
 
 Use [Google ADC](../iOS/README.md#set-up-google-cloud-on-the-mac) for the live Mac and iPhone clients. Gemini 4 Hydrogen handles dialogue and Gemini 3.8 Flash TTS generates speech. The Mac app starts the bridge automatically. [Start Postie Home](Start%20Postie%20Home.command) launches the Mac bridge for a phone. The separate list experiment below exercises household actions.
 
+For [service setup](../docs/system-design.md#service-setup) the bridge runs [the helper](service_help.py) with `~/.hermes/hermes-agent/venv/bin/python`. Set `HERMES_PYTHON` to override the interpreter. Use Hermes 0.20.4 with its OpenAI Codex login. The helper uses version-specific Python interfaces, consults installed skills and returns spoken guidance. Ordinary turns work without it. Follow the [service recipe](../.agents/skills/verify-postie/features/phone.md#daily-tasks) to test discovery separately from account access.
+
 ## Run the vision and shopping list test
 
 Use a Mac with [uv](https://docs.astral.sh/uv/), the [Hermes CLI](https://github.com/NousResearch/hermes-agent) and a Codex account. Select **OpenAI → ChatGPT or Codex Subscription** in `hermes model` if needed. Use a vision-capable model. The tested configuration used Hermes 0.20.4, `openai-codex` and `gpt-6.3-astra`. Account configuration stays on the computer.

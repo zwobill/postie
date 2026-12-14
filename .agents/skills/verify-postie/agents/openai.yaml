@@ -1,4 +1,4 @@
 interface:
   display_name: "Verify Postie"
   short_description: "Run Postie feature checks and capture evidence"
-  default_prompt: "Use $verify-postie to exercise the affected feature and report verified behavior, failures and untested paths."
+  default_prompt: "Use $verify-postie to run the example and variations through the same entry point, check exact effects and report simulated and untested stages."

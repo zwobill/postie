@@ -1,11 +1,13 @@
 ---
 name: postie-architect
-description: Select existing assistants, define device, host and model responsibilities, and plan a runnable Postie architecture experiment.
+description: Separate an example from the required behavior, evaluate existing assistants and define device, host and model responsibilities for a runnable Postie experiment.
 ---
 
 # Postie Architect
 
 Read [the current milestone](../../../AGENTS.md) and [the stack decisions](../../../docs/system-design.md). Begin with one interaction someone would want in their home. Name the uncertainty the test will resolve.
+
+Before proposing components, write the [variation cases](../../../docs/acceptance.md#changing-a-feature). State which parts of the example can vary. Show the smallest configuration or runtime skill that does the job and the observed gap. Trace how a second provider and an unrelated task would enter. If each would require another prompt branch, client enum or service database, revisit ownership before coding. Keep a deliberately narrow native integration clearly named.
 
 - Use [the feature map](../../../docs/feature-map.md) to locate the current owner. Compare the proposed path with [the two event designs](../../../docs/system-design.md#event-driven-design-review). Trace one valid turn and a result that reaches the wrong visit. Mark temporary automations and untested transport explicitly.
 - Start with a working assistant. Compare native support for the task, available tools, actual integration effort, latency and reliability. Show a concrete gap before adding a planner, prompt framework, scheduler, task store or memory service. Keep one owner for each action.
