@@ -22,6 +22,8 @@ Each feature links to its entry points, commands and expected observations. The 
 
 ## What to prove next
 
+The [desk trial plan](desk-trial-plan.md) connects these outcomes in three stages. Start with a real Pi image and an audible offer that can be cancelled while a response is pending.
+
 | Order | User outcome | Missing capability and exit test | Owner |
 | --- | --- | --- | --- |
 | 1 | Postie notices a real task | A3. Send a current camera observation with the correct visit. Test a useful note and an unrelated object. | Device and Models |
