@@ -8,7 +8,7 @@ The decision is whether seeing a change in the room helps Postie speak at a usef
 
 ## 1. Connect sight to a cancellable offer
 
-**First deliverable · Device, Models and Home.** Use the iPhone and the Mac bridge for the desk trial. Keep the [existing greeting launcher](../Controls/Stationary/Start%20Postie.command) usable as a baseline. Leave the frozen kit unchanged.
+**First deliverable · Device, Models and Home.** Use the iPhone and the Mac bridge for the desk trial. Keep the [existing greeting launcher](../Hardware/Controls/Stationary/Start%20Postie.command) usable as a baseline. Leave the frozen kit unchanged.
 
 1. Verify front camera, microphone and speech with the [phone check](../.agents/skills/verify-postie/features/phone.md). Check that the camera can see the face and read the note from the same position.
 2. Keep observing faces on the iPhone while the Mac receives a single still. Invalidate the pending turn on loss, mute or stop. Check that a delayed answer cannot play for the next visitor.

@@ -1,0 +1,23 @@
+name: Postie checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify the design snapshot on release tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: sha256sum -c Checks/SHA256SUMS
+      - name: Test the stationary greeting
+        run: |
+          bash -n "Controls/Stationary/Start Postie.command"
+          python3 Controls/Stationary/test_postie.py -v
+      - name: Test the drive controller with simulated motors
+        run: python3 Controls/test_drive.py -v

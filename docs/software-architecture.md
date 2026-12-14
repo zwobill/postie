@@ -74,7 +74,7 @@ This is the target. Today the Pi launcher, image trial and [event experiment](..
 
 ## First interface to implement
 
-The [Pi demo](../Controls/Stationary/postie.py) requires at least three detections spanning one second. It counts a group as one visit. It waits for ten observed empty seconds before rearming. The [Mac launcher](../Controls/Stationary/Start%20Postie.command) receives the greeting over SSH and speaks it on the Mac. A photograph can trigger the detector.
+The [Pi demo](../Hardware/Controls/Stationary/postie.py) requires at least three detections spanning one second. It counts a group as one visit. It waits for ten observed empty seconds before rearming. The [Mac launcher](../Hardware/Controls/Stationary/Start%20Postie.command) receives the greeting over SSH and speaks it on the Mac. A photograph can trigger the detector.
 
 The [host replay](../Home/postie_home/visits.py) already accepts the following message. The Pi still needs a structured output mode. The replay limits the fixed greeting to one per visit. It tests duplicate suppression. It cannot judge whether a person would welcome an offer.
 

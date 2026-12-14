@@ -1,5 +1,7 @@
 # Postie
 
+Use this [repository root](README.md#workspace-map) for Postie work. Its instructions and development skills apply only to Postie. Treat earlier design exports in any local `Family Smart Device Concepts` folder as historical references. Keep local creative projects outside the tracked files.
+
 ## What we are building
 
 Postie is the physical interface to a family's personal AI assistant. Help people manage their daily lives. Keep the microphone and speaker available throughout a live session, including replies, until the user turns them off. Notice a person arriving, looking back or preparing to speak. Initiate a useful exchange and yield immediately to their voice. A face alone cannot establish intent. When a capability is missing, find an existing integration, guide setup and resume the request. Give the next practical step if no integration is available. Verify actions before claiming success.
@@ -18,7 +20,7 @@ When a capable household computer costs about as much as a high-end laptop, a fa
 
 ## Project boundaries
 
-- `v44B.15` identifies the frozen physical design and release kit. Develop on later commits. Preserve the release tag, assets and historical manifest. Read [the build notes](Source/README.md) before regenerating physical outputs.
+- `v44B.15` identifies the frozen physical design and release kit. Develop on later commits. Keep [Hardware/](Hardware/README.md) identical to that release, including its manifest. Read [the build notes](Hardware/Source/README.md) before regenerating physical outputs in a separate copy.
 - Keep the existing motor limits, hardware watchdog and supervised drive test independent of conversation. A model response is never a direct motor command. Distinguish the simulated robot from the physical bench.
 - Use [the software design](docs/software-architecture.md) for the household interaction and [the system design](docs/system-design.md) for stack decisions. Report prototype limitations honestly.
 
@@ -43,6 +45,8 @@ Before implementing a feature, name the outcome, what the person explicitly chos
 
 ## Route the work
 
+Maintain development skills in [`.agents/skills/`](.agents/skills/) at the repository root. The Cursor entry for [verification](.cursor/skills/verify-postie) links to that same source. Keep runtime procedures in Hermes and experiment fixtures in [Home/topic_trial/](Home/topic_trial/).
+
 | Skill | Owns | Deliverable |
 | --- | --- | --- |
 | [$postie-architect](.agents/skills/postie-architect/SKILL.md) | Platform selection and integration boundaries | The smallest end-to-end experiment that resolves the main uncertainty |
@@ -60,8 +64,8 @@ Use the smallest relevant set of roles. Agree on the outcome, variations and evi
 Use the [verification map](.agents/skills/verify-postie/features/README.md) for commands and [acceptance cases](docs/acceptance.md) for expected outcomes. Update the affected recipe, product map and evidence if a user path changes. Run a live scenario for assistant architecture changes. Run appropriate regression checks from the repository root.
 
 ```sh
-python3 Controls/Stationary/test_postie.py -v
-python3 Controls/test_drive.py -v
-bash -n "Controls/Stationary/Start Postie.command"
+python3 Hardware/Controls/Stationary/test_postie.py -v
+python3 Hardware/Controls/test_drive.py -v
+bash -n "Hardware/Controls/Stationary/Start Postie.command"
 (cd Home && uv run --frozen python -m unittest -v)
 ```

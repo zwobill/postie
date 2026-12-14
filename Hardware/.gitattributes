@@ -1,0 +1,19 @@
+* -text
+*.csv whitespace=cr-at-eol
+Controls/SD/conf.txt whitespace=cr-at-eol
+*.md text eol=lf
+*.py text eol=lf
+*.command text eol=lf
+*.cjs text eol=lf
+*.js text eol=lf
+*.yml text eol=lf
+*.blend binary
+*.3mf binary
+*.stl binary
+*.step binary
+*.glb binary
+*.bmp binary
+*.png binary
+*.ttf binary
+*.xlsx binary
+View[[:space:]]assembly.html -diff

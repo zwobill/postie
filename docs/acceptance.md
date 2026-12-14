@@ -73,7 +73,7 @@ Run the [event and gateway recipes](../.agents/skills/verify-postie/features/lat
 | K1 | [Check the frozen kit](../.agents/skills/verify-postie/features/kit.md), browser previews and unpowered drive | Every checksum matches. Card selection and blanking work. The dry run explicitly reports no hardware access. These checks cannot prove physical fit or stopping. |
 | C3 | Check the list after an uncertain write | Read current state before any retry. The built-in add action can create duplicates. Automatic recovery has yet to be tested. |
 
-[Visit tests](../Controls/Stationary/test_postie.py), [drive tests](../Controls/test_drive.py) and [host tests](../Home/test_home.py) cover parts of these cases. They cannot establish physical timing, real inference quality or the usefulness of a conversation.
+[Visit tests](../Hardware/Controls/Stationary/test_postie.py), [drive tests](../Hardware/Controls/test_drive.py) and [host tests](../Home/test_home.py) cover parts of these cases. They cannot establish physical timing, real inference quality or the usefulness of a conversation.
 
 ## Future household deployment
 
