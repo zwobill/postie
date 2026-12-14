@@ -136,6 +136,27 @@ final class Microphone {
         return access == .authorized
     }
 
+    #if os(iOS)
+        // Serialize playback activation with input teardown so a just-finished microphone
+        // cannot deactivate the session underneath the next reply.
+        func preparePlayback(_ data: Data) async -> AVAudioPlayer? {
+            await withCheckedContinuation { continuation in
+                queue.async {
+                    let session = AVAudioSession.sharedInstance()
+                    try? session.setCategory(.playback, mode: .spokenAudio)
+                    let player = try? AVAudioPlayer(data: data)
+                    continuation.resume(returning: player?.prepareToPlay() == true ? player : nil)
+                }
+            }
+        }
+
+        func deactivatePlayback() {
+            queue.async {
+                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            }
+        }
+    #endif
+
     func start(_ update: @escaping (String?, Bool) -> Void, failed: @escaping () -> Void) {
         queue.async {
             do { try self.begin(update) } catch { failed() }

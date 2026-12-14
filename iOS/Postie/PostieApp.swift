@@ -191,10 +191,13 @@ struct Room: View {
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("caption")
             if !wide {
-                Text(bot.hint)
-                    .font(.system(size: 16, weight: .medium, design: .rounded))
-                    .foregroundStyle(Color(rgb: 0x895342))
-                    .accessibilityIdentifier("hint")
+                Text(
+                    bot.phase == .speaking && bot.live
+                        ? "AI voice · " + (bot.voiceName ?? "Postie") + " · Tap to stop" : bot.hint
+                )
+                .font(.system(size: 16, weight: .medium, design: .rounded))
+                .foregroundStyle(Color(rgb: 0x895342))
+                .accessibilityIdentifier("hint")
             }
         }
         .frame(maxWidth: .infinity)

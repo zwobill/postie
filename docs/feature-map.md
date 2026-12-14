@@ -2,7 +2,7 @@
 
 [How Postie decides to speak](software-architecture.md) · [Design review](system-design.md) · [Verification recipes](../.agents/skills/verify-postie/features/README.md) · [Acceptance cases](acceptance.md)
 
-**Current milestone.** Can Postie notice a useful opportunity, do the requested task and avoid interrupting at the wrong time? Start with an iPhone and Hermes on the Mac. Live conversation works on the Mac. Physical iPhone testing and integration with household actions remain open.
+**Current milestone.** Can Postie notice a useful opportunity, do the requested task and avoid interrupting at the wrong time? Use Gemini 4 Hydrogen and Gemini 3.8 Flash TTS through Google ADC on the Mac. Live conversation works on the Mac. Physical iPhone testing and integration with household actions remain open.
 
 ## What a person can try
 
@@ -10,7 +10,7 @@ Each feature links to its entry points, commands and expected observations. The 
 
 | Outcome | What runs today | Evidence limit | Owner |
 | --- | --- | --- | --- |
-| [Talk to Postie on a Mac](../.agents/skills/verify-postie/features/phone.md#driving-it-on-a-mac) | PostieMac opens the built-in camera and starts a voice exchange using the local Hermes bridge. | M1. Live Mac arrival, playback and microphone follow-ups observed. | [Device](../.agents/skills/postie-device/SKILL.md) and [Home](../.agents/skills/postie-home/SKILL.md) |
+| [Talk to Postie on a Mac](../.agents/skills/verify-postie/features/phone.md#driving-it-on-a-mac) | PostieMac opens the built-in camera and starts a voice exchange using the local Gemini bridge. | M1. Live Mac arrival, playback and microphone follow-ups observed. | [Device](../.agents/skills/postie-device/SKILL.md) and [Home](../.agents/skills/postie-home/SKILL.md) |
 | [Interact on iPhone](../.agents/skills/verify-postie/features/phone.md) | Animated face, front camera, microphone, speech, keyboard and a live Mac bridge | I1 to I3. Simulator and hosted model tested. Real phone pending. | [Device](../.agents/skills/postie-device/SKILL.md) and [Home](../.agents/skills/postie-home/SKILL.md) |
 | [Hear a greeting on arrival](../.agents/skills/verify-postie/features/greeting.md) | USB camera on Pi 3B, OpenCV and Mac speech over SSH | V1 to V3 cover replay and detector logic. Verify sound and timing on the desk. | [Device](../.agents/skills/postie-device/SKILL.md) |
 | [Add a grocery from a note](../.agents/skills/verify-postie/features/shopping.md) | Hermes reads two generated images through OpenAI. Home Assistant adds oat milk once and checks it off. | A1 uses real inference and a temporary list. A2 prints a prompt for a simulated arrival. | [Models](../.agents/skills/postie-models/SKILL.md) for vision, [Home](../.agents/skills/postie-home/SKILL.md) for the action |

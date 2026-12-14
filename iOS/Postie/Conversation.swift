@@ -7,6 +7,8 @@ enum Mood: String, Codable, CaseIterable {
 struct Reply: Codable {
     let speech: String
     let mood: Mood
+    var audio: Data? = nil
+    var voiceName: String? = nil
 
     static func preview(_ question: String) -> Self {
         let text = question.lowercased()
@@ -39,6 +41,7 @@ struct Turn: Encodable {
     let history: [String]
     let image: Data?
     var invited: Bool? = nil
+    var speak = false
 }
 
 struct Home {

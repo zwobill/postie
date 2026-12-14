@@ -1,17 +1,19 @@
-"""A foreground iPhone or Mac conversation, using the Mac's Hermes / Codex login."""
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["google-auth[requests]==2.55.1", "pillow==12.3.0"]
+# ///
+"""Gemini conversation and expressive speech for the iPhone and Mac clients."""
 
 import argparse
 import base64
 import io
 import json
-import os
 import secrets
 import socket
-import tempfile
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 
 MOODS = {"happy", "curious", "love", "sleepy", "surprised", "gentle"}
 PROMPT = """You are Postie, a warm, observant little desktop companion with an
@@ -54,9 +56,7 @@ def turn(payload):
             "visible, start with a warm hello and one short, natural question even "
             "if the scene is ordinary. Stay silent if nobody is visible."
         )
-    parts = [
-        {"type": "text", "text": prompt + "\n" + json.dumps(data, ensure_ascii=False)}
-    ]
+    parts = [{"text": prompt}, {"text": json.dumps(data, ensure_ascii=False)}]
     photo = payload.get("image")
     if photo:
         from PIL import Image
@@ -67,12 +67,7 @@ def turn(payload):
         if img.format != "JPEG" or max(img.size) > 1600:
             raise ValueError
         img.verify()
-        parts.append(
-            {
-                "type": "image_url",
-                "image_url": {"url": "data:image/jpeg;base64," + photo},
-            }
-        )
+        parts.append({"inlineData": {"mimeType": "image/jpeg", "data": photo}})
     elif payload["kind"] == "arrival":
         raise ValueError
     return parts
@@ -94,50 +89,104 @@ def respond(raw, kind):
 
 
 class Brain:
-    def __init__(self, root):
-        from hermes_cli.config import load_config
-        from hermes_cli.runtime_provider import resolve_runtime_provider
+    """Google ADC stays on the Mac. Each call receives only this visit's input."""
 
-        self.model = load_config()["model"]["default"]
-        self.runtime = resolve_runtime_provider(
-            requested="openai-codex", target_model=self.model
+    model = "gemini-4-hydrogen"
+    tts = "gemini-3.8-flash-tts"
+    voice = "Sulafat"
+
+    def __init__(self):
+        import google.auth
+        from google.auth.transport.requests import AuthorizedSession
+
+        credentials, project = google.auth.default(
+            scopes=["https://www.googleapis.com/auth/cloud-platform"]
         )
-        os.environ["HERMES_HOME"] = root
-        from hermes_constants import get_hermes_home
+        # Finder apps often inherit neither the shell environment nor gcloud's PATH.
+        project = project or credentials.quota_project_id
+        if not project:
+            raise RuntimeError("Set GOOGLE_CLOUD_PROJECT or the ADC quota project.")
+        self.base = (
+            f"https://aiplatform.googleapis.com/v1/projects/{project}"
+            "/locations/global/publishers/google/models/"
+        )
+        self.session = AuthorizedSession(credentials)
+        print(f"Google ADC · {self.model} · {self.tts} / {self.voice}", flush=True)
 
-        if get_hermes_home() != Path(root):
-            raise RuntimeError("Expected isolated profile")
-        from run_agent import AIAgent
-
-        self.agent = AIAgent
-        print(f"Hermes · openai-codex / {self.model}", flush=True)
+    def generate(self, model, body):
+        response = self.session.post(
+            f"{self.base}{model}:generateContent", json=body, timeout=(4, 12)
+        )
+        if not response.ok:
+            print(f"{model} · HTTP {response.status_code}", flush=True)
+            response.raise_for_status()
+        result = response.json()
+        candidate = result["candidates"][0]
+        if candidate.get("finishReason") != "STOP":
+            raise ValueError("Incomplete model response")
+        return candidate["content"]["parts"]
 
     def __call__(self, parts):
-        # Keep imports warm. Conversations get only the phone's delivered dialogue.
-        agent = self.agent(
-            **{
-                key: self.runtime[key]
-                for key in ("api_key", "provider", "base_url", "api_mode")
+        result = self.generate(
+            self.model,
+            {
+                "systemInstruction": {"parts": [parts[0]]},
+                "contents": [{"role": "user", "parts": parts[1:]}],
+                "generationConfig": {
+                    "thinkingConfig": {"thinkingLevel": "LOW"},
+                    "responseMimeType": "application/json",
+                    "responseSchema": {
+                        "type": "OBJECT",
+                        "properties": {
+                            "speech": {"type": "STRING"},
+                            "mood": {"type": "STRING", "enum": sorted(MOODS)},
+                        },
+                        "required": ["speech", "mood"],
+                    },
+                },
             },
-            model=self.model,
-            enabled_toolsets=[],
-            skip_memory=True,
-            skip_context_files=True,
-            skip_background_review=True,
-            quiet_mode=True,
-            max_iterations=2,
         )
-        try:
-            result = agent.run_conversation(
-                parts if len(parts) > 1 else parts[0]["text"], conversation_history=[]
-            )
-            if not result["completed"] or any(
-                m["role"] == "tool" for m in result["messages"]
-            ):
-                raise ValueError("Unexpected model turn")
-            return result["final_response"]
-        finally:
-            agent.close()
+        return "".join(p.get("text", "") for p in result if not p.get("thought"))
+
+    def speak(self, text, mood):
+        inflection = {
+            "happy": "A light smile and a little energy.",
+            "curious": "Gently curious, leaving room for an answer.",
+            "gentle": "Soft and reassuring.",
+            "love": "Tender, affectionate warmth.",
+            "sleepy": "Soft, relaxed and slightly slower.",
+            "surprised": "A little spontaneous delight.",
+        }
+        style = (
+            "A natural, warm conversational voice, chatting with a friend nearby. "
+            "Use subtle pauses and relaxed phrasing. Avoid exaggerated pitch, "
+            "announcer cadence and cartoon acting. " + inflection[mood]
+        )
+        result = self.generate(
+            self.tts,
+            {
+                "contents": [
+                    {
+                        "role": "user",
+                        "parts": [{"text": text, "speechMetadata": {"style": style}}],
+                    }
+                ],
+                "generationConfig": {
+                    "responseModalities": ["AUDIO"],
+                    "speechConfig": {"voiceConfig": {"voice": self.voice}},
+                },
+            },
+        )
+        audio = next(p["inlineData"] for p in result if "inlineData" in p)
+        raw = base64.b64decode(audio["data"], validate=True)
+        if (
+            audio["mimeType"] != "audio/wav"
+            or raw[:4] != b"RIFF"
+            or raw[8:12] != b"WAVE"
+            or len(raw) <= 44
+        ):
+            raise ValueError("Expected WAV audio")
+        return audio["data"]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -150,6 +199,7 @@ class Handler(BaseHTTPRequestHandler):
         raw = json.dumps(body).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
         try:
@@ -183,6 +233,19 @@ class Handler(BaseHTTPRequestHandler):
                 f"{body['kind']} · {n} bytes · {time.monotonic() - start:.2f}s · {response['mood']} · {len(response['speech'])} chars",
                 flush=True,
             )
+            if body.get("speak") is True and response["speech"]:
+                start = time.monotonic()
+                try:
+                    response["audio"] = self.server.brain.speak(
+                        response["speech"], response["mood"]
+                    )
+                    response["voiceName"] = self.server.brain.voice
+                    print(
+                        f"Speech · {response['voiceName']} · {time.monotonic() - start:.2f}s",
+                        flush=True,
+                    )
+                except Exception as exc:  # noqa: BLE001 — client can still read the reply
+                    print("Speech unavailable", type(exc).__name__, flush=True)
             return self.reply(200, response)
         except Exception as exc:  # noqa: BLE001 — map provider failures to one HTTP response
             print("Turn failed", type(exc).__name__, flush=True)
@@ -198,13 +261,11 @@ def main():
         action="store_true",
         help="Listen on the local network for a physical iPhone",
     )
+    parser.add_argument("--exit-on-eof", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     host = "0.0.0.0" if args.lan else "127.0.0.1"
-    with (
-        tempfile.TemporaryDirectory() as root,
-        ThreadingHTTPServer((host, 8765), Handler) as server,
-    ):
-        server.brain = Brain(str(Path(root).resolve()))
+    with ThreadingHTTPServer((host, 8765), Handler) as server:
+        server.brain = Brain()
         server.code = secrets.token_hex(4) if args.lan else ""
         server.slot = threading.BoundedSemaphore(2)
         address = socket.gethostname().split(".")[0] + ".local" if args.lan else host
@@ -212,6 +273,13 @@ def main():
             f"Postie Home · {address}   {server.code}\nKeep this window open. Control-C stops the bridge.",
             flush=True,
         )
+        if args.exit_on_eof:
+            # Closing the Mac window closes the pipe, even when uv is our parent.
+            def watch_window():
+                sys.stdin.buffer.read(1)
+                server.shutdown()
+
+            threading.Thread(target=watch_window, daemon=True).start()
         try:
             server.serve_forever()
         except KeyboardInterrupt:

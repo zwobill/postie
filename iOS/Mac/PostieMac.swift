@@ -29,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @MainActor
 final class MacHome: ObservableObject {
     private var process: Process?
+    private var lifetime: Pipe?
     let home = Home(host: "127.0.0.1", code: "")
     @Published var status = "Starting Postie Home…"
     @Published var error: String?
@@ -38,12 +39,15 @@ final class MacHome: ObservableObject {
         guard let script = Bundle.main.url(forResource: "phone_bridge", withExtension: "py") else {
             throw CocoaError(.fileNoSuchFile)
         }
-        let python =
-            ProcessInfo.processInfo.environment["HERMES_PYTHON"]
-            ?? NSHomeDirectory() + "/.hermes/hermes-agent/venv/bin/python"
         let child = Process()
-        child.executableURL = URL(fileURLWithPath: python)
-        child.arguments = ["-u", script.path]
+        let candidates = [NSHomeDirectory() + "/.local/bin/uv", "/opt/homebrew/bin/uv", "/usr/local/bin/uv"]
+        guard let uv = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0) }) else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        child.executableURL = URL(fileURLWithPath: uv)
+        child.arguments = ["run", "--no-project", "--script", script.path, "--exit-on-eof"]
+        lifetime = Pipe()
+        child.standardInput = lifetime
         try child.run()
         process = child
         for _ in 0..<60 {
@@ -55,7 +59,8 @@ final class MacHome: ObservableObject {
     }
 
     func quit() {
-        if let process, process.isRunning { process.interrupt() }
+        try? lifetime?.fileHandleForWriting.close()
+        lifetime = nil
         process = nil
     }
 
@@ -78,10 +83,10 @@ final class MacHome: ObservableObject {
                 bot.notice =
                     "Allow Camera, Microphone and Speech Recognition for Postie in System Settings → Privacy & Security, then reopen the app."
             }
-            status = "Postie Home"
+            status = model == "gemini-4-hydrogen" ? "Gemini 4 Hydrogen" : model
         } catch {
             quit()
-            self.error = "Couldn’t connect to Hermes. Check the Mac installation and port 8765."
+            self.error = "Check Google ADC, the uv installation and port 8765."
             NSLog("Postie Home failed %@", error.localizedDescription)
         }
     }
@@ -111,7 +116,12 @@ struct Desk: View {
                     Text("postie").font(.system(size: 27, weight: .black, design: .rounded)).tracking(-1)
                     Spacer()
                     Circle().fill(bot.live ? Color(rgb: 0x358564) : .orange).frame(width: 9, height: 9)
-                    Text(bridge.status).font(.system(size: 14, weight: .bold))
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(bridge.status).font(.system(size: 14, weight: .bold))
+                        if let voice = bot.voiceName, bot.voice {
+                            Text("AI voice · " + voice).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
                 }
                 .padding(.horizontal, 8)
                 Face(

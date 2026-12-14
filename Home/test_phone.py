@@ -5,7 +5,7 @@ from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
 from unittest.mock import Mock
 
-from phone_bridge import Handler, respond, turn
+from phone_bridge import Brain, Handler, respond, turn
 
 
 class PhoneTests(unittest.TestCase):
@@ -43,6 +43,37 @@ class PhoneTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 respond(invalid, "question")
 
+    def test_google_request_separates_instruction_and_message(self):
+        brain = Brain.__new__(Brain)
+        brain.generate = Mock(
+            return_value=[{"text": "hidden", "thought": True}, {"text": "result"}]
+        )
+        request = turn({"kind": "question", "text": "Where is my book?"})
+        self.assertEqual(brain(request), "result")
+        model, body = brain.generate.call_args.args
+        self.assertEqual(model, "gemini-4-hydrogen")
+        self.assertEqual(
+            body["generationConfig"]["thinkingConfig"]["thinkingLevel"], "LOW"
+        )
+        self.assertNotIn("Where is my book?", str(body["systemInstruction"]))
+        self.assertIn("Where is my book?", str(body["contents"]))
+
+    def test_voice_only_gets_line_and_style(self):
+        brain = Brain.__new__(Brain)
+        brain.generate = Mock(
+            return_value=[{"inlineData": {"mimeType": "audio/wav", "data": "YWJj"}}]
+        )
+        with self.assertRaises(ValueError):
+            brain.speak("Good morning!", "happy")
+        model, body = brain.generate.call_args.args
+        self.assertEqual(model, "gemini-3.8-flash-tts")
+        self.assertEqual(
+            body["generationConfig"]["speechConfig"]["voiceConfig"]["voice"], "Sulafat"
+        )
+        part = body["contents"][0]["parts"][0]
+        self.assertEqual(part["text"], "Good morning!")
+        self.assertEqual(set(part), {"text", "speechMetadata"})
+
     def test_pairing_and_single_turn(self):
         brain = Mock(return_value='{"speech":"Hi!","mood":"happy"}')
         brain.model = "fixture"
@@ -77,7 +108,20 @@ class PhoneTests(unittest.TestCase):
                     post("/turn", body), (200, {"mood": "happy", "speech": "Hi!"})
                 )
                 brain.assert_called_once()
-                self.assertIn("Postie: hello", brain.call_args.args[0][0]["text"])
+                self.assertIn("Postie: hello", brain.call_args.args[0][1]["text"])
+                brain.speak.assert_not_called()
+                brain.voice = "Sulafat"
+                brain.speak.return_value = "YQ=="
+                status, result = post("/turn", dict(body, speak=True))
+                self.assertEqual(status, 200)
+                self.assertEqual(result["voiceName"], "Sulafat")
+                self.assertEqual(result["audio"], "YQ==")
+                brain.speak.assert_called_once_with("Hi!", "happy")
+                brain.speak.side_effect = TimeoutError()
+                self.assertEqual(
+                    post("/turn", dict(body, speak=True)),
+                    (200, {"mood": "happy", "speech": "Hi!"}),
+                )
             finally:
                 server.shutdown()
                 thread.join()

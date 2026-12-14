@@ -70,6 +70,15 @@ final class InteractionTests: XCTestCase {
         XCTAssertTrue(bot.history.isEmpty)
     }
 
+    func testVoiceWireFormat() throws {
+        let raw = Data(#"{"speech":"Hello","mood":"happy","audio":"YWJj","voiceName":"Sulafat"}"#.utf8)
+        let reply = try JSONDecoder().decode(Reply.self, from: raw)
+        XCTAssertEqual(reply.voiceName, "Sulafat")
+        XCTAssertEqual(reply.audio, Data("abc".utf8))
+        let fallback = Data(#"{"speech":"Hello","mood":"happy"}"#.utf8)
+        XCTAssertNil(try JSONDecoder().decode(Reply.self, from: fallback).audio)
+    }
+
     func testWireFormat() throws {
         let data = try JSONEncoder().encode(Turn(kind: "arrival", text: "", history: [], image: Data([1, 2])))
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -81,6 +90,26 @@ final class InteractionTests: XCTestCase {
     import CoreImage
 
     extension InteractionTests {
+        @MainActor
+        func testInterruptGeminiAudio() async throws {
+            let home = Home(host: "127.0.0.1", code: "")
+            guard (try? await home.connect()) == "gemini-4-hydrogen" else {
+                throw XCTSkip("Start the Gemini bridge to test voice playback.")
+            }
+            let bot = Companion()
+            bot.configure(home, model: "gemini-4-hydrogen")
+            bot.ask("Say hello and ask how my day is going.")
+            for _ in 0..<300 where bot.phase == .thinking {
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            XCTAssertEqual(bot.phase, .speaking)
+            XCTAssertEqual(bot.voiceName, "Sulafat")
+            bot.interrupt()
+            try await Task.sleep(for: .milliseconds(300))
+            XCTAssertTrue(bot.history.isEmpty)
+            XCTAssertEqual(bot.phase, .idle)
+        }
+
         /// Explicitly supplied test photo only. No access to Photos or the user's camera roll.
         @MainActor
         func testLiveArrivalWithFixture() async throws {
@@ -112,6 +141,7 @@ final class InteractionTests: XCTestCase {
             XCTAssertEqual(bot.phase, .idle)
             XCTAssertNil(bot.notice)
             if spoke {
+                XCTAssertEqual(bot.voiceName, "Sulafat")
                 XCTAssertEqual(bot.history, ["Postie: " + bot.caption])
             } else {
                 XCTAssertEqual(bot.caption, "", "Only a model decision to stay quiet qualifies as silence.")

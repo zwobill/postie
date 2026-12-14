@@ -2,7 +2,7 @@ import AVFoundation
 import SwiftUI
 
 @MainActor
-final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
+final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     enum Phase { case idle, listening, thinking, speaking }
     @Published var phase = Phase.idle
     @Published var mood = Mood.happy
@@ -10,6 +10,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     @Published var gaze: CGPoint?
     @Published var watching = false
     @Published var voice = true
+    @Published private(set) var voiceName: String?
     @Published var followUp = false
     @Published var model: String?
     @Published var notice: String?
@@ -20,6 +21,15 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     private let microphone = Microphone()
     private let speaker = AVSpeechSynthesizer()
     private var current: AVSpeechUtterance?
+    private var player: AVAudioPlayer?
+    #if os(iOS)
+        private var playbackActive = false
+
+        private func releasePlayback() {
+            if playbackActive { microphone.deactivatePlayback() }
+            playbackActive = false
+        }
+    #endif
     private var pending: [String] = []
     private(set) var history: [String] = []
     private var heard = ""
@@ -55,6 +65,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
 
     func configure(_ destination: Home?, model: String?) {
         stop()
+        voiceName = nil
         home = destination
         self.model = model
         history = []
@@ -67,6 +78,11 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         work?.cancel()
         timer?.cancel()
         current = nil
+        player?.stop()
+        player = nil
+        #if os(iOS)
+            releasePlayback()
+        #endif
         pending = []
         if phase == .listening { microphone.stop() }
         if phase == .speaking { speaker.stopSpeaking(at: .immediate) }
@@ -246,7 +262,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         let id = turn
         let input = Turn(
             kind: arrival ? "arrival" : "question", text: question, history: history, image: image,
-            invited: arrival && invited ? true : nil)
+            invited: arrival && invited ? true : nil, speak: voice)
         phase = .thinking
         mood = .curious
         caption = arrival ? "…" : question
@@ -260,13 +276,23 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
                     reply = .preview(question)
                 }
                 guard id == turn else { return }
+                var audio: AVAudioPlayer?
+                if voice, let data = reply.audio, !reply.speech.isEmpty {
+                    #if os(iOS)
+                        playbackActive = true
+                        audio = await microphone.preparePlayback(data)
+                        guard id == turn else { return }
+                    #else
+                        audio = try? AVAudioPlayer(data: data)
+                    #endif
+                }
                 if arrival && (!visit.present || now - (latest?.time ?? 0) > 1.5) { return depart() }
                 phase = .idle
                 mood = reply.mood
                 caption = reply.speech
                 guard !reply.speech.isEmpty else { return }
                 pending = (arrival ? [] : ["You: " + question]) + ["Postie: " + reply.speech]
-                if voice { say(reply.speech) } else { delivered() }
+                if voice { say(reply, audio: audio) } else { delivered() }
             } catch {
                 guard id == turn else { return }
                 interrupt()
@@ -276,11 +302,27 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         }
     }
 
-    private func say(_ text: String) {
-        let line = AVSpeechUtterance(string: text)
+    private func say(_ reply: Reply, audio: AVAudioPlayer?) {
+        if let audio {
+            audio.delegate = self
+            player = audio
+            if audio.play() {
+                voiceName = reply.voiceName ?? "Gemini"
+                phase = .speaking
+                #if os(macOS)
+                    NSLog("Postie Gemini playback %@ · %.2fs", voiceName ?? "", audio.duration)
+                #endif
+                return
+            }
+            player = nil
+        }
+        #if os(iOS)
+            releasePlayback()
+        #endif
+        // Built-in preview or an audible fallback if synthesis is unavailable.
+        voiceName = live ? "Apple fallback" : "Apple"
+        let line = AVSpeechUtterance(string: reply.speech)
         line.voice = .init(language: "en-US")
-        line.rate = 0.48
-        line.pitchMultiplier = 1.13
         current = line
         phase = .speaking
         speaker.speak(line)
@@ -303,9 +345,30 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         Task { @MainActor in
             guard current === utterance else { return }
             current = nil
-            phase = .idle
-            delivered()
-            if followUp && !editing && (caption.hasSuffix("?") || invited) { listen() }
+            finishedSpeaking()
         }
+    }
+
+    nonisolated func audioPlayerDidFinishPlaying(_ audio: AVAudioPlayer, successfully flag: Bool) {
+        Task { @MainActor in
+            guard player === audio else { return }
+            player = nil
+            if flag { finishedSpeaking() } else { interrupt() }
+        }
+    }
+
+    nonisolated func audioPlayerDecodeErrorDidOccur(_ audio: AVAudioPlayer, error: Error?) {
+        Task { @MainActor in
+            if player === audio { interrupt() }
+        }
+    }
+
+    private func finishedSpeaking() {
+        #if os(iOS)
+            releasePlayback()
+        #endif
+        phase = .idle
+        delivered()
+        if followUp && !editing && (caption.hasSuffix("?") || invited) { listen() }
     }
 }

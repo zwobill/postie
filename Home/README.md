@@ -2,9 +2,9 @@
 
 [Feature map](../docs/feature-map.md) · [Event design](../docs/system-design.md#event-driven-design-review) · [Verification recipes](../.agents/skills/verify-postie/features/README.md)
 
-## Connect the iPhone
+## Connect the iPhone or Mac
 
-Follow the [iPhone setup](../iOS/README.md) for the conversational prototype. [Start Postie Home](Start%20Postie%20Home.command) launches the Mac bridge for a phone. The separate list experiment below exercises household actions.
+Use [Google ADC](../iOS/README.md#set-up-google-cloud-on-the-mac) for the live Mac and iPhone clients. Gemini 4 Hydrogen handles dialogue and Gemini 3.8 Flash TTS generates speech. The Mac app starts the bridge automatically. [Start Postie Home](Start%20Postie%20Home.command) launches the Mac bridge for a phone. The separate list experiment below exercises household actions.
 
 ## Run the vision and shopping list test
 

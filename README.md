@@ -6,7 +6,7 @@ Postie is a little desk companion that sees you arrive and can start a conversat
 
 ![Postie in landscape desk mode](iOS/Preview/Desk.png)
 
-Start in Preview to try the expressions. Connect to Hermes on your Mac for live conversation and image-based greetings. The phone can run this experiment without the Pi or printed parts.
+Start in Preview to try the expressions. Use the [Google Cloud setup](iOS/README.md#set-up-google-cloud-on-the-mac) on your Mac for live Gemini conversation, camera-based greetings and [expressive AI speech](iOS/Preview/Sulafat.wav). The phone can run this experiment without the Pi or printed parts.
 
 ## Raspberry Pi robot kit
 
