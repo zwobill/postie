@@ -19,7 +19,6 @@ struct Appointment: Encodable {
 
 @MainActor
 protocol DevicePort {
-    var connected: Bool { get }
     func snapshot(refresh: Bool) -> [Appointment]?
     func execute(_ command: DeviceCommand) async -> (DeviceOutcome, String?)
 }
@@ -31,7 +30,7 @@ final class EventKitPort: DevicePort {
     private var lastRead = Date.distantPast
     private var events: [EKEvent] = []
 
-    var connected: Bool {
+    private var connected: Bool {
         UserDefaults.standard.bool(forKey: "useCalendar")
             && EKEventStore.authorizationStatus(for: .event) == .fullAccess
     }

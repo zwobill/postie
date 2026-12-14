@@ -55,6 +55,10 @@ targets:
         excludes: [PostieApp.swift, Info.plist, Assets.xcassets]
       - path: ../Home/core.py
         buildPhase: resources
+      - path: ../Home/device.py
+        buildPhase: resources
+      - path: ../Home/household.py
+        buildPhase: resources
       - path: ../Home/events.py
         buildPhase: resources
       - path: ../Home/gemini.py

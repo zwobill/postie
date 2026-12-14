@@ -5,6 +5,8 @@ import io
 from dataclasses import dataclass
 from datetime import datetime
 
+from household import Fact
+
 
 @dataclass(frozen=True)
 class Appointment:
@@ -52,6 +54,8 @@ class Event:
         if not isinstance(payload, dict):
             raise TypeError
         kind = payload.get("kind")
+        if kind == "fact":
+            return Fact.parse(payload)
         fields = {
             "question": {"text", "image"},
             "observation": {"signal", "image", "absence", "facing", "invited"},
@@ -80,8 +84,13 @@ class Event:
                 raise ValueError
             data["agenda"] = tuple(Appointment.parse(item) for item in items)
         if "actions" in data:
-            if not isinstance(data["actions"], list) or any(
-                action not in ("agenda", "reminder") for action in data["actions"]
+            if (
+                not isinstance(data["actions"], list)
+                or len(data["actions"]) > 32
+                or any(
+                    not isinstance(action, str) or not 0 < len(action) <= 80
+                    for action in data["actions"]
+                )
             ):
                 raise ValueError
             data["actions"] = tuple(data["actions"])
@@ -115,7 +124,7 @@ class Event:
             raise ValueError
         if kind == "observation" and (
             event.signal not in ("appeared", "lookBack", "parted", "sample")
-            or not event.image
+            or (event.signal != "sample" and not event.image)
         ):
             raise ValueError
         if event.image is not None:

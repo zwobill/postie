@@ -20,7 +20,6 @@ private final class Sink: EventSink {
 
 @MainActor
 private final class TestPort: DevicePort {
-    let connected = false
     var commands: [DeviceCommand] = []
     func snapshot(refresh: Bool) -> [Appointment]? { nil }
     func execute(_ command: DeviceCommand) async -> (DeviceOutcome, String?) {
@@ -120,6 +119,32 @@ final class InteractionTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(50))
         XCTAssertEqual(sink.events.last?.kind, .lost)
         XCTAssertEqual(sink.events.last?.visit, 2)
+    }
+
+    @MainActor
+    func testAttentiveSampleWithoutCalendarOrPhoto() async {
+        let bot = Companion(port: TestPort())
+        let sink = Sink()
+        sink.response = { event in
+            Output(session: event.session, visit: event.visit, seq: event.seq)
+        }
+        bot.configure(sink, model: "test")
+        let start = ProcessInfo.processInfo.systemUptime
+        for tick in 0...40 {
+            // The third visible frame is the initial arrival. Only the later
+            // periodic sample should omit its image.
+            bot.observe(Observation(gaze: .zero, photo: tick <= 2 ? Data([1]) : nil,
+                                    time: start + Double(tick) / 2, facing: true))
+            try? await Task.sleep(for: .milliseconds(3))
+            if tick < 32 { XCTAssertFalse(sink.events.contains { $0.signal == .sample }) }
+        }
+        XCTAssertEqual(sink.events.first?.signal, .appeared)
+        let samples = sink.events.filter { $0.signal == .sample }
+        XCTAssertEqual(samples.count, 1)
+        XCTAssertNil(samples.first?.agenda)
+        XCTAssertNil(samples.first?.image)
+        XCTAssertEqual(samples.first?.facing, true)
+        XCTAssertEqual(bot.phase, .idle)
     }
 
     @MainActor

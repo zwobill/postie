@@ -1,4 +1,4 @@
-"""One Home coordinator for every interface. No HTTP, Swift or provider SDKs."""
+"""One Home coordinator. Only a device turn can take the conversational floor."""
 
 import secrets
 import threading
@@ -6,7 +6,9 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from device import CAPABILITIES, Plan, available, device_context, imminent, say
 from events import Event
+from household import Entry, Fact, Household
 
 
 class Stale(Exception):
@@ -22,25 +24,42 @@ class Delivery:
     token: str
     lines: list[str]
     alert: str | None
+    fact: Entry | None
+    until: float
 
 
 @dataclass
 class Proposal:
     request: str
-    operation: str
-    arguments: dict
+    plan: Plan
     token: str = field(default_factory=secrets.token_urlsafe)
     issued: bool = False
     heard: bool = False
 
     def card(self):
-        if self.operation == "agenda":
-            button = "Use Apple Calendar"
-            detail = "Use your calendar to plan the next 24 hours and flag upcoming meetings."
-        else:
-            button = "Save to Reminders"
-            detail = f"{self.arguments['title']} · {self.arguments['due']}"
-        return {"id": self.token, "button": button, "detail": detail}
+        return {
+            "id": self.token,
+            "button": self.plan.button,
+            "detail": self.plan.detail,
+        }
+
+    def issue(self):
+        self.issued = True
+        self.token = secrets.token_urlsafe()
+        return {
+            "id": self.token,
+            "operation": self.plan.operation,
+            **self.plan.arguments,
+        }
+
+    def finish(self, event):
+        if event.outcome == "unknown":
+            return say(
+                "I couldn’t verify the result. Check the app before trying again."
+            )
+        if event.outcome != "ok":
+            return say("That didn’t complete. Check device access and ask again.")
+        return CAPABILITIES[self.plan.operation].complete(self.plan, event)
 
 
 @dataclass
@@ -55,6 +74,7 @@ class Session:
     announced: set[str] = field(default_factory=set)
     next_offer: float = 0
     seen: bool = False
+    offering: Entry | None = None
 
     def receive(self, receipt, now):
         if self.pending and self.pending.token == receipt:
@@ -63,29 +83,22 @@ class Session:
                 self.proposal.heard = True
             if self.pending.alert:
                 self.announced.add(self.pending.alert)
+            if self.pending.fact:
+                self.pending.fact.announced = True
             self.pending = None
             self.next_offer = max(self.next_offer, now + 3)
 
-    def opportunity(self, event, now, wall):
-        """Sensors report edges. Home decides when to spend a model call."""
+    def opportunity(self, event, now, wall, candidate):
         first = event.signal == "appeared" and (not self.seen or event.absence >= 10)
         self.seen = True
-        if self.proposal or now < self.next_offer:
-            return None, None
-        if not first and not event.facing:
-            return None, None
-        appointments = event.agenda or ()
-        if event.agenda is not None:
-            self.announced.intersection_update(a.id for a in appointments)
-        imminent = next(
-            (
-                a
-                for a in sorted(appointments, key=lambda a: a.start)
-                if a.id not in self.announced
-                and 15 <= (a.start - wall).total_seconds() <= 600
-            ),
-            None,
-        )
+        if (
+            self.active
+            or self.proposal
+            or now < self.next_offer
+            or (not first and not event.facing)
+        ):
+            return None, None, None
+        alert = imminent(event, wall, self.announced)
         cue = (
             "arrival"
             if first
@@ -95,32 +108,15 @@ class Session:
                 "parted": "aboutToSpeak",
             }.get(event.signal)
         )
-        if imminent:
+        selected = None
+        if alert:
             cue = "upcomingEvent"
+        elif candidate and event.facing and event.signal != "parted":
+            cue = "householdUpdate"
+            selected = candidate
         if cue:
             self.next_offer = now + 4
-        return cue, imminent
-
-
-def prepare_task(decision, question, now):
-    if decision["skill"] == "agenda":
-        return Proposal(question, "agenda", {})
-    title = decision.get("title")
-    try:
-        due = datetime.fromisoformat(decision.get("due", ""))
-        if due <= now or not isinstance(title, str) or not title.strip():
-            return None
-    except (TypeError, ValueError):
-        return None
-    return Proposal(
-        question,
-        "reminder",
-        {"title": title.strip()[:180], "due": due.isoformat(timespec="seconds")},
-    )
-
-
-def say(speech, mood="gentle"):
-    return {"speech": speech, "mood": mood}
+        return cue, alert, selected
 
 
 class Core:
@@ -137,6 +133,7 @@ class Core:
         self.clock = clock
         self.wall = wall
         self.sessions = {}
+        self.household = Household()
         self.lock = threading.Lock()
         self.slots = threading.BoundedSemaphore(2)
 
@@ -144,12 +141,35 @@ class Core:
         if self.sessions.get(event.session) is not state or state.active != event.seq:
             raise Stale
 
-    def handle(self, event: Event):
+    def _candidate(self, updates, now):
+        # Reserve an offer through generation and playback, across interfaces.
+        reserved = set()
+        for s in self.sessions.values():
+            if s.offering:
+                reserved.add(id(s.offering))
+            if s.pending and s.pending.fact and now < s.pending.until:
+                reserved.add(id(s.pending.fact))
+        return next(
+            (
+                f
+                for f in updates
+                if not f.announced and f.reconsider <= now and id(f) not in reserved
+            ),
+            None,
+        )
+
+    def handle(self, event: Event | Fact):
         now = self.clock()
         wall = self.wall()
-        envelope = {"session": event.session, "visit": event.visit, "seq": event.seq}
-        cue = alert = task = None
+        cue = alert = task = selected = None
         with self.lock:
+            if isinstance(event, Fact):
+                return self.household.publish(event, now)
+            envelope = {
+                "session": event.session,
+                "visit": event.visit,
+                "seq": event.seq,
+            }
             for key in [k for k, s in self.sessions.items() if now - s.touched > 1800]:
                 del self.sessions[key]
             state = self.sessions.setdefault(event.session, Session(event.visit))
@@ -172,39 +192,40 @@ class Core:
                     or task.issued != (event.kind == "result")
                 ):
                     raise Stale
+                if event.kind == "approve":
+                    state.pending = None
+                    return {**envelope, "command": task.issue()}
+            updates = self.household.snapshot(now)
             if event.kind == "observation":
-                cue, alert = state.opportunity(event, now, wall)
+                cue, alert, selected = state.opportunity(
+                    event, now, wall, self._candidate(updates, now)
+                )
                 if not cue:
                     return envelope
-            state.active = event.seq
-            state.pending = None
-            state.proposal = None
+            state.pending = state.proposal = state.offering = None
+            state.active = 0
             if event.kind in ("interrupt", "lost"):
                 state.next_offer = now + 3 if event.kind == "interrupt" else now
                 return envelope
-            if event.kind == "approve":
-                task.issued = True
-                task.token = secrets.token_urlsafe()
-                state.proposal = task
-                return {
-                    **envelope,
-                    "command": {
-                        "id": task.token,
-                        "operation": task.operation,
-                        **task.arguments,
-                    },
-                }
+            if not self.slots.acquire(blocking=False):
+                raise Busy
+            state.active = event.seq
+            state.offering = selected
             history = state.history.copy()
 
-        if not self.slots.acquire(blocking=False):
-            raise Busy
         try:
             question = task.request if task else event.text.strip()
+            # A proactive prompt considers a single update. Direct requests can
+            # resolve references against the household independently of history.
+            relevant = ((selected,) if selected else ()) if cue else updates
+            facts = [item.context() for item in relevant]
             reply, proposal = self._respond(
-                event, state, question, history, task, cue, alert, wall
+                event, state, question, history, task, cue, alert, wall, facts
             )
             with self.lock:
                 self._current(event, state)
+                if selected and not self.household.current(selected, self.clock()):
+                    return envelope
             if event.speak and reply["speech"]:
                 try:
                     reply["audio"] = self.brain.speak(reply["speech"], reply["mood"])
@@ -213,7 +234,9 @@ class Core:
                     print("Speech unavailable", type(exc).__name__, flush=True)
             with self.lock:
                 self._current(event, state)
-                if alert and alert.start <= self.wall():
+                if alert and alert.until <= self.wall():
+                    return envelope
+                if selected and not self.household.current(selected, self.clock()):
                     return envelope
                 if reply["speech"]:
                     lines = (
@@ -224,7 +247,11 @@ class Core:
                     lines.append("Postie: " + reply["speech"])
                     delivery = secrets.token_urlsafe()
                     state.pending = Delivery(
-                        delivery, lines, alert.id if alert else None
+                        delivery,
+                        lines,
+                        alert.key if alert else None,
+                        selected,
+                        self.clock() + 60,
                     )
                     reply["delivery"] = delivery
                     if proposal:
@@ -235,71 +262,53 @@ class Core:
                             cue != "arrival" and event.signal != "appeared"
                         )
                     if alert:
-                        reply["appointment"] = alert.id
+                        reply.update(alert.guard)
+                elif selected:
+                    selected.reconsider = self.clock() + 60
                 return {**envelope, "reply": reply}
         finally:
-            self.slots.release()
+            with self.lock:
+                if state.active == event.seq:
+                    state.active = 0
+                    state.offering = None
+                self.slots.release()
 
-    def _respond(self, event, state, question, history, task, cue, alert, wall):
+    def _respond(self, event, state, question, history, task, cue, alert, wall, facts):
         if task:
-            if event.outcome == "unknown":
-                return say(
-                    "I couldn’t verify the result. Check the app before trying again."
-                ), None
-            if event.outcome != "ok":
-                return say(
-                    "That didn’t complete. Check device access and ask again."
-                ), None
-            if task.operation == "reminder":
-                if not event.record:
-                    return say(
-                        "I couldn’t verify the save. Check Reminders before trying again."
-                    ), None
-                return say("Saved. " + task.arguments["title"], "happy"), None
-            if event.agenda is None:
-                return say(
-                    "I couldn’t read the calendar. Check calendar access and ask again."
-                ), None
-
+            outcome = task.finish(event)
+            if outcome is not None:
+                return outcome, None
+        actions = available(event.actions) if not cue and not task else {}
         context = {
             "kind": "arrival" if cue else "question",
             "recent_dialogue": history,
             "message": question,
             "localTime": wall.isoformat(timespec="seconds"),
-            "deviceActions": event.actions,
+            "deviceActions": tuple(actions),
+            **device_context(event, wall),
         }
-        if event.agenda is not None:
-            context["agenda_next_24_hours"] = [
-                f"{a.start.isoformat()} {a.title}"
-                for a in event.agenda
-                if a.start >= wall
-            ]
+        if facts:
+            context["household_updates"] = facts
         if cue:
             context["cue"] = cue
             if cue == "arrival" and event.invited:
                 context["invited"] = True
         if alert:
-            context["upcoming"] = f"{alert.start.isoformat()} {alert.title}"
+            context.update(alert.context)
         decision = self.brain.decide(context, event.image)
         skill = "none" if cue else decision.get("skill", "none")
         if skill == "service":
             with self.lock:
                 self._current(event, state)
-            return self.service(question, history), None
-        if skill in ("agenda", "reminder"):
-            if skill not in event.actions or task:
+            return self.service(question, history, facts), None
+        if skill != "none":
+            if skill not in actions:
                 return say("That operation isn’t available here."), None
-            proposal = prepare_task(decision, question, wall)
-            if proposal is None:
-                return say("What should I remind you about, and when?", "curious"), None
-            if skill == "agenda":
-                return say(
-                    "Choose Use Apple Calendar to check your device schedule."
-                ), proposal
-            return say(
-                "Check the time and choose Save to add this to Reminders.", "happy"
-            ), proposal
+            prepared = actions[skill].prepare(decision, wall)
+            if isinstance(prepared, Plan):
+                return prepared.reply, Proposal(question, prepared)
+            return prepared, None
         speech = decision["speech"].strip()
-        if skill != "none" or (not cue and not speech):
+        if not cue and not speech:
             raise ValueError("Invalid model decision")
         return say(speech[:600], decision["mood"]), None

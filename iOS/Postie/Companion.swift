@@ -100,6 +100,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
     func stop() {
         turn = UUID()
         work?.cancel()
+        work = nil
         timer?.cancel()
         current = nil
         if let player {
@@ -220,7 +221,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
             depart()
             return
         }
-        guard live, visit.present, voice, sample.gaze != nil, let photo = sample.photo else { return }
+        guard live, visit.present, voice, sample.gaze != nil else { return }
         guard phase == .idle, action == nil, !editing else {
             attention = AttentionEdges()
             return
@@ -230,14 +231,16 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
             signal = .appeared
         } else if let edge = attention.observe(facing: sample.facing, open: sample.lipsParted, at: sample.time) {
             signal = edge
-        } else if port.connected && sample.facing && sample.time - lastSnapshot >= 15 {
+        } else if work == nil && sample.facing && sample.time - lastSnapshot >= 15 {
             signal = .sample
         } else { return }
+        // A presence sample lets Home consider an update without a new photo.
+        guard signal == .sample || sample.photo != nil else { return }
         lastSnapshot = sample.time
         var observation = stream.next(.observation)
         observation.signal = signal
         observation.facing = sample.facing
-        observation.image = photo
+        observation.image = signal == .sample ? nil : sample.photo
         observation.invited = invited
         observation.absence = visit.absence
         submit(observation)
@@ -401,13 +404,14 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         event.actions = DeviceOperation.allCases
         event.agenda = port.snapshot(refresh: false)
         event.speak = voice
-        if observation { playbackGuard = PlaybackGuard() }
+        if observation && input.signal != .sample { playbackGuard = PlaybackGuard() }
         if input.signal != .sample {
             phase = .thinking
             mood = .curious
             caption = input.text ?? "…"
         }
         work = Task { [self] in
+            defer { if id == turn { work = nil } }
             var issued = false
             do {
                 var output = try await home.send(event)
