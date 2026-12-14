@@ -12,6 +12,7 @@ Follow [Launch and Doctor](../SKILL.md#launch) from the repository root. Set `v=
 
 | Journey | Entry points | Proof |
 | --- | --- | --- |
+| [Benchmark the live Home coordinator](../../../../benchmarks/datasets/README.md) | H2. Run `python3 benchmarks/run.py home` and separately add `--live`. | Inspect [episode traces](../../../../benchmarks/evidence/home-v1.md), skill views, MCP calls, receipts and failed steps. Apply [the event guide](../../../../docs/home-events.md) for an unseen source. |
 | [Exercise one Home backend](phone.md#shared-home) | Home, Apple event stream and Pi terminal | H1. Verify delivery, isolation, cancellation, one command and matched readback. |
 | [Request a service on Mac or iPhone](phone.md#daily-tasks) | Gemini, Hermes guidance and configured MCP reads, EventKit | [M4 variations](../../../../docs/acceptance.md#changing-a-feature). Inspect selected skill, service calls and effect. Use the phone recipe for voice continuity. |
 | [Talk to Postie on iPhone](phone.md) | SwiftUI app, front camera, Apple speech and Mac bridge | I1 to I3. Separate simulated input, hosted responses and real phone audio. |

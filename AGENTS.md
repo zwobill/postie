@@ -28,8 +28,9 @@ When a capable household computer costs about as much as a high-end laptop, a fa
 
 [Home/core.py](Home/core.py) is the single owner of live dialogue, context, initiative, task decisions, service routing and outcomes. Send every interface through [the same event contract](Home/README.md#event-contract). Keep iOS and Mac clients to UI, sensing, audio, immediate stop and explicit OS I/O. The [Pi](interfaces/pi.py) reports events and displays output. Hardware owns physical control. Keep model prompts, skills, conversation history, approvals and success decisions out of devices. An interface can report a tap, execute an exact Home command and return readback. It cannot invent or repeat a task.
 
-Read the [feature map](docs/feature-map.md) and [review findings](docs/system-design.md#event-driven-design-review) before changing a feature. The current event integration is a verification experiment. Keep the following responsibilities clear when implementing it.
+Read the [feature map](docs/feature-map.md) and [review findings](docs/system-design.md#event-driven-design-review) before changing a feature. Home accepts household observations today. The separate experimental list writer remains under benchmarks. Keep the following responsibilities clear when implementing it.
 
+- Use [household updates](docs/home-events.md) for new sources and the configured Hermes profile for procedures. Keep facts separate from delivered words. A new device primitive belongs in the [device adapter](Home/device.py). Use [H2](benchmarks/datasets/README.md) against the unchanged path first and preserve failed reports. Keep the same episodes and scorer for the candidate.
 - Home Assistant owns household events, automations and list state. Give each action one writer.
 - Use Hermes for the [stateful prototype](docs/system-design.md#memory-and-editing-after-a-restart). Freehand is a comparison tool. The robot should need only one runtime. Try one call when the context is already available. Keep the [active topic](docs/home-agent.md), visit IDs and household task references independent of the runtime. A filtered model notification cannot substitute for a direct loss, mute or stop signal.
 - Make [recursive self-improvement](docs/home-agent.md#recursive-skill-improvement) a Home agent goal. Keep facts in memory and reusable procedures in skills. Test a skill edit on unseen situations. To claim the editor improved, compare both editors on the same fresh task with independent scoring. Run learning outside the conversation path.
@@ -73,4 +74,5 @@ python3 Hardware/Controls/test_drive.py -v
 bash -n "Hardware/Controls/Stationary/Start Postie.command"
 python3 -m unittest discover -s Home -v
 python3 benchmarks/run.py replay
+python3 benchmarks/run.py home
 ```

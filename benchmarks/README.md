@@ -1,5 +1,7 @@
 # Postie benchmarks · v1
 
+**Start with the live product path.** Read [30 labeled Home episodes](datasets/home-v1/episodes.json), [the scoring guide](datasets/README.md) and [measured results](evidence/home-v1.md). `python3 benchmarks/run.py home` runs 25 through the actual HTTP handler and coordinator with fixed decisions. Add `--live` for all 30 with Gemini, Hermes and isolated tools.
+
 Run from the repository root with Python 3.12 and [uv](https://docs.astral.sh/uv/). Use the [acceptance cases](../docs/acceptance.md) to decide what a result establishes. The [live bridge](../Home/README.md) and the app can run with this entire directory removed.
 
 ```sh
@@ -14,6 +16,7 @@ The first command lists the suites. The second runs the locked offline tests use
 
 | Suite | Cases | What the score measures |
 | --- | --- | --- |
+| `home` | H2 | End-to-end HTTP episodes. Score delivered context, effects, skill views, tool arguments, background events, interruptions and proactive timing. Record failed steps and elapsed time separately. |
 | `replay` | C1, C2 and harness tests | Visit replay, mock provider transports, selection rules, runner behavior and product isolation. Every test must pass. |
 | `services` | M4 | Exercise the shipped Gemini and Hermes path. Compare spoken facts, exact MCP calls, a changed branch and a provider with no matching tool. |
 | `cooldown` | E1 | Check a known event-filtering failure in the installed Hermes adapter with a fake clock. Passing reproduces the limitation. |

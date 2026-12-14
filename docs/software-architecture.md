@@ -45,7 +45,7 @@ The [current image trial](../benchmarks/assist_trial.py) uses an explicit writte
 
 ## Proposed event flow
 
-The solid paths run today. The dashed household integration remains an [experiment](../.agents/skills/verify-postie/features/late-reply.md).
+The solid paths run today, including a [Home Assistant REST publisher](home-events.md#connect-home-assistant). The dashed action path remains a separate [experiment](../.agents/skills/verify-postie/features/late-reply.md).
 
 ```mermaid
 flowchart LR
@@ -53,7 +53,7 @@ flowchart LR
     P["Pi camera or terminal"] <-->|events and text| C
     C <-->|dialogue, vision and voice| G["Gemini"]
     C <-->|service request and result| H["Hermes and configured tools"]
-    HA["Home Assistant"] -.->|household event| C
+    HA["Home Assistant"] -->|household fact| C
     C -.->|supported household action| HA
 ```
 

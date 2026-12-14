@@ -8,6 +8,8 @@
 
 Apple and Pi clients report input, render responses and stop stale output locally. The [Apple OS adapter](../iOS/Postie/EventKitPort.swift) can provide calendar events or execute an approved device command. An interface never supplies conversation history, chooses a skill or confirms a task on its own.
 
+For a new household source use [the event and skill guide](../docs/home-events.md). [Household](household.py) maintains current facts independently of conversation. [Device capabilities](device.py) describe local operations and verify readback. Service procedures belong to Hermes. [Run the 30 Home episodes](../benchmarks/datasets/README.md) to check the production handler and coordinator.
+
 ## Connect the iPhone or Mac
 
 Set up [Google ADC](../iOS/README.md#set-up-google-cloud-on-the-mac) on the Mac. For Mac only, open Postie. It connects to Home on port 8765 or starts a bundled copy on loopback. Closing the app stops only the copy it started.
@@ -28,10 +30,11 @@ python3 -m interfaces.pi --host Mac.local --camera
 
 ## Event contract
 
-`POST /hello` reports `protocol: 2`. Send `POST /events` with `X-Postie-Code` (empty on loopback), a fresh `session` ID per connection, an increasing `visit` and a `seq` increasing across the session. Start both numbers at 1. The response echoes all three and can contain a reply, a command or neither. See the [schema](events.py) and [Apple transport](../iOS/Postie/HomeClient.swift).
+`POST /hello` reports `protocol: 2`. Send `POST /events` with `X-Postie-Code` (empty on loopback). Use the [six-field fact contract](../docs/home-events.md#send-a-new-event) for independent household updates. For device messages supply a fresh `session` ID per connection, an increasing `visit` and a `seq` increasing across the session. Start both numbers at 1. The response echoes all three and can contain a reply, a command or neither. See the [schema](events.py) and [Apple transport](../iOS/Postie/HomeClient.swift).
 
 | Input | What Home does |
 | --- | --- |
+| `fact` | Accepts a new revision or returns the current revision for an older or repeated update. No device session, model call or speech. |
 | `question` or `observation` | Handles a direct request or evaluates a visual cue. Uses the available device operations and optional appointment snapshot. A cue may lead to silence. |
 | `delivered` | Adds the completed reply and associated question once. Echo the latest receipt on subsequent events to tolerate reordered acknowledgements. |
 | `interrupt` or `lost` | Retires work immediately. Advance the visit on loss to discard earlier dialogue, even if the loss message arrives late. |
@@ -42,7 +45,7 @@ A stale event returns HTTP 409. Two inference calls can run concurrently. Busy i
 
 ## Service requests
 
-[Home](core.py) sends the original request and delivered dialogue to [Hermes](hermes_service.py) for clarification, setup or a configured read. Normal Gemini turns work independently. Use Hermes 0.20.4 with an OpenAI Codex login. Set `HERMES_PYTHON` to override `~/.hermes/hermes-agent/venv/bin/python`.
+[Home](core.py) sends the original request, delivered dialogue and current household facts to [Hermes](hermes_service.py) for clarification, setup or a configured read. Normal Gemini turns work independently. Use Hermes 0.20.4 with an OpenAI Codex login. Set `HERMES_PYTHON` to override `~/.hermes/hermes-agent/venv/bin/python`.
 
 Without a dedicated profile the worker can consult installed procedures in a temporary profile. For connected reads use the Hermes profile named `postie` or point `POSTIE_HERMES_HOME` at a profile directory containing `config.yaml`. Install skills and configure [MCP servers](https://hermesagent.com/docs/user-guide/features/mcp) in that profile. Authorize each service there. Under each server set `tools.include` to the exact read operations to expose. Use read-only credentials and inspect those tools. An include list identifies operations and cannot enforce their semantics. Leave write tools out. A configured server can start at discovery time.
 

@@ -29,6 +29,8 @@ The green **Mic on** indicator requires actual incoming samples. The level bars 
 
 The green waveform button controls the microphone. The speaker button mutes speech and suppresses automatic offers. Turning off the camera ends the visit and leaves voice input available. Closing the window quits Postie and stops the bridge it started. While live, nearby speech can be mistaken for a request. Apple speech recognition converts audio to text. Gemini receives the question, recent dialogue and a snapshot when available.
 
+While idle, facing someone and unmuted, the app sends an attention sample about every 15 seconds so Home can consider [new household updates](../docs/home-events.md). This works without Calendar permission. Samples omit the camera image. Arrival, attention changes and questions can still send a snapshot.
+
 ## Manage your day
 
 | Try saying | What happens |

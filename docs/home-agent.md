@@ -8,6 +8,8 @@ Postie asks, “Shall I put milk on the shopping list?” A library email arrive
 
 ## What belongs in the assistant
 
+[Household updates](home-events.md) describe current external state. They do not extend the transcript or establish what a person heard. They can survive a visit change in the same Home process. A withdrawal removes the observation from current context. It does not erase what was actually said earlier in the conversation.
+
 The live [Home core](../Home/core.py) tracks the active turn, task proposals and eight lines of delivered dialogue per visit. Interfaces acknowledge output. Longer memory across visits remains a design goal. The [benchmarks](../benchmarks/README.md) investigate longer-lived behavior. They cannot establish that a second visitor, an interrupted question or a real correction is handled correctly by the app.
 
 | Question | Owner and general behavior | Evidence required to ship |
