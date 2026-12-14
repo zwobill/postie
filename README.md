@@ -1,6 +1,6 @@
 # Postie
 
-Postie is a personal assistant that can see you, speak first and help manage your day. The Mac and iPhone apps listen during replies so you can interrupt. The current prototype uses Gemini for conversation and speech, and Hermes for service setup guidance.
+Postie is a personal assistant that can see you, speak first and help manage your day. The Mac and iPhone apps listen during replies so you can interrupt. The current prototype uses Gemini for conversation and speech, and Hermes for service guidance and configured reads.
 
 [**Run on Mac**](iOS/README.md#try-it-on-the-mac) · [**Try on iPhone**](iOS/README.md#try-it-on-an-iphone) · [Watch the preview](iOS/Preview/Postie.mp4) · [Explore the hardware kit](Hardware/README.md)
 
@@ -15,7 +15,7 @@ Open the folder containing this file as the project root. Run development comman
 | I want to… | Start here |
 | --- | --- |
 | Work on the face, camera, microphone or playback | [iOS/](iOS/README.md) contains the [shared app](iOS/Postie/), [Mac client](iOS/Mac/), [audio processing](iOS/Audio/) and [Xcode project](iOS/Postie.xcodeproj). |
-| Work on the assistant | [Home/](Home/README.md) contains the [live bridge](Home/phone_bridge.py), [Hermes setup helper](Home/service_help.py) and experiments with memory, skills and household actions. |
+| Work on the assistant | [Home/](Home/README.md) contains the [live bridge](Home/phone_bridge.py), [Hermes service worker](Home/hermes_service.py) and experiments with memory, skills and household actions. |
 | Understand a feature or decision | [docs/](docs/feature-map.md) maps each feature to its implementation, [architecture](docs/system-design.md), [acceptance cases](docs/acceptance.md) and open questions. |
 | Build or inspect the Pi robot | [Hardware/](Hardware/README.md) contains the complete 44B.15 kit, including [controls](Hardware/Controls/), [CAD](Hardware/CAD/), [print plates](Hardware/Plates/), [shopping lists](Hardware/BOM/) and [design sources](Hardware/Source/README.md). |
 | Change how coding agents work | [AGENTS.md](AGENTS.md) sets the project goals and responsibilities. Edit development skills in [.agents/skills/](.agents/skills/). Start with the [verification map](.agents/skills/verify-postie/features/README.md) to test a change. |

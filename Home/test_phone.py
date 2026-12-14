@@ -5,8 +5,7 @@ from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
 from unittest.mock import Mock, patch
 
-import mac_mail
-from phone_bridge import Brain, Handler, assist, respond, turn
+from phone_bridge import Brain, Handler, respond, turn
 
 
 class PhoneTests(unittest.TestCase):
@@ -72,57 +71,6 @@ class PhoneTests(unittest.TestCase):
         part = body["contents"][0]["parts"][0]
         self.assertEqual(part["text"], "Good morning!")
         self.assertEqual(set(part), {"text", "speechMetadata"})
-
-    def test_read_requires_a_current_offer_and_never_repeats(self):
-        body = {"kind": "question", "text": "Read the combined Apple Mail inbox"}
-        brain = Mock(
-            return_value='{"speech":"An appointment","mood":"happy","skill":"none"}'
-        )
-        result = {"unreadCount": 1, "sample": [{"subject": "New appointment"}]}
-        with patch("mac_mail.inbox", return_value=result) as read:
-            offer = mac_mail.offer(body["text"])
-            key = offer["resume"]
-            self.assertIn("Apple Mail", offer["button"])
-            assist(brain, {"kind": "arrival", "resume": key}, [])
-            read.assert_not_called()
-            reply = assist(brain, dict(body, resume=key), turn(body))
-            self.assertEqual(reply["speech"], "An appointment")
-            self.assertIn(body["text"], brain.call_args.args[0][1]["text"])
-            self.assertIn("New appointment", brain.call_args.args[0][-1]["text"])
-            for invalid in (key, "unknown", True, None):
-                self.assertIn(
-                    "expired",
-                    assist(brain, dict(body, resume=invalid), turn(body))["speech"],
-                )
-            changed = dict(
-                body,
-                resume=mac_mail.offer(body["text"])["resume"],
-                text="Check Gmail instead",
-            )
-            self.assertIn("expired", assist(brain, changed, turn(changed))["speech"])
-            with patch("mac_mail.time.monotonic", return_value=100):
-                old = mac_mail.offer(body["text"])["resume"]
-            with patch("mac_mail.time.monotonic", return_value=221):
-                self.assertIn(
-                    "expired",
-                    assist(brain, dict(body, resume=old), turn(body))["speech"],
-                )
-            read.assert_called_once()
-
-    def test_mail_errors_offer_recovery_without_fabricated_data(self):
-        body = {"kind": "question", "text": "Read Apple Mail"}
-        for reason, step in [
-            ("permission", "Automation"),
-            ("account", "Add Account"),
-            ("unavailable", "retry"),
-        ]:
-            brain = Mock()
-            body["resume"] = mac_mail.offer(body["text"])["resume"]
-            with patch("mac_mail.inbox", return_value={"issue": reason}):
-                result = assist(brain, body, turn(body))
-                self.assertNotEqual(result["resume"], body["resume"])
-                self.assertIn(step, result["speech"])
-                brain.assert_not_called()
 
     def test_validate_reminder_and_calendar(self):
         request = {"kind": "question", "text": "Plan today", "agenda": ["9am routine"]}

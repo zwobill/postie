@@ -110,13 +110,6 @@ final class RoomTests: XCTestCase {
             XCTAssertTrue(setup.waitForExistence(timeout: 35))
             XCTAssertFalse(app.buttons["Read Apple Mail"].exists)
             snapshot("GmailSetup")
-            app.buttons["Type a question"].tap()
-            field.tap()
-            field.typeText("Instead, check the combined inbox in Apple Mail.")
-            app.buttons["sendMessage"].tap()
-            XCTAssertTrue(app.buttons["Read Apple Mail"].waitForExistence(timeout: 35))
-            app.buttons["Cancel"].tap()
-            XCTAssertFalse(app.buttons["Read Apple Mail"].exists)
         }
     #endif
 }

@@ -50,30 +50,14 @@ Inspect both “Postie echo check” lines. The first pass needs measurable pick
 
 ## Daily tasks
 
-Start with [the M4 cases](../../../../docs/acceptance.md#changing-a-feature). Run the [bridge regression](../../../../Home/test_service.py) with the same unit test command as Home CI. The live UI test needs the installed Hermes Python environment and its Codex login in addition to the Gemini bridge. The simulator asks about email, specifies Gmail and then explicitly requests Apple Mail. Check that Postie asks which service, preserves Gmail and offers the native read only for the final request. Cancel the offer.
-
-To inspect actual Hermes skill selection in isolation, run from the repository root. Use the configured Hermes interpreter in place of the example path if different. This uses hosted inference.
+Run [M4](../../../../docs/acceptance.md#changing-a-feature) against a disconnected profile for the simulator, then a [fixture profile](../../../../Home/README.md#service-requests) with two distinct read-only services. The simulator asks about email and then names Gmail. Check clarification, setup guidance and no provider-specific button.
 
 ```sh
-for question in 'Check Gmail' 'What is next on Google Calendar?' 'Look up my projects in Notion'; do
-  printf '{"question":"%s","history":[]}\n' "$question" | "$HOME/.hermes/hermes-agent/venv/bin/python" Home/service_help.py
-done
+(cd Home && python3 -m unittest test_service)
+printf '%s\n' '{"question":"Which projects are in Notion?","history":[]}' | "$HOME/.hermes/hermes-agent/venv/bin/python" Home/hermes_service.py
 ```
 
-To reproduce the old routing failure, run the new case against the old bridge in a temporary directory. All mail reads are intercepted. Expect twelve failed subtests on the original revision and a pass on the current bridge.
-
-```sh
-past="$(mktemp -d)"
-git show ce5ea04:Home/phone_bridge.py > "$past/phone_bridge.py"
-cp Home/test_service.py "$past/"
-case_name=test_service.ServiceTests.test_old_inbox_decision_never_selects_a_provider
-(cd "$past" && python3 -m unittest "$case_name")
-(cd Home && uv run --frozen python -m unittest "$case_name")
-```
-
-Inspect the returned model, skill names and offers. Check that the proposed next step is usable. Compare any developer command with the installed tool’s help. A provider-specific instruction needs a relevant procedure. No result in this probe proves account access. Change provider and operation, try two accounts and verify zero unintended tool calls. For an actual connector, compare an authenticated operation with the named account's state. Disconnect and retry. Check cancellation, late results and a follow-up that changes account mid-task.
-
-Use [Manage your day](../../../../iOS/README.md#manage-your-day) for local operations. With a requested test account, confirm one combined Apple Mail read and compare with the sample. Check missing account and denied permission guidance. For Calendar, check a local timed event within ten minutes and a single useful offer. For Reminders, cancel one draft and verify a separately requested save against the list and alarm. Use fixtures when account work is outside scope. Keep personal data out of evidence.
+Inspect the model, skills viewed and tools called. Compare the answer to the named account, change providers, disconnect, interrupt and retry. Inspect server logs for unintended calls. A successful worker result alone cannot establish correct account selection. For local operations check a calendar alert, cancel a reminder draft and verify a separate save against the list and alarm. Keep personal data out of evidence.
 
 ## Driving it on a phone
 

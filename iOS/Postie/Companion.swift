@@ -369,8 +369,6 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
             do {
                 guard id == turn else { return }
                 switch value.skill {
-                case .confirm:
-                    ask(value.question, resume: value.resume)
                 case .agenda:
                     try await day.connect()
                     guard id == turn else { return }
@@ -393,7 +391,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         }
     }
 
-    func ask(_ raw: String, cue: Attention.Cue? = nil, resume: String? = nil) {
+    func ask(_ raw: String, cue: Attention.Cue? = nil) {
         let arrival = cue != nil
         let question = String(raw.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1500))
         guard arrival || !question.isEmpty else { return }
@@ -407,8 +405,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
             kind: arrival ? "arrival" : "question", text: question, history: history, image: image,
             invited: arrival && invited ? true : nil, speak: voice,
             cue: activeAlert == nil ? cue?.rawValue : Attention.Cue.upcomingEvent.rawValue,
-            agenda: live ? day.upcoming()?.map(\.description) : nil,
-            resume: resume)
+            agenda: live ? day.upcoming()?.map(\.description) : nil)
         phase = .thinking
         mood = .curious
         caption = arrival ? "…" : question

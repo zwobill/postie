@@ -55,9 +55,7 @@ targets:
         excludes: [PostieApp.swift, Info.plist, Assets.xcassets]
       - path: ../Home/phone_bridge.py
         buildPhase: resources
-      - path: ../Home/mac_mail.py
-        buildPhase: resources
-      - path: ../Home/service_help.py
+      - path: ../Home/hermes_service.py
         buildPhase: resources
       - path: Postie/Assets.xcassets/AppIcon.appiconset/Postie.png
         buildPhase: resources
@@ -73,7 +71,6 @@ targets:
         OTHER_LDFLAGS: '$(inherited) "$(SRCROOT)/.cache/aec-$(NATIVE_ARCH_ACTUAL)/PostieAEC.o" "$(SRCROOT)/.cache/aec-$(NATIVE_ARCH_ACTUAL)/WebRTC.a" -lc++ -framework CoreFoundation'
         INFOPLIST_KEY_NSCameraUsageDescription: Postie looks for you and sends a snapshot to Postie Home to start a conversation.
         INFOPLIST_KEY_NSMicrophoneUsageDescription: Postie keeps listening for questions and interruptions while open.
-        INFOPLIST_KEY_NSAppleEventsUsageDescription: Postie checks inbox headers in Mail when you connect it and ask about email.
         INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: Postie checks your next meetings and helps plan your day.
         INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: Postie adds reminders you choose to save.
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Postie converts spoken replies to text to continue the conversation.

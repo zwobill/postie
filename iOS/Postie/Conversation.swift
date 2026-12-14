@@ -12,9 +12,6 @@ struct Reply: Codable {
     var skill: DeviceAction?
     var title: String?
     var due: String?
-    var resume: String?
-    var button: String?
-    var detail: String?
 
     static func preview(_ question: String) -> Self {
         let text = question.lowercased()
@@ -50,7 +47,6 @@ struct Turn: Encodable {
     var speak = false
     var cue: String?
     var agenda: [String]?
-    var resume: String?
 }
 
 struct Home {

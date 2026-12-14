@@ -1,4 +1,4 @@
-"""A realistic service request must survive the conversation boundary."""
+"""Exercise service turns at the same boundary used by the app."""
 
 import json
 import unittest
@@ -12,104 +12,51 @@ def decision(skill):
 
 
 class ServiceTests(unittest.TestCase):
-    def test_old_inbox_decision_never_selects_a_provider(self):
-        # Replay both the actual Hydrogen decision and a reconnect from the old app.
-        for question in (
-            "Can you check if I have unread Gmail?",
-            "Any mail?",
-            "Check my work Outlook",
-            "Use my second account",
-        ):
-            for old in ({}, {"mailConnected": True}, {"connectMail": True}):
-                body = {"kind": "question", "text": question, **old}
-                with (
-                    self.subTest(body=body),
-                    patch.object(getattr(phone, "mac_mail", phone), "inbox") as read,
-                ):
-                    read.return_value = {"unreadCount": 1, "sample": []}
-                    with patch.object(
-                        phone,
-                        "service_help",
-                        create=True,
-                        return_value={"speech": "Which account?", "mood": "gentle"},
-                    ):
-                        reply = phone.assist(
-                            Mock(return_value=decision("inbox")), body, phone.turn(body)
-                        )
-                    read.assert_not_called()
-                    self.assertNotIn("skill", reply)
-                    self.assertNotIn("Connect Mail", reply["speech"])
-
-    def test_same_handoff_keeps_source_operation_and_context(self):
-        for question in (
-            "Check Gmail",
-            "List Google Calendar events",
-            "Read my projects in Notion",
-            "Send a message from work",
-            "Use Outlook instead",
-            "My second one",
-        ):
-            body = {
-                "kind": "question",
-                "text": question,
-                "history": ["You: Check my email"],
-            }
-            with (
-                self.subTest(question=question),
-                patch.object(phone.mac_mail, "inbox") as read,
-            ):
-                with patch.object(
-                    phone,
-                    "service_help",
-                    return_value={"speech": "Which account?", "mood": "gentle"},
-                ) as help:
-                    reply = phone.assist(
-                        Mock(return_value=decision("service")), body, phone.turn(body)
-                    )
-                    help.assert_called_once_with(question, body["history"])
-                read.assert_not_called()
+    def test_one_handoff_without_device_callbacks(self):
+        for question in ("Check Gmail", "Read my projects in Notion", "My second one"):
+            body = {"kind": "question", "text": question, "history": ["You: Check my email"]}
+            result = {"speech": "Which account?", "offers": ["offer_combined_apple_mail_inbox"]}
+            with self.subTest(question=question), patch("subprocess.run") as worker:
+                worker.return_value.stdout = json.dumps(result)
+                reply = phone.assist(Mock(return_value=decision("service")), body, phone.turn(body))
+                worker.assert_called_once()
+                self.assertEqual(json.loads(worker.call_args.kwargs["input"]),
+                                 {"question": question, "history": body["history"]})
                 self.assertEqual(reply, {"mood": "gentle", "speech": "Which account?"})
 
-    def test_service_unavailable_does_not_break_conversation(self):
-        body = {"kind": "question", "text": "Hi"}
+    def test_stale_callback_cannot_bypass_the_new_question(self):
+        body = {"kind": "question", "text": "Hello", "resume": "expired"}
         brain = Mock(return_value=decision("none"))
-        with patch.object(phone, "service_help") as help:
+        with patch("subprocess.run") as worker:
             phone.assist(brain, body, phone.turn(body))
             brain.assert_called_once()
             brain.return_value = decision("service")
             self.assertNotIn("skill", phone.assist(brain, {"kind": "arrival"}, []))
-            help.assert_not_called()
+            worker.assert_not_called()
+
+    def test_service_unavailable_does_not_break_conversation(self):
+        body = {"kind": "question", "text": "Check my account"}
         with patch("subprocess.run", side_effect=FileNotFoundError):
-            reply = phone.assist(brain, body, phone.turn(body))
+            reply = phone.assist(Mock(return_value=decision("service")), body, phone.turn(body))
             self.assertNotIn("Connected!", reply["speech"])
             self.assertIn("Hermes", reply["speech"])
 
-    def test_only_the_named_native_operation_can_present_a_read(self):
-        question = "Check the combined inbox in Apple Mail"
-        body = {"kind": "question", "text": question}
-        brain = Mock(return_value=decision("service"))
-        for tools in (
-            [],
-            ["unrelated"],
-            [phone.mac_mail.OFFER, "other"],
-            [phone.mac_mail.OFFER],
-        ):
-            with (
-                self.subTest(tools=tools),
-                patch.object(phone.mac_mail, "inbox") as read,
-            ):
-                helper = Mock(
-                    stdout=json.dumps({"speech": "What account?", "offers": tools})
-                )
-                with patch("subprocess.run", return_value=helper):
-                    reply = phone.assist(brain, body, phone.turn(body))
-                read.assert_not_called()
-                if tools == [phone.mac_mail.OFFER]:
-                    self.assertEqual(reply["button"], "Read Apple Mail")
-                    self.assertTrue(reply["resume"])
-                else:
-                    self.assertNotIn("resume", reply)
+    def test_only_configured_and_discovered_operations_are_selected(self):
+        from hermes_service import selected_tools
+        servers = {"one": {"tools": {"include": ["get", "missing"]}}, "two": {}}
+        discovered = ["one.get", "one.delete", "two.get"]
+        self.assertEqual(selected_tools(servers, discovered, "{}.{}".format), {"one.get"})
 
-    def test_native_offer_is_absent_for_other_targets(self):
-        for text in ("Email", "Are there unread Gmail messages?", "Check Outlook"):
-            self.assertEqual(phone.mac_mail.register_offer(text, set()), set())
+    def test_tool_result_required_for_a_read(self):
+        from hermes_service import report
+        result = {"completed": True, "final_response": '{"status":"read","speech":"Five."}'}
+        for trace in ([], [("skill_view", '{"success":true,"name":"list"}')],
+                      [("other", '{"result":5}')], [("list", '{"error":"offline"}')],
+                      [("list", '{"isError":true,"result":"error"}')]):
+            with self.subTest(trace=trace):
+                answer = report(result, {"list"}, trace)
+                self.assertEqual(answer["status"], "unavailable")
+                self.assertNotIn("Five", answer["speech"])
+        answer = report(result, {"list"}, [("list", '{"result":5}')])
+        self.assertEqual(answer["calls"], ["list"])
+        self.assertEqual(answer["speech"], "Five.")

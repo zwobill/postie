@@ -6,7 +6,13 @@
 
 Use [Google ADC](../iOS/README.md#set-up-google-cloud-on-the-mac) for the live Mac and iPhone clients. Gemini 4 Hydrogen handles dialogue and Gemini 3.8 Flash TTS generates speech. The Mac app starts the bridge automatically. [Start Postie Home](Start%20Postie%20Home.command) launches the Mac bridge for a phone. The separate list experiment below exercises household actions.
 
-For [service setup](../docs/system-design.md#service-setup) the bridge runs [the helper](service_help.py) with `~/.hermes/hermes-agent/venv/bin/python`. Set `HERMES_PYTHON` to override the interpreter. Use Hermes 0.20.4 with its OpenAI Codex login. The helper uses version-specific Python interfaces, consults installed skills and returns spoken guidance. Ordinary turns work without it. Follow the [service recipe](../.agents/skills/verify-postie/features/phone.md#daily-tasks) to test discovery separately from account access.
+## Service requests
+
+[The bridge](phone_bridge.py) sends the original request and delivered dialogue to [Hermes](hermes_service.py) for clarification, setup or a configured read. Normal Gemini turns work independently. Use Hermes 0.20.4 with an OpenAI Codex login. Set `HERMES_PYTHON` to override `~/.hermes/hermes-agent/venv/bin/python`.
+
+Without a dedicated profile the worker can consult installed procedures in a temporary profile. For connected reads use the Hermes profile named `postie` or point `POSTIE_HERMES_HOME` at a profile directory containing `config.yaml`. Install skills and configure [MCP servers](https://hermesagent.com/docs/user-guide/features/mcp) in that profile. Authorize each service there. Under each server set `tools.include` to the exact read operations to expose. Use read-only credentials and inspect those tools. An include list identifies operations and cannot enforce their semantics. Leave write tools out. A configured server can start at discovery time.
+
+Each service turn resolves the current tools again. After setup repeat the request. Automatic account linking and resumption remain open. A successful tool call is required for a read result. The model still has to select the correct account and interpret the data. Follow the [service recipe](../.agents/skills/verify-postie/features/phone.md#daily-tasks).
 
 ## Run the vision and shopping list test
 
