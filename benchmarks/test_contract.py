@@ -23,7 +23,16 @@ class BoundaryTests(unittest.TestCase):
         project = (root / "iOS/project.yml").read_text()
         bundle = (root / "iOS/Postie.xcodeproj/project.pbxproj").read_text()
         scripts = set(re.findall(r"path: ../Home/(\S+\.py)", project))
-        self.assertTrue({"phone_bridge.py", "hermes_service.py"} <= scripts)
+        self.assertTrue(
+            {
+                "server.py",
+                "hermes_service.py",
+                "gemini.py",
+                "core.py",
+                "events.py",
+            }
+            <= scripts
+        )
         runtime = {p.name for p in home.glob("*.py") if not p.name.startswith("test_")}
         self.assertEqual(scripts, runtime)
         self.assertEqual(set(re.findall(r"(\w+\.py) in Resources", bundle)), scripts)
@@ -39,7 +48,7 @@ class BoundaryTests(unittest.TestCase):
                     sys.executable,
                     "-IS",
                     "-c",
-                    "import sys; sys.path.insert(0,'.'); import phone_bridge, hermes_service",
+                    "import sys; sys.path.insert(0,'.'); import server, hermes_service",
                 ],
                 cwd=tmp,
                 check=True,

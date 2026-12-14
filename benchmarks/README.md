@@ -29,7 +29,7 @@ Each invocation creates a private local directory under `benchmarks/results/` wi
 
 ## Verify the app handoff
 
-Run `python3 benchmarks/run.py services --live` with [Google ADC](../iOS/README.md#set-up-google-cloud-on-the-mac), the Hermes setup below and MCP Python SDK 2.0 in that interpreter. The benchmark imports the real bridge, supplies a temporary profile with fictional services and observes the server log. It scores the spoken text and call arguments. Inspect the unavailable account response manually for the quality of the guidance. There is no microphone, audio playback or access to a personal mailbox in this test.
+Run `python3 benchmarks/run.py services --live` with [Google ADC](../iOS/README.md#set-up-google-cloud-on-the-mac), the Hermes setup below and MCP Python SDK 2.0 in that interpreter. The benchmark feeds events and delivery receipts to the same [Home core](../Home/core.py) used by the HTTP server, supplies a temporary profile with fictional services and observes the server log. It scores the spoken text and call arguments. Inspect the unavailable account response manually for the quality of the guidance. There is no microphone, audio playback or access to a personal mailbox in this test.
 
 ## Try two topics and a new skill
 

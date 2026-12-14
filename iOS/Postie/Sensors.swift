@@ -440,3 +440,95 @@ final class Microphone: @unchecked Sendable {
         _ = input.takeLevel()
     }
 }
+
+enum Signal: String, Encodable { case appeared, lookBack, parted, sample }
+
+/// Debounce physical visibility. Report observed absence without choosing when to greet.
+struct Visit {
+    enum Event { case arrived, lost }
+    private(set) var present = false
+    private(set) var absence = 0.0
+    private var seenSince: Double?
+    private var absentSince: Double?
+    private var lastSample: Double?
+    private var samples = 0
+    private var lastVisible: Double?
+
+    mutating func observe(_ visible: Bool, at now: Double) -> Event? {
+        let gap = now - (lastSample ?? now)
+        lastSample = now
+        if gap > 1.5 {
+            absentSince = nil
+            return lose()
+        }
+        guard visible else {
+            if absentSince == nil { absentSince = now }
+            if present, let lastVisible, now - lastVisible < 0.8 { return nil }
+            return lose()
+        }
+        if samples == 0 { absence = now - (absentSince ?? now) }
+        lastVisible = now
+        absentSince = nil
+        samples += 1
+        if seenSince == nil { seenSince = now }
+        guard !present, samples >= 3, now - (seenSince ?? now) >= 1 else { return nil }
+        present = true
+        return .arrived
+    }
+
+    mutating func expire(at now: Double) -> Event? {
+        guard let lastSample, now - lastSample > 1.5 else { return nil }
+        absentSince = nil
+        return lose()
+    }
+
+    private mutating func lose() -> Event? {
+        samples = 0
+        seenSince = nil
+        guard present else { return nil }
+        present = false
+        return .lost
+    }
+}
+
+/// A sustained return of attention can happen several times in one visit.
+/// Emit a change once per observed edge.
+struct AttentionEdges {
+    private var away: Double?
+    private var facingSince: Double?
+    private var readyForLook = false
+    private var closed: Double?
+    private var parted: Double?
+    private var readyForSpeech = false
+
+    mutating func observe(facing: Bool, open: Bool, at time: Double) -> Signal? {
+        guard facing else {
+            facingSince = nil
+            closed = nil
+            parted = nil
+            readyForSpeech = false
+            if away == nil { away = time }
+            if time - (away ?? time) >= 0.75 { readyForLook = true }
+            return nil
+        }
+        away = nil
+        if facingSince == nil { facingSince = time }
+        if !open {
+            if closed == nil { closed = time }
+            if time - (closed ?? time) >= 1 { readyForSpeech = true }
+            parted = nil
+        } else {
+            closed = nil
+            if parted == nil { parted = time }
+        }
+        if readyForLook, time - (facingSince ?? time) >= 0.45 {
+            self = AttentionEdges()
+            return .lookBack
+        }
+        if readyForSpeech, let parted, time - parted >= 0.2 {
+            self = AttentionEdges()
+            return .parted
+        }
+        return nil
+    }
+}

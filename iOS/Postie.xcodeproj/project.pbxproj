@@ -7,26 +7,33 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		000F8AFD7847B4A157170FD3 /* EventKitPort.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8482FE98B99AA96CADB63E6 /* EventKitPort.swift */; };
+		10D2F8EDA91A77FDC1254B39 /* events.py in Resources */ = {isa = PBXBuildFile; fileRef = 1EED0528B5DB04BCED74105D /* events.py */; };
 		20ADD45D39970DF25D1CB921 /* Companion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DDD20685A6D708C3790ABD5 /* Companion.swift */; };
 		2AB9A610CF886D32F50734A5 /* PostieApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62AE1F00B5A19F1BD543F71E /* PostieApp.swift */; };
-		34FEE959CC9BEFFC6EE274A5 /* AssistantSkills.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3659D13C80D47AB6560CF0DA /* AssistantSkills.swift */; };
 		3DF3E9C0FFBD9DEB626B28D0 /* Companion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DDD20685A6D708C3790ABD5 /* Companion.swift */; };
-		485FB15D5649E1DD2BFBB78C /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8FF0D4D0AF81E74DB21242 /* Conversation.swift */; };
+		3F2EB852AF1B5298CE85D472 /* HomeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B46C6A6F2D518DE27F85544 /* HomeClient.swift */; };
+		48E8727C60BAD33C5A05BE2D /* Playback.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDBA93E4EEAEAC1615F28375 /* Playback.swift */; };
+		493CE2576EADBC5275D7C866 /* core.py in Resources */ = {isa = PBXBuildFile; fileRef = 4B053F5E8F06C619944D164C /* core.py */; };
 		513147A532B25011B308C0BC /* Sensors.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9B1BDF61E284811758BD24 /* Sensors.swift */; };
 		58275B9FE3417E281CF1B5F9 /* AcousticEcho.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C8C48F0F67F18AFEAABA015 /* AcousticEcho.swift */; };
 		5AFAB59A6E67FE9D9337B487 /* InteractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E17E88DE3C14255E2FC57F91 /* InteractionTests.swift */; };
 		716DC6138BBEFE5D331A6AE3 /* Sensors.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9B1BDF61E284811758BD24 /* Sensors.swift */; };
+		7ABD9CEFB85E6D0EA4452FF0 /* gemini.py in Resources */ = {isa = PBXBuildFile; fileRef = 855BB640537E2DC447E2C227 /* gemini.py */; };
 		8708519073691B427213781F /* EchoTrial.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DA236652A4FCD19770ECCD6 /* EchoTrial.swift */; };
 		8A435359C325DF11953CF2F6 /* RoomTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6787CC5D86D96C8F0E6A05B4 /* RoomTests.swift */; };
+		8FDF860F2702525FA046B8C8 /* Playback.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDBA93E4EEAEAC1615F28375 /* Playback.swift */; };
+		9530AE0BB3B922A9B47A9C19 /* ActionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F18092A6E75CEB106A5FBBB /* ActionView.swift */; };
 		9719C2B066524954928F5718 /* PostieMac.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CF1C5FA4A31AF8F225716CC /* PostieMac.swift */; };
-		9E002464D2318F54F11F33EB /* phone_bridge.py in Resources */ = {isa = PBXBuildFile; fileRef = 53E7B835B23E9C2C20305C19 /* phone_bridge.py */; };
 		B4D4DBB4211F127D49ED6D88 /* Face.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A11708441D3264F54AE127 /* Face.swift */; };
-		BC3AFAFC226F08779FECF358 /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8FF0D4D0AF81E74DB21242 /* Conversation.swift */; };
+		C8317DA7C6DF69D9C7AE696B /* server.py in Resources */ = {isa = PBXBuildFile; fileRef = 54FA159FB0E0B3387FD4BE0B /* server.py */; };
 		C88A0795D66CC904F5F730AD /* hermes_service.py in Resources */ = {isa = PBXBuildFile; fileRef = FEA412A5B1A66C3A376B1AF7 /* hermes_service.py */; };
 		CFCA5FC31A544C0C3D1BB3F6 /* Face.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A11708441D3264F54AE127 /* Face.swift */; };
+		D286C096DC73759B2D4FA722 /* HomeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B46C6A6F2D518DE27F85544 /* HomeClient.swift */; };
 		D2FAA886CDCE16AD3EA42EE6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2C63E6CD01227BA5F9D93104 /* Assets.xcassets */; };
+		E28AF65C701D202C5C1A00E0 /* EventKitPort.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8482FE98B99AA96CADB63E6 /* EventKitPort.swift */; };
 		F0F35E325C34E81B6CBD957C /* Postie.png in Resources */ = {isa = PBXBuildFile; fileRef = DCC7DF7D85DE64F0FC8BA8A8 /* Postie.png */; };
-		F30574933563283340079A58 /* AssistantSkills.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3659D13C80D47AB6560CF0DA /* AssistantSkills.swift */; };
+		FF02F1187DA3199A07D96C48 /* ActionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F18092A6E75CEB106A5FBBB /* ActionView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -50,18 +57,23 @@
 		0168680AC6D42672A3A1E010 /* Postie.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Postie.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0C8C48F0F67F18AFEAABA015 /* AcousticEcho.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcousticEcho.swift; sourceTree = "<group>"; };
 		0CF1C5FA4A31AF8F225716CC /* PostieMac.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostieMac.swift; sourceTree = "<group>"; };
+		1EED0528B5DB04BCED74105D /* events.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = events.py; sourceTree = "<group>"; };
 		2C63E6CD01227BA5F9D93104 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		3659D13C80D47AB6560CF0DA /* AssistantSkills.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantSkills.swift; sourceTree = "<group>"; };
+		4B053F5E8F06C619944D164C /* core.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = core.py; sourceTree = "<group>"; };
+		4B46C6A6F2D518DE27F85544 /* HomeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeClient.swift; sourceTree = "<group>"; };
 		4DDD20685A6D708C3790ABD5 /* Companion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Companion.swift; sourceTree = "<group>"; };
-		53E7B835B23E9C2C20305C19 /* phone_bridge.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = phone_bridge.py; sourceTree = "<group>"; };
+		54FA159FB0E0B3387FD4BE0B /* server.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = server.py; sourceTree = "<group>"; };
 		62AE1F00B5A19F1BD543F71E /* PostieApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostieApp.swift; sourceTree = "<group>"; };
 		6787CC5D86D96C8F0E6A05B4 /* RoomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomTests.swift; sourceTree = "<group>"; };
+		6F18092A6E75CEB106A5FBBB /* ActionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionView.swift; sourceTree = "<group>"; };
 		7DA236652A4FCD19770ECCD6 /* EchoTrial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EchoTrial.swift; sourceTree = "<group>"; };
-		8D8FF0D4D0AF81E74DB21242 /* Conversation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conversation.swift; sourceTree = "<group>"; };
+		855BB640537E2DC447E2C227 /* gemini.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = gemini.py; sourceTree = "<group>"; };
 		9D5F940E7C0351F6BF57D72A /* PostieTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PostieTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A79F934D1747D148095D7FB3 /* PostieUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PostieUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B8482FE98B99AA96CADB63E6 /* EventKitPort.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventKitPort.swift; sourceTree = "<group>"; };
 		D8A11708441D3264F54AE127 /* Face.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Face.swift; sourceTree = "<group>"; };
 		DCC7DF7D85DE64F0FC8BA8A8 /* Postie.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Postie.png; sourceTree = "<group>"; };
+		DDBA93E4EEAEAC1615F28375 /* Playback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Playback.swift; sourceTree = "<group>"; };
 		E17E88DE3C14255E2FC57F91 /* InteractionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InteractionTests.swift; sourceTree = "<group>"; };
 		E4341F396A6BE6E1DF8C56DB /* PostieMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PostieMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E7637795F3E5378762B0402C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -73,12 +85,14 @@
 		35F87A792340B48EADA454FE /* Postie */ = {
 			isa = PBXGroup;
 			children = (
+				6F18092A6E75CEB106A5FBBB /* ActionView.swift */,
 				2C63E6CD01227BA5F9D93104 /* Assets.xcassets */,
-				3659D13C80D47AB6560CF0DA /* AssistantSkills.swift */,
 				4DDD20685A6D708C3790ABD5 /* Companion.swift */,
-				8D8FF0D4D0AF81E74DB21242 /* Conversation.swift */,
+				B8482FE98B99AA96CADB63E6 /* EventKitPort.swift */,
 				D8A11708441D3264F54AE127 /* Face.swift */,
+				4B46C6A6F2D518DE27F85544 /* HomeClient.swift */,
 				E7637795F3E5378762B0402C /* Info.plist */,
+				DDBA93E4EEAEAC1615F28375 /* Playback.swift */,
 				62AE1F00B5A19F1BD543F71E /* PostieApp.swift */,
 				EA9B1BDF61E284811758BD24 /* Sensors.swift */,
 			);
@@ -126,8 +140,11 @@
 		A7AD39770F7134F9899C0423 /* Home */ = {
 			isa = PBXGroup;
 			children = (
+				4B053F5E8F06C619944D164C /* core.py */,
+				1EED0528B5DB04BCED74105D /* events.py */,
+				855BB640537E2DC447E2C227 /* gemini.py */,
 				FEA412A5B1A66C3A376B1AF7 /* hermes_service.py */,
-				53E7B835B23E9C2C20305C19 /* phone_bridge.py */,
+				54FA159FB0E0B3387FD4BE0B /* server.py */,
 			);
 			name = Home;
 			path = ../Home;
@@ -282,8 +299,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				F0F35E325C34E81B6CBD957C /* Postie.png in Resources */,
+				493CE2576EADBC5275D7C866 /* core.py in Resources */,
+				10D2F8EDA91A77FDC1254B39 /* events.py in Resources */,
+				7ABD9CEFB85E6D0EA4452FF0 /* gemini.py in Resources */,
 				C88A0795D66CC904F5F730AD /* hermes_service.py in Resources */,
-				9E002464D2318F54F11F33EB /* phone_bridge.py in Resources */,
+				C8317DA7C6DF69D9C7AE696B /* server.py in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -332,10 +352,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				34FEE959CC9BEFFC6EE274A5 /* AssistantSkills.swift in Sources */,
+				9530AE0BB3B922A9B47A9C19 /* ActionView.swift in Sources */,
 				20ADD45D39970DF25D1CB921 /* Companion.swift in Sources */,
-				BC3AFAFC226F08779FECF358 /* Conversation.swift in Sources */,
+				000F8AFD7847B4A157170FD3 /* EventKitPort.swift in Sources */,
 				B4D4DBB4211F127D49ED6D88 /* Face.swift in Sources */,
+				D286C096DC73759B2D4FA722 /* HomeClient.swift in Sources */,
+				8FDF860F2702525FA046B8C8 /* Playback.swift in Sources */,
 				2AB9A610CF886D32F50734A5 /* PostieApp.swift in Sources */,
 				513147A532B25011B308C0BC /* Sensors.swift in Sources */,
 			);
@@ -346,11 +368,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				58275B9FE3417E281CF1B5F9 /* AcousticEcho.swift in Sources */,
-				F30574933563283340079A58 /* AssistantSkills.swift in Sources */,
+				FF02F1187DA3199A07D96C48 /* ActionView.swift in Sources */,
 				3DF3E9C0FFBD9DEB626B28D0 /* Companion.swift in Sources */,
-				485FB15D5649E1DD2BFBB78C /* Conversation.swift in Sources */,
 				8708519073691B427213781F /* EchoTrial.swift in Sources */,
+				E28AF65C701D202C5C1A00E0 /* EventKitPort.swift in Sources */,
 				CFCA5FC31A544C0C3D1BB3F6 /* Face.swift in Sources */,
+				3F2EB852AF1B5298CE85D472 /* HomeClient.swift in Sources */,
+				48E8727C60BAD33C5A05BE2D /* Playback.swift in Sources */,
 				9719C2B066524954928F5718 /* PostieMac.swift in Sources */,
 				716DC6138BBEFE5D331A6AE3 /* Sensors.swift in Sources */,
 			);

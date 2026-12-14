@@ -6,7 +6,7 @@ I sit down at my desk with a grocery note in view. I'm on the phone. Postie stay
 
 **An arrival is a reason to pay attention.** Deciding whether to speak takes two more judgments. Is there something worth saying to this person? Would saying it now help more than waiting? A whole visit can pass without an offer.
 
-The [live Mac and iPhone apps](../iOS/README.md) reconsider an offer when attention returns, lips part or a meeting approaches. The device owns final speech and interruption. The Pi-to-Mac path below remains a separate baseline.
+The [Home core](../Home/core.py) evaluates observations from the [Apple apps](../iOS/README.md) and [Pi](../interfaces/pi.py). It can reconsider an offer when attention returns, lips part or a meeting approaches. Devices can always stop stale playback. [H1](system-design.md#one-home-backend) records what was actually tested.
 
 ## What the research changes
 
@@ -45,38 +45,27 @@ The [current image trial](../benchmarks/assist_trial.py) uses an explicit writte
 
 ## Proposed event flow
 
+The solid paths run today. The dashed household integration remains an [experiment](../.agents/skills/verify-postie/features/late-reply.md).
+
 ```mermaid
-flowchart TD
-    Pi["Pi 3B · USB camera"] -->|events and frames| P["Mac · active visit"]
-    P -->|visit changes| HA["Home Assistant"]
-    P -->|new context| H["Hermes · assess relevance and timing"]
-    HA -->|task or verified result| H
-    H <-->|inference| M["OpenAI or Gemini"]
-    H -->|proposed action or speech| HA
-    H -->|wait or skip| Q["Stay quiet"]
-    HA -->|current offer| G["Mac · recheck before speech"]
-    P -->|visibility, mute, stop| G
-    G -->|still timely| V["Voice"]
-    G -->|expired| Q
-    V -.->|follow-up| H
-    V -.->|interruption| G
+flowchart LR
+    A["iPhone or Mac UI"] <-->|events and output| C["Postie Home · Core.handle"]
+    P["Pi camera or terminal"] <-->|events and text| C
+    C <-->|dialogue, vision and voice| G["Gemini"]
+    C <-->|service request and result| H["Hermes and configured tools"]
+    HA["Home Assistant"] -.->|household event| C
+    C -.->|supported household action| HA
 ```
 
-This is the target. Today the Pi launcher, image trial and [event experiment](../.agents/skills/verify-postie/features/late-reply.md) run separately. The Mac hosts the client software. The model runs in the cloud.
+Follow the [event contract](../Home/README.md#event-contract). Home tracks the current visit, conversation and pending task. The Apple client checks eligibility before playback, returns actual delivery and provides explicit device I/O for EventKit. The Pi sends observations and displays text. Neither client chooses the next task. Supervised robot motion stays independent.
 
-| Component | Decision it owns | Keep outside it |
-| --- | --- | --- |
-| Pi | Determine when a stable visit starts and when continuous observed absence ends it. Report loss of visibility immediately. | Model inference and household actions |
-| Postie on the Mac | Track the current device session, visit and conversational turn. Start or cancel speech. | A second scheduler or list store |
-| Home Assistant Core | Hold household state, select relevant triggers and execute supported actions. Read back the result. | Per-frame vision and the final speaker decision |
-| Hermes | Interpret a selected observation, propose a useful action or silence, and keep the conversation coherent. | Drive commands and a second write to the same list |
-| Voice transport | Deliver audio, detect interruptions and report playback state. Compare LiveKit with a simpler voice path. | Authority to revive cancelled speech |
+## Original Pi replay
 
-## First interface to implement
+This section describes the version 1 benchmark and frozen kit. For live use follow [Connect the Pi](../Home/README.md#connect-the-pi).
 
 The [Pi demo](../Hardware/Controls/Stationary/postie.py) requires at least three detections spanning one second. It counts a group as one visit. It waits for ten observed empty seconds before rearming. The [Mac launcher](../Hardware/Controls/Stationary/Start%20Postie.command) receives the greeting over SSH and speaks it on the Mac. A photograph can trigger the detector.
 
-The [host replay](../benchmarks/postie_home/visits.py) already accepts the following message. The Pi still needs a structured output mode. The replay limits the fixed greeting to one per visit. It tests duplicate suppression. It cannot judge whether a person would welcome an offer.
+The [host replay](../benchmarks/postie_home/visits.py) already accepts the following message. The replay limits the fixed greeting to one per visit. It tests duplicate suppression. It cannot judge whether a person would welcome an offer.
 
 ```json
 {"v":1,"session":"demo-7","seq":12,"visit":3,"event":"arrived"}

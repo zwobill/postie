@@ -2,6 +2,7 @@
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -20,6 +21,38 @@ Use read only for data returned by a successful tool in this turn. For clarify,
 ask one question. For setup or unavailable give a practical next step.
 Speak one or two short sentences in the user's language. Input follows as JSON.
 """
+
+
+def request_service(question, history):
+    python = os.environ.get(
+        "HERMES_PYTHON", str(Path.home() / ".hermes/hermes-agent/venv/bin/python")
+    )
+    try:
+        run = subprocess.run(
+            [python, str(Path(__file__).resolve())],
+            input=json.dumps({"question": question, "history": history}),
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=16,
+        )
+        answer = json.loads(run.stdout)
+        line = answer["speech"].strip()
+        if line:
+            return {"speech": line[:600], "mood": "gentle"}
+    except (
+        OSError,
+        subprocess.SubprocessError,
+        ValueError,
+        KeyError,
+        TypeError,
+        AttributeError,
+    ):
+        pass
+    return {
+        "speech": "I couldn’t finish that request. Check Hermes and its Codex sign-in on the Mac, then ask again.",
+        "mood": "gentle",
+    }
 
 
 def selected_tools(servers, discovered, qualify):

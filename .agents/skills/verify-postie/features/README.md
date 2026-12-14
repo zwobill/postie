@@ -12,9 +12,10 @@ Follow [Launch and Doctor](../SKILL.md#launch) from the repository root. Set `v=
 
 | Journey | Entry points | Proof |
 | --- | --- | --- |
+| [Exercise one Home backend](phone.md#shared-home) | Home, Apple event stream and Pi terminal | H1. Verify delivery, isolation, cancellation, one command and matched readback. |
 | [Request a service on Mac or iPhone](phone.md#daily-tasks) | Gemini, Hermes guidance and configured MCP reads, EventKit | [M4 variations](../../../../docs/acceptance.md#changing-a-feature). Inspect selected skill, service calls and effect. Use the phone recipe for voice continuity. |
 | [Talk to Postie on iPhone](phone.md) | SwiftUI app, front camera, Apple speech and Mac bridge | I1 to I3. Separate simulated input, hosted responses and real phone audio. |
-| [Hear one greeting per visit](greeting.md) | Mac launcher, Pi console, replay | V1, V2 and V3. Separate audible words from printed decisions. |
+| [Check the frozen greeting demo](greeting.md) | Mac launcher, Pi console, replay | V1, V2 and V3. Separate audible words from printed decisions. |
 | [Read a grocery note](shopping.md) | Image trial with hosted or fixed decisions | A1 and A2. Check the item itself and the final empty list. |
 | [Pick up the right topic](topics.md) | Synthetic state changes and mail, a [runtime comparison](topics.md#compare-runtimes), [restart and archive tests](topics.md#test-memory-across-restarts) | A6 and A8 to A10. Check the actual list after switching runtimes. Distinguish supplied context from retrieval. |
 | [Learn from a correction](improvement.md) | Isolated Hermes skill edits, editor comparison and a fresh list interaction | R1 to R3. Separate better task decisions from a better editor. |

@@ -30,13 +30,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 final class MacHome: ObservableObject {
     private var process: Process?
     private var lifetime: Pipe?
-    let home = Home(host: "127.0.0.1", code: "")
+    @Published var pairingCode = ""
+    @Published var needsCode = false
+    var home: Home { Home(host: "127.0.0.1", code: pairingCode) }
     @Published var status = "Starting Postie Home…"
     @Published var error: String?
 
     func connect() async throws -> String {
-        if let model = try? await home.connect() { return model }
-        guard let script = Bundle.main.url(forResource: "phone_bridge", withExtension: "py") else {
+        do {
+            return try await home.connect()
+        } catch let error as Home.Failure {
+            // An existing Home owns this port. Do not start a competing process.
+            throw error
+        } catch let error as URLError where error.code == .cannotConnectToHost {
+            pairingCode = ""
+        }
+        guard let script = Bundle.main.url(forResource: "server", withExtension: "py") else {
             throw CocoaError(.fileNoSuchFile)
         }
         let child = Process()
@@ -72,6 +81,7 @@ final class MacHome: ObservableObject {
             }
         #endif
         error = nil
+        needsCode = false
         status = "Starting Postie Home…"
         do {
             let model = try await connect()
@@ -89,6 +99,9 @@ final class MacHome: ObservableObject {
                     "Allow Camera, Microphone and Speech Recognition for Postie in System Settings → Privacy & Security, then reopen the app."
             }
             status = model == "gemini-4-hydrogen" ? "Gemini 4 Hydrogen" : model
+        } catch Home.Failure.pairing {
+            needsCode = true
+            self.error = "Enter the pairing code from the running Postie Home."
         } catch {
             quit()
             self.error = "Check Google ADC, the uv installation and port 8765."
@@ -139,7 +152,11 @@ struct Desk: View {
                 .onTapGesture { bot.nextFace() }
                 if let error = bridge.error {
                     Text(error)
-                    Button("Retry") { launchID += 1 }
+                    if bridge.needsCode {
+                        SecureField("Pairing code", text: $bridge.pairingCode)
+                            .frame(maxWidth: 220).onSubmit { launchID += 1 }
+                    }
+                    Button(bridge.needsCode ? "Connect" : "Retry") { launchID += 1 }
                 } else if keyboard {
                     TextField("Ask Postie", text: $input)
                         .textFieldStyle(.roundedBorder)
@@ -158,7 +175,7 @@ struct Desk: View {
                         .minimumScaleFactor(0.62).lineLimit(3).multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity, minHeight: 34)
                 }
-                if let action = bot.action, !keyboard { SkillCard(bot: bot, action: action) }
+                if let action = bot.action, !keyboard { ActionView(bot: bot, action: action) }
                 Text(bot.live ? bot.hint.replacingOccurrences(of: "Tap", with: "Click") : "Connecting…")
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(Color(rgb: 0x895342))

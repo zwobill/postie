@@ -13,22 +13,20 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
     @Published private(set) var voiceName: String?
     @Published private(set) var micEnabled = false
     @Published private(set) var micLevel: Int?
-    @Published private(set) var action: AssistantAction?
+    @Published private(set) var action: ActionCard?
     private var micSession = UUID()
     private var segment = UUID()
     private var echo = EchoFilter()
     private var playbackGuard = PlaybackGuard()
     private var rejectTimer: Task<Void, Never>?
-    private var attention = Attention()
-    private var nextOpportunity = 0.0
-    private var nextCalendarCheck = 0.0
-    private var activeAlert: String?
-    private let day = DayPlan()
+    private var attention = AttentionEdges()
+    private var lastSnapshot = 0.0
+    private let port: any DevicePort
     @Published var model: String?
     @Published var notice: String?
     @Published var editing = false
     var invited = false
-    private var home: Home?
+    private var home: (any EventSink)?
     private let camera = Camera()
     private let microphone = Microphone()
     private let speaker = AVSpeechSynthesizer()
@@ -42,8 +40,8 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
             playbackActive = false
         }
     #endif
-    private var pending: [String] = []
-    private(set) var history: [String] = []
+    private var stream = EventStream()
+    private var pendingDelivery: String?
     private var heard = ""
     private var visit = Visit()
     private var latest: Observation?
@@ -71,7 +69,12 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         }
     }
 
-    override init() {
+    override convenience init() {
+        self.init(port: EventKitPort())
+    }
+
+    init(port: any DevicePort) {
+        self.port = port
         super.init()
         speaker.delegate = self
         #if os(iOS)
@@ -79,13 +82,17 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         #endif
     }
 
-    func configure(_ destination: Home?, model: String?) {
+    func configure(_ destination: (any EventSink)?, model: String?) {
         setMic(false)
         stop()
+        control(.lost)
+        stream = EventStream()
+        visit = Visit()
+        attention = AttentionEdges()
+        latest = nil
         voiceName = nil
         home = destination
         self.model = model
-        history = []
         caption = live ? "What can I help with?" : "Hi, I’m Postie!"
         mood = .happy
     }
@@ -103,9 +110,8 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         #if os(iOS)
             releasePlayback()
         #endif
-        pending = []
+        pendingDelivery = nil
         action = nil
-        activeAlert = nil
         if phase == .speaking {
             echo.end(at: now)
             playbackGuard.ended(at: now)
@@ -117,9 +123,18 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
     func interrupt() {
         stop()
         resetInput()
-        attention.engaged(at: now)
+        control(.interrupt)
+        attention = AttentionEdges()
         caption = "I’m here."
         mood = .gentle
+    }
+
+    func previewFace(_ mood: Mood, caption: String) {
+        guard !live else { return }
+        stop()
+        self.mood = mood
+        self.caption = caption
+        if voice { say(Reply(speech: caption, mood: mood), audio: nil) }
     }
 
     func nextFace() {
@@ -205,43 +220,34 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
             depart()
             return
         }
-        guard visit.present, live || event == .arrived, voice else { return }
+        guard live, visit.present, voice, sample.gaze != nil, let photo = sample.photo else { return }
         guard phase == .idle, action == nil, !editing else {
-            attention.engaged(at: sample.time)
+            attention = AttentionEdges()
             return
         }
+        let signal: Signal
         if event == .arrived {
-            #if os(macOS)
-                NSLog("Postie detected arrival")
-            #endif
-            invite(.arrival)
-            return
-        }
-        let cue = attention.observe(facing: sample.facing, open: sample.lipsParted, at: sample.time)
-        guard sample.gaze != nil, sample.time >= nextOpportunity else { return }
-        if let cue {
-            invite(cue)
-        } else if sample.facing, sample.time >= nextCalendarCheck {
-            nextCalendarCheck = sample.time + 15
-            if day.nextAlert() != nil { invite(.upcomingEvent) }
-        }
-    }
-
-    private func invite(_ cue: Attention.Cue) {
-        attention.engaged(at: now)
-        nextOpportunity = now + 4
-        #if os(macOS)
-            NSLog("Postie initiative %@", cue.rawValue)
-        #endif
-        ask("", cue: cue)
+            signal = .appeared
+        } else if let edge = attention.observe(facing: sample.facing, open: sample.lipsParted, at: sample.time) {
+            signal = edge
+        } else if port.connected && sample.facing && sample.time - lastSnapshot >= 15 {
+            signal = .sample
+        } else { return }
+        lastSnapshot = sample.time
+        var observation = stream.next(.observation)
+        observation.signal = signal
+        observation.facing = sample.facing
+        observation.image = photo
+        observation.invited = invited
+        observation.absence = visit.absence
+        submit(observation)
     }
 
     private func depart() {
         let speakingToUs = phase == .listening
-        history = []
+        control(.lost)
         action = nil
-        attention = Attention()
-        if watching { attention.lostSight(at: now) }
+        attention = AttentionEdges()
         latest = nil
         gaze = nil
         // A camera miss must not cut off a sentence the person is saying.
@@ -256,6 +262,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         case .listening: finishListening()
         case .speaking, .thinking: interrupt()
         case .idle:
+            guard live else { return nextFace() }
             if !micEnabled { setMic(true) }
             caption = "Listening…"
             mood = .curious
@@ -335,6 +342,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
                 rejectTimer?.cancel()
                 // Yield to a real utterance even during inference or playback.
                 stop()
+                control(.interrupt)
                 phase = .listening
                 mood = .curious
             }
@@ -358,67 +366,73 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         ask(question)
     }
 
-    func dismissAction() { interrupt() }
-
-    func useSkill(_ value: AssistantAction) {
-        guard action?.id == value.id else { return }
-        stop()
-        let id = turn
-        phase = .thinking
-        work = Task {
-            do {
-                guard id == turn else { return }
-                switch value.skill {
-                case .agenda:
-                    try await day.connect()
-                    guard id == turn else { return }
-                    ask(value.question)
-                case .reminder:
-                    try await day.save(value)
-                    guard id == turn else { return }
-                    let confirmation = Reply(speech: "Saved. " + value.detail, mood: .happy)
-                    pending = ["Postie: " + confirmation.speech]
-                    phase = .idle
-                    caption = confirmation.speech
-                    if voice { say(confirmation, audio: nil) } else { delivered() }
-                }
-            } catch {
-                guard id == turn else { return }
-                phase = .idle
-                action = value
-                notice = error.localizedDescription
-            }
-        }
+    private func control(_ kind: DeviceEvent.Kind) {
+        guard let home else { return }
+        let event = stream.next(kind)
+        Task { _ = try? await home.send(event) }
     }
 
-    func ask(_ raw: String, cue: Attention.Cue? = nil) {
-        let arrival = cue != nil
+    func dismissAction() { interrupt() }
+
+    func approve(_ value: ActionCard) {
+        guard action?.id == value.id, live else { return }
+        var event = stream.next(.approve)
+        event.token = value.id
+        submit(event)
+    }
+
+    func ask(_ raw: String) {
         let question = String(raw.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1500))
-        guard arrival || !question.isEmpty else { return }
-        let image = latest.flatMap { now - $0.time < 1.5 ? $0.photo : nil }
-        if arrival && (!visit.present || image == nil || !voice) { return }
+        guard !question.isEmpty, live else { return }
+        var event = stream.next(.question)
+        event.text = question
+        event.image = latest.flatMap { now - $0.time < 1.5 ? $0.photo : nil }
+        submit(event)
+    }
+
+    private func submit(_ input: DeviceEvent) {
+        guard let home else { return }
         stop()
         let id = turn
-        if arrival { playbackGuard = PlaybackGuard() }
-        if arrival && live { activeAlert = day.nextAlert()?.id }
-        let input = Turn(
-            kind: arrival ? "arrival" : "question", text: question, history: history, image: image,
-            invited: arrival && invited ? true : nil, speak: voice,
-            cue: activeAlert == nil ? cue?.rawValue : Attention.Cue.upcomingEvent.rawValue,
-            agenda: live ? day.upcoming()?.map(\.description) : nil)
-        phase = .thinking
-        mood = .curious
-        caption = arrival ? "…" : question
+        let observation = input.kind == .observation
+        let oldCaption = caption
+        let oldMood = mood
+        var event = input
+        event.actions = DeviceOperation.allCases
+        event.agenda = port.snapshot(refresh: false)
+        event.speak = voice
+        if observation { playbackGuard = PlaybackGuard() }
+        if input.signal != .sample {
+            phase = .thinking
+            mood = .curious
+            caption = input.text ?? "…"
+        }
         work = Task { [self] in
+            var issued = false
             do {
-                let reply: Reply
-                if let home {
-                    reply = try await home.ask(input)
-                } else {
-                    try await Task.sleep(for: .milliseconds(450))
-                    reply = .preview(question)
-                }
+                var output = try await home.send(event)
                 guard id == turn else { return }
+                if let command = output.command {
+                    guard event.kind == .approve else { throw Home.Failure.failed }
+                    issued = true
+                    let (outcome, record) = await port.execute(command)
+                    guard id == turn else { return }
+                    var result = stream.next(.result)
+                    result.token = command.id
+                    result.outcome = outcome
+                    result.record = record
+                    result.agenda = port.snapshot(refresh: false)
+                    result.actions = DeviceOperation.allCases
+                    result.speak = voice
+                    output = try await home.send(result)
+                    guard id == turn else { return }
+                }
+                guard let reply = output.reply else {
+                    phase = .idle
+                    caption = oldCaption
+                    mood = oldMood
+                    return
+                }
                 var audio: AVAudioPlayer?
                 if voice, let data = reply.audio, !reply.speech.isEmpty {
                     #if os(iOS)
@@ -429,24 +443,26 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
                         audio = try? AVAudioPlayer(data: data)
                     #endif
                 }
-                if arrival {
+                if observation {
                     guard visit.present, let latest, latest.gaze != nil, now - latest.time < 1.5,
-                        voice, !editing, cue == .arrival || latest.facing,
-                        activeAlert == nil || activeAlert == day.nextAlert()?.id
+                        voice, !editing, reply.requiresFacing != true || latest.facing
                     else { return interrupt() }
+                    if let key = reply.appointment, port.snapshot(refresh: true)?.contains(where: { $0.id == key }) != true {
+                        return interrupt()
+                    }
                 }
-                action = AssistantAction(reply, question: question)
+                action = reply.card
                 phase = .idle
                 mood = reply.mood
                 caption = reply.speech
                 guard !reply.speech.isEmpty else { return }
-                pending = (arrival ? [] : ["You: " + question]) + ["Postie: " + reply.speech]
+                pendingDelivery = reply.delivery
                 if voice { say(reply, audio: audio) } else { delivered() }
             } catch {
                 guard id == turn else { return }
                 interrupt()
-                caption = "I couldn’t reach Postie Home."
-                if !arrival { notice = error.localizedDescription }
+                caption = issued ? "Connection lost. Check the app before retrying." : "I couldn’t reach Postie Home."
+                if !observation { notice = error.localizedDescription }
             }
         }
     }
@@ -480,13 +496,10 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
     }
 
     private func delivered() {
-        if let activeAlert {
-            day.markAnnounced(activeAlert)
-            self.activeAlert = nil
-        }
-        attention.engaged(at: now)
-        history = Array((history + pending).suffix(8))
-        pending = []
+        guard let pendingDelivery else { return }
+        stream.receipt = pendingDelivery
+        self.pendingDelivery = nil
+        control(.delivered)
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance)

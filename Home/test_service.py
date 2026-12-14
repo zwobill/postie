@@ -4,53 +4,78 @@ import json
 import unittest
 from unittest.mock import Mock, patch
 
-import phone_bridge as phone
+from core import Core
+from events import Event
+from hermes_service import request_service
 
 
 def decision(skill):
-    return json.dumps({"skill": skill, "mood": "happy", "speech": "Connected!"})
+    return {"skill": skill, "mood": "happy", "speech": "Connected!"}
 
 
 class ServiceTests(unittest.TestCase):
     def test_one_handoff_without_device_callbacks(self):
         for question in ("Check Gmail", "Read my projects in Notion", "My second one"):
-            body = {
-                "kind": "question",
-                "text": question,
-                "history": ["You: Check my email"],
-            }
+            brain = Mock()
+            brain.decide.side_effect = [decision("none"), decision("service")]
+            core = Core(brain, request_service)
+            previous = core.handle(
+                Event("room", 1, 1, "question", text="Check my email")
+            )["reply"]
             result = {
                 "speech": "Which account?",
                 "offers": ["offer_combined_apple_mail_inbox"],
             }
             with self.subTest(question=question), patch("subprocess.run") as worker:
                 worker.return_value.stdout = json.dumps(result)
-                reply = phone.assist(
-                    Mock(return_value=decision("service")), body, phone.turn(body)
-                )
+                reply = core.handle(
+                    Event(
+                        "room",
+                        1,
+                        2,
+                        "question",
+                        text=question,
+                        receipt=previous["delivery"],
+                    )
+                )["reply"]
                 worker.assert_called_once()
                 self.assertEqual(
                     json.loads(worker.call_args.kwargs["input"]),
-                    {"question": question, "history": body["history"]},
+                    {
+                        "question": question,
+                        "history": ["You: Check my email", "Postie: Connected!"],
+                    },
                 )
-                self.assertEqual(reply, {"mood": "gentle", "speech": "Which account?"})
+                self.assertEqual(reply["speech"], "Which account?")
+                self.assertNotIn("card", reply)
 
     def test_stale_callback_cannot_bypass_the_new_question(self):
-        body = {"kind": "question", "text": "Hello", "resume": "expired"}
-        brain = Mock(return_value=decision("none"))
+        with self.assertRaises(ValueError):
+            Event.parse(
+                {
+                    "session": "x",
+                    "visit": 1,
+                    "seq": 1,
+                    "kind": "question",
+                    "text": "Hello",
+                    "resume": "expired",
+                }
+            )
+        brain = Mock()
+        brain.decide.return_value = decision("service")
         with patch("subprocess.run") as worker:
-            phone.assist(brain, body, phone.turn(body))
-            brain.assert_called_once()
-            brain.return_value = decision("service")
-            self.assertNotIn("skill", phone.assist(brain, {"kind": "arrival"}, []))
+            Core(brain, request_service).handle(
+                Event("x", 1, 1, "observation", signal="appeared", speak=True)
+            )
             worker.assert_not_called()
 
     def test_service_unavailable_does_not_break_conversation(self):
-        body = {"kind": "question", "text": "Check my account"}
+        brain = Mock()
+        brain.decide.return_value = decision("service")
         with patch("subprocess.run", side_effect=FileNotFoundError):
-            reply = phone.assist(
-                Mock(return_value=decision("service")), body, phone.turn(body)
-            )
+            reply = Core(brain, request_service).handle(
+                Event("x", 1, 1, "question", text="Check my account")
+            )["reply"]
             self.assertNotIn("Connected!", reply["speech"])
             self.assertIn("Hermes", reply["speech"])
 

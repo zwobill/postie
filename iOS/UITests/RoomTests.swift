@@ -54,7 +54,7 @@ final class RoomTests: XCTestCase {
         XCTAssertTrue(stop.waitForExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["Tap to stop"].waitForExistence(timeout: 4))
         stop.tap()
-        XCTAssertTrue(app.buttons["Talk"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["Next expression"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["I’m here."].exists)
     }
 

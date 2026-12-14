@@ -1,5 +1,7 @@
 # Hear one greeting per visit
 
+This recipe checks the frozen kit and version 1 replay. Exercise the current robot interface with [shared Home](phone.md#shared-home).
+
 Walk into view and hear one greeting. Stay seated or glance away briefly and Postie stays quiet. Leave and come back to hear a new greeting.
 
 ## Sub-features

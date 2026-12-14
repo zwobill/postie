@@ -42,7 +42,10 @@ def serve(log):
 
 def evaluate(root):
     sys.path.insert(0, str(HOME))
-    from phone_bridge import Brain, assist, turn
+    from core import Core
+    from events import Event
+    from gemini import Brain
+    from hermes_service import request_service
 
     interpreter = os.environ.get(
         "HERMES_PYTHON", str(Path.home() / ".hermes/hermes-agent/venv/bin/python")
@@ -73,32 +76,43 @@ def evaluate(root):
     (root / "config.yaml").write_text(json.dumps(config))
     os.environ["POSTIE_HERMES_HOME"] = str(root)
     brain = Brain()
-    history = []
+    core = Core(brain, request_service)
+    receipt = ""
     failures = []
-    for question, expected_calls, fact in (
+    for seq, (question, expected_calls, fact) in enumerate(
         (
-            "Look up my ParcelDesk pickup code for the North branch. Use digits.",
-            ["parcel north"],
-            "5824",
+            (
+                "Look up my ParcelDesk pickup code for the North branch. Use digits.",
+                ["parcel north"],
+                "5824",
+            ),
+            ("Check the South branch instead. Use digits.", ["parcel south"], "7193"),
+            (
+                "Which pickup counter does my CityBooks library hold show?",
+                ["library"],
+                "juniper",
+            ),
+            ("Can you check my Gmail for unread messages?", [], "gmail"),
         ),
-        ("Check the South branch instead. Use digits.", ["parcel south"], "7193"),
-        (
-            "Which pickup counter does my CityBooks library hold show?",
-            ["library"],
-            "juniper",
-        ),
-        ("Can you check my Gmail for unread messages?", [], "gmail"),
+        start=1,
     ):
         log.write_text("")
-        body = {"kind": "question", "text": question, "history": history}
+        body = {
+            "session": "test",
+            "visit": 1,
+            "seq": seq,
+            "kind": "question",
+            "text": question,
+            "receipt": receipt,
+        }
         start = time.monotonic()
-        response = assist(brain, body, turn(body))
+        response = core.handle(Event.parse(body))["reply"]
         calls = log.read_text().splitlines()
         speech = response["speech"]
         passed = (
             calls == expected_calls
             and fact in speech.casefold()
-            and "skill" not in response
+            and "card" not in response
         )
         if not expected_calls:
             passed = passed and not any(
@@ -118,7 +132,7 @@ def evaluate(root):
         print("POSTIE_CASE " + json.dumps(row), flush=True)
         if not passed:
             failures.append(question)
-        history.extend(["You: " + question, "Postie: " + speech])
+        receipt = response["delivery"]
     if failures:
         raise SystemExit(f"Failed turns {failures}")
 

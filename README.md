@@ -15,7 +15,8 @@ Open the folder containing this file as the project root. Run development comman
 | I want to… | Start here |
 | --- | --- |
 | Work on the face, camera, microphone or playback | [iOS/](iOS/README.md) contains the [shared app](iOS/Postie/), [Mac client](iOS/Mac/), [audio processing](iOS/Audio/) and [Xcode project](iOS/Postie.xcodeproj). |
-| Work on the assistant | [Home/](Home/README.md) contains the [live bridge](Home/phone_bridge.py) and [Hermes service worker](Home/hermes_service.py). |
+| Change how Postie talks, initiates, remembers a turn or handles a task | Start in [Home/core.py](Home/core.py). The [Home guide](Home/README.md) explains how the Apple apps and Pi share one backend. |
+| Connect the robot to Home | [interfaces/pi.py](interfaces/pi.py) sends typed input or USB camera events and displays replies. Follow [the connection guide](Home/README.md#connect-the-pi). |
 | Evaluate a design | [Benchmarks](benchmarks/README.md) contains the reference implementations, corpora, scores and comparison commands. Start with `python3 benchmarks/run.py list`. |
 | Understand a feature or decision | [docs/](docs/feature-map.md) maps each feature to its implementation, [architecture](docs/system-design.md), [acceptance cases](docs/acceptance.md) and open questions. |
 | Build or inspect the Pi robot | [Hardware/](Hardware/README.md) contains the complete 44B.15 kit, including [controls](Hardware/Controls/), [CAD](Hardware/CAD/), [print plates](Hardware/Plates/), [shopping lists](Hardware/BOM/) and [design sources](Hardware/Source/README.md). |
@@ -25,7 +26,7 @@ The development skills guide contributors. Postie consults the installed Hermes 
 
 ## Raspberry Pi robot kit
 
-[**Download 44B.15**](https://github.com/zwobill/postie/releases/download/v44B.15/Postie-44B.15-kit.zip) · [Try the Pi greeting](Hardware/Controls/Stationary/Read%20me.md) · [Assembly and bench instructions](Hardware/README.md#build-the-prototype) · [Release notes](https://github.com/zwobill/postie/releases/tag/v44B.15)
+[**Download 44B.15**](https://github.com/zwobill/postie/releases/download/v44B.15/Postie-44B.15-kit.zip) · [Replay the original kit greeting](Hardware/Controls/Stationary/Read%20me.md) · [Assembly and bench instructions](Hardware/README.md#build-the-prototype) · [Release notes](https://github.com/zwobill/postie/releases/tag/v44B.15)
 
 <p align="center">
   <img src="Hardware/Preview/01%20-%20Travel.png" width="540" alt="Render of Postie with a camera eye, a smile made of speaker holes, red mittens and a paper birthday card">

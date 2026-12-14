@@ -101,7 +101,7 @@ struct Room: View {
                         .allowsHitTesting(false)
                 }
                 if let action = bot.action {
-                    SkillCard(bot: bot, action: action).padding(.horizontal, 20)
+                    ActionView(bot: bot, action: action).padding(.horizontal, 20)
                 }
             }
             .foregroundStyle(Color.ink)
@@ -251,12 +251,12 @@ struct Room: View {
                             endPoint: .bottom)
                     )
                     .shadow(color: Color(rgb: 0xAC4224).opacity(0.22), radius: 8, y: 6)
-                    Image(systemName: active ? "stop.fill" : "mic.fill")
+                    Image(systemName: active ? "stop.fill" : bot.live ? "mic.fill" : "face.smiling")
                         .font(.system(size: size * 0.4, weight: .medium))
                         .foregroundStyle(.white)
                 }.frame(width: size, height: size)
             }
-            .accessibilityLabel(bot.phase == .idle ? "Talk" : bot.phase == .listening ? "Finish" : "Stop")
+            .accessibilityLabel(bot.phase == .idle ? (bot.live ? "Talk" : "Next expression") : bot.phase == .listening ? "Finish" : "Stop")
             circle("keyboard", "Type a question", wide ? 46 : 60) { show(.keyboard) }
         }
         .buttonStyle(.plain)
@@ -288,30 +288,28 @@ struct QuestionForm: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 18) {
-                HStack {
-                    TextField("Say something…", text: $text)
-                        .accessibilityIdentifier("message")
-                        .focused($focused)
-                        .submitLabel(.send)
-                        .onSubmit { send() }
-                    Button(action: send) {
-                        Image(systemName: "arrow.up.circle.fill").font(.largeTitle)
-                    }
-                    .accessibilityLabel("Send")
-                    .accessibilityIdentifier("sendMessage")
-                    .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                }
-                .padding(12).background(.quaternary, in: RoundedRectangle(cornerRadius: 19))
-                if !bot.live {
+                if bot.live {
                     HStack {
-                        ForEach(["Show me hearts", "Surprise me", "Sleepy"], id: \.self) { choice in
-                            Button(choice) {
-                                text = choice
-                                send()
-                            }
-                            .font(.footnote.bold()).buttonStyle(.bordered).buttonBorderShape(.capsule)
+                        TextField("Say something…", text: $text)
+                            .accessibilityIdentifier("message")
+                            .focused($focused)
+                            .submitLabel(.send)
+                            .onSubmit { send() }
+                        Button(action: send) {
+                            Image(systemName: "arrow.up.circle.fill").font(.largeTitle)
                         }
+                        .accessibilityLabel("Send")
+                        .accessibilityIdentifier("sendMessage")
+                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
+                    .padding(12).background(.quaternary, in: RoundedRectangle(cornerRadius: 19))
+                } else {
+                    HStack {
+                        Button("Show me hearts") { demo(.love, "This is the heart expression. Tap Stop to interrupt this voice sample.") }
+                        Button("Surprise me") { demo(.surprised, "Oh! You got me!") }
+                        Button("Sleepy") { demo(.sleepy, "Five more minutes…") }
+                    }
+                    .font(.footnote.bold()).buttonStyle(.bordered).buttonBorderShape(.capsule)
                 }
                 Spacer()
             }
@@ -321,6 +319,10 @@ struct QuestionForm: View {
             .toolbar { Button("Cancel") { dismiss() } }
             .onAppear { focused = true }
         }.presentationDetents([.height(230), .large])
+    }
+    private func demo(_ mood: Mood, _ caption: String) {
+        dismiss()
+        bot.previewFace(mood, caption: caption)
     }
     private func send() {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
@@ -366,7 +368,7 @@ struct Preferences: View {
                     Text(
                         bot.live
                             ? "The Mac sends your words, recent replies and a camera snapshot when available to the online model."
-                            : "Preview uses a few built-in replies. For live conversation, run Start Postie Home on your Mac and enter the address and code it shows."
+                            : "Preview shows face and voice samples. For live conversation, run Start Postie Home on your Mac and enter the address and code it shows."
                     )
                 }
                 Section {

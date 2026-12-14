@@ -1,9 +1,9 @@
 name: Postie runtime and benchmarks
 on:
   push:
-    paths: ['Home/**', 'benchmarks/**', 'iOS/project.yml', 'iOS/Postie.xcodeproj/**', '.github/workflows/home.yml']
+    paths: ['Home/**', 'interfaces/**', 'iOS/Postie/**', 'iOS/Mac/**', 'benchmarks/**', 'iOS/project.yml', 'iOS/Postie.xcodeproj/**', '.github/workflows/home.yml']
   pull_request:
-    paths: ['Home/**', 'benchmarks/**', 'iOS/project.yml', 'iOS/Postie.xcodeproj/**', '.github/workflows/home.yml']
+    paths: ['Home/**', 'interfaces/**', 'iOS/Postie/**', 'iOS/Mac/**', 'benchmarks/**', 'iOS/project.yml', 'iOS/Postie.xcodeproj/**', '.github/workflows/home.yml']
 permissions:
   contents: read
 jobs:

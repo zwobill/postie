@@ -8,7 +8,7 @@ Postie asks, “Shall I put milk on the shopping list?” A library email arrive
 
 ## What belongs in the assistant
 
-The shipping conversation path has delivered dialogue, a current turn and a service handoff. The [benchmarks](../benchmarks/README.md) investigate longer-lived behavior. They cannot establish that a second visitor, an interrupted question or a real correction is handled correctly by the app.
+The live [Home core](../Home/core.py) tracks the active turn, task proposals and eight lines of delivered dialogue per visit. Interfaces acknowledge output. Longer memory across visits remains a design goal. The [benchmarks](../benchmarks/README.md) investigate longer-lived behavior. They cannot establish that a second visitor, an interrupted question or a real correction is handled correctly by the app.
 
 | Question | Owner and general behavior | Evidence required to ship |
 | --- | --- | --- |

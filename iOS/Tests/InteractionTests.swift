@@ -2,7 +2,74 @@ import XCTest
 
 @testable import Postie
 
+@MainActor
+private final class Sink: EventSink {
+    var events: [DeviceEvent] = []
+    var response: ((DeviceEvent) -> Output)?
+    func send(_ event: DeviceEvent) async throws -> Output {
+        events.append(event)
+        if let response { return response(event) }
+        var output = Output(session: event.session, visit: event.visit, seq: event.seq)
+        if event.kind == .observation || event.kind == .question {
+            try await Task.sleep(for: .milliseconds(100))
+            output.reply = Reply(speech: "Delivered line", mood: .love, delivery: "read-1")
+        }
+        return output
+    }
+}
+
+@MainActor
+private final class TestPort: DevicePort {
+    let connected = false
+    var commands: [DeviceCommand] = []
+    func snapshot(refresh: Bool) -> [Appointment]? { nil }
+    func execute(_ command: DeviceCommand) async -> (DeviceOutcome, String?) {
+        commands.append(command)
+        return (.ok, "readback")
+    }
+}
+
 final class InteractionTests: XCTestCase {
+    @MainActor
+    func testTapUsesOneHomeCommandAndDisplaysOnlyHomeVerdict() async throws {
+        let port = TestPort()
+        let bot = Companion(port: port)
+        let sink = Sink()
+        sink.response = { event in
+            var output = Output(session: event.session, visit: event.visit, seq: event.seq)
+            switch event.kind {
+            case .question:
+                output.reply = Reply(speech: "Review", mood: .curious, delivery: "first",
+                                     card: ActionCard(id: "proposal", button: "Continue", detail: "Review the time"))
+            case .approve:
+                XCTAssertEqual(event.token, "proposal")
+                output.command = DeviceCommand(id: "command", operation: .reminder,
+                                               title: "Collect books", due: "2099-12-14T10:00:00Z")
+            case .result:
+                XCTAssertEqual(event.token, "command")
+                XCTAssertEqual(event.record, "readback")
+                XCTAssertEqual(event.outcome, .ok)
+                output.reply = Reply(speech: "Home received the result", mood: .happy, delivery: "second")
+            default: break
+            }
+            return output
+        }
+        bot.configure(sink, model: "test")
+        bot.voice = false
+        bot.ask("Remind me about the library")
+        for _ in 0..<100 where bot.phase == .thinking { await Task.yield() }
+        let card = try XCTUnwrap(bot.action)
+        XCTAssertTrue(port.commands.isEmpty)
+        bot.approve(card)
+        bot.approve(card)
+        for _ in 0..<100 where bot.phase == .thinking { await Task.yield() }
+        XCTAssertEqual(port.commands.map(\.title), ["Collect books"])
+        XCTAssertEqual(sink.events.filter { $0.kind == .approve }.count, 1)
+        XCTAssertEqual(sink.events.filter { $0.kind == .result }.count, 1)
+        XCTAssertNil(bot.action)
+        XCTAssertEqual(bot.caption, "Home received the result")
+    }
+
     func testStableEntryAndObservedAbsence() {
         var visit = Visit()
         XCTAssertNil(visit.observe(true, at: 0))
@@ -10,13 +77,16 @@ final class InteractionTests: XCTestCase {
         XCTAssertEqual(visit.observe(true, at: 1), .arrived)
         XCTAssertNil(visit.observe(true, at: 2))
         XCTAssertEqual(visit.observe(false, at: 3), .lost)
-        for i in 4...6 { XCTAssertNil(visit.observe(true, at: Double(i))) }
+        for i in 4...5 { XCTAssertNil(visit.observe(true, at: Double(i))) }
+        XCTAssertEqual(visit.observe(true, at: 6), .arrived)
+        XCTAssertEqual(visit.absence, 1)
         XCTAssertTrue(visit.present)
         XCTAssertEqual(visit.observe(false, at: 7), .lost)
         for i in 8...17 { XCTAssertNil(visit.observe(false, at: Double(i))) }
         XCTAssertNil(visit.observe(true, at: 18))
         XCTAssertNil(visit.observe(true, at: 18.5))
         XCTAssertEqual(visit.observe(true, at: 19), .arrived)
+        XCTAssertEqual(visit.absence, 11)
     }
 
     func testCameraStallCannotCreateVisit() {
@@ -25,13 +95,16 @@ final class InteractionTests: XCTestCase {
         XCTAssertEqual(visit.expire(at: 4), .lost)
         XCTAssertNil(visit.observe(false, at: 5))
         XCTAssertNil(visit.observe(false, at: 60))
-        for i in 61...64 { XCTAssertNil(visit.observe(true, at: Double(i))) }
+        for i in 61...64 { _ = visit.observe(true, at: Double(i)) }
+        XCTAssertEqual(visit.absence, 0)
         XCTAssertTrue(visit.present)
     }
 
     @MainActor
     func testDepartureDuringArrivalCancelsReply() async throws {
         let bot = Companion()
+        let sink = Sink()
+        bot.configure(sink, model: "test")
         let t = ProcessInfo.processInfo.systemUptime
         for offset in [-1.1, -0.5, -0.1] {
             bot.observe(Observation(gaze: .zero, photo: Data([1]), time: t + offset))
@@ -40,38 +113,53 @@ final class InteractionTests: XCTestCase {
         bot.observe(Observation(gaze: nil, photo: nil, time: t))
         try await Task.sleep(for: .milliseconds(550))
         XCTAssertEqual(bot.phase, .idle)
-        XCTAssertTrue(bot.history.isEmpty)
-        XCTAssertFalse(bot.caption.contains("day"))
+        XCTAssertFalse(sink.events.contains { $0.kind == .delivered })
+        XCTAssertEqual(sink.events.last?.kind, .interrupt)
+        XCTAssertNotEqual(bot.caption, "Delivered line")
+        bot.observe(Observation(gaze: nil, photo: nil, time: t + 0.85))
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(sink.events.last?.kind, .lost)
+        XCTAssertEqual(sink.events.last?.visit, 2)
     }
 
     @MainActor
-    func testMutedVisitDoesNotInitiate() {
+    func testMutedVisitDoesNotInitiate() async {
         let bot = Companion()
+        let sink = Sink()
+        bot.configure(sink, model: "test")
         bot.voice = false
         let t = ProcessInfo.processInfo.systemUptime
         for offset in [-1.1, -0.5, -0.1] {
             bot.observe(Observation(gaze: .zero, photo: Data([1]), time: t + offset))
         }
         XCTAssertEqual(bot.phase, .idle)
-        XCTAssertTrue(bot.history.isEmpty)
+        await Task.yield()
+        XCTAssertTrue(sink.events.isEmpty)
     }
 
     @MainActor
-    func testOnlyCompletedTurnEntersDialogue() async throws {
+    func testOnlyDisplayedTextIsAcknowledged() async throws {
         let bot = Companion()
+        let sink = Sink()
+        bot.configure(sink, model: "test")
         bot.voice = false
         bot.ask("Smile")
         bot.interrupt()
         bot.ask("Show me hearts")
         try await Task.sleep(for: .milliseconds(650))
         XCTAssertEqual(bot.mood, .love)
-        XCTAssertEqual(bot.history, ["You: Show me hearts", "Postie: Aww, I love you too!"])
+        XCTAssertEqual(sink.events.filter { $0.kind == .delivered }.map(\.receipt), ["read-1"])
+        bot.ask("Next")
+        try await Task.sleep(for: .milliseconds(30))
+        XCTAssertEqual(sink.events.last?.receipt, "read-1")
         bot.cameraOff()
-        XCTAssertTrue(bot.history.isEmpty)
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertNil(sink.events.last?.receipt)
+        XCTAssertEqual(sink.events.last?.visit, 2)
     }
 
     func testAttentionNeedsAChangeAndDoesNotRepeatWhileLooking() {
-        var cue = Attention()
+        var cue = AttentionEdges()
         for i in 0...100 {
             XCTAssertNil(cue.observe(facing: true, open: false, at: Double(i) / 4))
         }
@@ -83,11 +171,8 @@ final class InteractionTests: XCTestCase {
         XCTAssertNil(cue.observe(facing: true, open: false, at: 30))
         XCTAssertNil(cue.observe(facing: true, open: false, at: 31.25))
         XCTAssertNil(cue.observe(facing: true, open: true, at: 31.5))
-        XCTAssertEqual(cue.observe(facing: true, open: true, at: 31.75), .aboutToSpeak)
+        XCTAssertEqual(cue.observe(facing: true, open: true, at: 31.75), .parted)
         XCTAssertNil(cue.observe(facing: true, open: true, at: 50))
-        cue.lostSight(at: 52)
-        XCTAssertNil(cue.observe(facing: true, open: false, at: 53))
-        XCTAssertEqual(cue.observe(facing: true, open: false, at: 55.1), .lookBack)
     }
 
     func testEyeDirectionNeedsAgreement() {
@@ -143,6 +228,8 @@ final class InteractionTests: XCTestCase {
     @MainActor
     func testSpeechPreemptsAnOfferAndStopClearsOnlyTheTurn() async throws {
         let bot = Companion()
+        let sink = Sink()
+        bot.configure(sink, model: "test")
         let t = ProcessInfo.processInfo.systemUptime
         for offset in [-1.1, -0.5, -0.1] {
             bot.observe(Observation(gaze: .zero, photo: Data([1]), time: t + offset))
@@ -154,29 +241,24 @@ final class InteractionTests: XCTestCase {
         XCTAssertEqual(bot.caption, "My question")
         bot.receive("Stop", done: false)
         XCTAssertEqual(bot.phase, .idle)
-        XCTAssertTrue(bot.history.isEmpty)
+        XCTAssertFalse(sink.events.contains { $0.kind == .delivered })
         bot.voice = false
         bot.receive("Show me hearts", done: true)
         try await Task.sleep(for: .milliseconds(550))
-        XCTAssertEqual(bot.history.first, "You: Show me hearts")
+        XCTAssertEqual(sink.events.first { $0.kind == .question }?.text, "Show me hearts")
     }
 
     @MainActor
-    func testAlertWindowAndSetupCard() throws {
-        let now = Date()
-        let events = [5, 420, 720].map {
-            Appointment(id: String($0), start: now.addingTimeInterval(Double($0)), title: "Meeting")
-        }
-        XCTAssertEqual(DayPlan.imminent(events, at: now)?.id, "420")
-        let reply = Reply(speech: "Which account?", mood: .gentle)
-        XCTAssertNil(AssistantAction(reply, question: "Is the library open?"))
-        let agenda = Reply(speech: "Check", mood: .gentle, skill: .agenda)
-        XCTAssertNil(AssistantAction(agenda, question: ""))
-        let card = try XCTUnwrap(AssistantAction(agenda, question: "Am I free?"))
-        XCTAssertEqual(card.question, "Am I free?")
-        let draft = Reply(
-            speech: "Save", mood: .happy, skill: .reminder, title: "Read", due: "2026-12-14T09:00:00-08:00")
-        XCTAssertNotNil(AssistantAction(draft, question: "Remind me")?.due)
+    func testCardContainsOnlyPresentationAndAnOpaqueToken() async throws {
+        let data = Data(#"{"id":"a","button":"Continue","detail":"Ask the device"}"#.utf8)
+        let card = try JSONDecoder().decode(ActionCard.self, from: data)
+        XCTAssertEqual(card.button, "Continue")
+        let bot = Companion()
+        let sink = Sink()
+        bot.configure(sink, model: "test")
+        bot.approve(card)
+        await Task.yield()
+        XCTAssertTrue(sink.events.isEmpty)
     }
 
     func testVoiceWireFormat() throws {
@@ -189,9 +271,17 @@ final class InteractionTests: XCTestCase {
     }
 
     func testWireFormat() throws {
-        let data = try JSONEncoder().encode(Turn(kind: "arrival", text: "", history: [], image: Data([1, 2])))
+        var stream = EventStream()
+        var observation = stream.next(.observation)
+        observation.signal = .appeared
+        observation.image = Data([1,2])
+        let data = try JSONEncoder().encode(observation)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertEqual(json["image"] as? String, "AQI=")
+        XCTAssertNil(json["history"])
+        let output = Output(session: observation.session, visit: 1, seq: 1)
+        XCTAssertTrue(output.matches(observation))
+        XCTAssertFalse(output.matches(stream.next(.lost)))
     }
 }
 
@@ -217,7 +307,6 @@ final class InteractionTests: XCTestCase {
             XCTAssertEqual(bot.phase, .speaking)
             bot.receive("Postie stop", done: true)
             try await Task.sleep(for: .milliseconds(300))
-            XCTAssertTrue(bot.history.isEmpty)
             XCTAssertEqual(bot.phase, .idle)
         }
 
@@ -254,7 +343,7 @@ final class InteractionTests: XCTestCase {
             XCTAssertNil(bot.notice)
             if spoke {
                 XCTAssertEqual(bot.voiceName, "Sulafat")
-                XCTAssertEqual(bot.history, ["Postie: " + bot.caption])
+                XCTAssertFalse(bot.caption.isEmpty)
             } else {
                 XCTAssertEqual(bot.caption, "", "Only a model decision to stay quiet qualifies as silence.")
                 print("Arrival silent after \(clock.systemUptime - start)s")

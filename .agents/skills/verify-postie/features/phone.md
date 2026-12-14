@@ -1,10 +1,16 @@
 # Interact with Postie on iPhone
 
+## Shared Home
+
+For [H1](../../../../docs/system-design.md#one-home-backend), run `python3 -m unittest discover -s Home -v`. [Core cases](../../../../Home/test_core.py) simulate the model and task readback. [Pi cases](../../../../Home/test_interfaces.py) exercise actual HTTP with a test model and separately inject loss during a pending observation. Verify an interrupted answer never enters history, duplicate approval yields one command and missing readback never claims a save.
+
+Start the loopback server below. Run `python3 -m interfaces.pi` in the root alongside the simulator. Give a fictional name, ask for it again, then start a new terminal and check for a fresh visit. Correlate the question and delivery log with the displayed words. For the physical camera follow [Connect the Pi](../../../../Home/README.md#connect-the-pi). Leave during inference and check that the stale line never appears. Record which sensors, model and task results were real.
+
 ## Sub-features
 
 - Tap through six expressions, ask by keyboard or voice, and rotate to desk mode.
 - Consider a first offer, a renewed look, a possible speech cue and a meeting alert. Cancel stale offers on loss, mute, stop or background.
-- Send one image or question to Gemini 4 Hydrogen, carry forward delivered dialogue, and play a spoken answer.
+- Send a question or visual observation to Home, play its response and acknowledge only completed delivery.
 
 ## How to get to it (user POV)
 
@@ -12,7 +18,7 @@ Follow [Postie for iPhone](../../../../iOS/README.md). Try **Preview** first. Pa
 
 ## Driving it with Xcode
 
-From the repository root choose an iPhone simulator from `xcrun simctl list devices available`. Set `DEV` to its UDID and set `v=.agents/skills/verify-postie`. Boot it if necessary. Run once without the bridge to install the app and test the built-in responses.
+From the repository root choose an iPhone simulator from `xcrun simctl list devices available`. Set `DEV` to its UDID and set `v=.agents/skills/verify-postie`. Boot it if necessary. Run once without the bridge to install the app and test the face and voice samples.
 
 ```sh
 "$v/scripts/record" phone-simulator xcodebuild -project iOS/Postie.xcodeproj -scheme Postie \
@@ -21,7 +27,7 @@ From the repository root choose an iPhone simulator from `xcrun simctl list devi
 
 Expect fourteen local interaction tests and two UI tests to pass. The three live cases skip when their prerequisites are absent. Check the UI test attachments for the portrait face, hearts and desk mode. Inspect the speaking state before tapping Stop.
 
-For live testing start `uv run --no-project --script Home/phone_bridge.py` with [ADC](../../../../iOS/README.md#set-up-google-cloud-on-the-mac) in another terminal. For the arrival case set `PORTRAIT` to a PNG portrait intended for online inference. The trial used the scikit-image astronaut sample. Copy the test image only into the simulator app's Documents folder. Rerun the test command above.
+For live testing start `uv run --no-project --script Home/server.py` with [ADC](../../../../iOS/README.md#set-up-google-cloud-on-the-mac) in another terminal. For the arrival case set `PORTRAIT` to a PNG portrait intended for online inference. The trial used the scikit-image astronaut sample. Copy the test image only into the simulator app's Documents folder. Rerun the test command above.
 
 ```sh
 fixture="$(xcrun simctl get_app_container "$DEV" com.zwobill.Postie data)/Documents/postie-test-arrival.png"
@@ -35,7 +41,7 @@ cp -n "$PORTRAIT" "$fixture"
 
 ## Driving it on a Mac
 
-Use the [Mac instructions](../../../../iOS/README.md#try-it-on-the-mac) for M1. From the root run `xcodebuild -project iOS/Postie.xcodeproj -scheme PostieMac -destination 'platform=macOS' -derivedDataPath "$OUT/Mac" build` with `OUT` set to a temporary folder. Launch `open --stdout "$OUT/home.log" --stderr "$OUT/events.log" "$OUT/Mac/Build/Products/Debug/Postie.app"`. Use the Mac’s Google ADC. Check that `/hello` reports `gemini-4-hydrogen`. Listen for the Sulafat voice and verify `Postie Gemini playback Sulafat` in the app log. Check that the mic meter works before, during and after playback. The app should log incoming audio every fifteen seconds even when the turn state is idle. Look away and back without leaving the chair. After a quiet minute, speak a new question without touching anything. Interrupt a reply and verify that another reply cannot start a recursive loop. Check the bridge log for one arrival and the subsequent question. Record observed speech separately from state transitions. Check loss, return, mute and closing the app when the live trial ends.
+Use the [Mac instructions](../../../../iOS/README.md#try-it-on-the-mac) for M1. From the root run `xcodebuild -project iOS/Postie.xcodeproj -scheme PostieMac -destination 'platform=macOS' -derivedDataPath "$OUT/Mac" build` with `OUT` set to a temporary folder. Launch `open --stdout "$OUT/home.log" --stderr "$OUT/events.log" "$OUT/Mac/Build/Products/Debug/Postie.app"`. Use the Mac’s Google ADC. Check that `/hello` reports `gemini-4-hydrogen`. Listen for the Sulafat voice and verify `Postie Gemini playback Sulafat` in the app log. Check that the mic meter works before, during and after playback. The app should log incoming audio every fifteen seconds even when the turn state is idle. Look away and back without leaving the chair. After a quiet minute, speak a new question without touching anything. Interrupt a reply and verify that another reply cannot start a recursive loop. Check the bridge log for an `observation`, a delivery and the subsequent question. Record observed speech separately from state transitions. Check loss, return, mute and closing the app when the live trial ends.
 
 ## Speaker echo
 
@@ -50,7 +56,7 @@ Inspect both “Postie echo check” lines. The first pass needs measurable pick
 
 ## Daily tasks
 
-Run [M4](../../../../docs/acceptance.md#changing-a-feature) against a disconnected profile for the simulator, then run `python3 benchmarks/run.py services --live` for [two fictional services](../../../../benchmarks/README.md#verify-the-app-handoff). The simulator asks about email and then names Gmail. Check clarification, setup guidance and no provider-specific button.
+Run [M4](../../../../docs/acceptance.md#changing-a-feature) against a disconnected profile for the simulator, then run `python3 benchmarks/run.py services --live` for [two fictional services](../../../../benchmarks/README.md#verify-the-app-handoff). The simulator asks about email and then names Gmail. The double-tap interaction test uses a fake device port. Verify one approval, one execution and one result, then compare the caption with Home’s verdict. Check clarification, setup guidance and no provider-specific button.
 
 ```sh
 (cd Home && python3 -m unittest test_service)

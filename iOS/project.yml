@@ -53,7 +53,13 @@ targets:
       - Mac
       - path: Postie
         excludes: [PostieApp.swift, Info.plist, Assets.xcassets]
-      - path: ../Home/phone_bridge.py
+      - path: ../Home/core.py
+        buildPhase: resources
+      - path: ../Home/events.py
+        buildPhase: resources
+      - path: ../Home/gemini.py
+        buildPhase: resources
+      - path: ../Home/server.py
         buildPhase: resources
       - path: ../Home/hermes_service.py
         buildPhase: resources

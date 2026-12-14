@@ -4,17 +4,22 @@
 
 **Current milestone.** Can Postie notice a useful opportunity, do the requested task and avoid interrupting at the wrong time? Use Gemini 4 Hydrogen and Gemini 3.8 Flash TTS through Google ADC on the Mac. Live conversation works on the Mac. Physical iPhone testing and integration with household actions remain open.
 
+## Where the bot runs
+
+[Home/core.py](../Home/core.py) owns every live conversation and task. [Home/events.py](../Home/events.py) defines the input. [Gemini](../Home/gemini.py) and [Hermes](../Home/hermes_service.py) serve the core. See [H1 evidence](system-design.md#one-home-backend) and [run one Home](../Home/README.md).
+
 ## What a person can try
 
 Each feature links to its entry points, commands and expected observations. The owner is the project skill responsible for changes.
 
 | Outcome | What runs today | Evidence limit | Owner |
 | --- | --- | --- | --- |
+| [Connect a Pi to Home](../Home/README.md#connect-the-pi) | [Pi terminal](../interfaces/pi.py) sends questions or USB camera observations and displays replies | H1. Hosted text on Mac, replayed camera loss. Physical Pi camera pending. | [Device](../.agents/skills/postie-device/SKILL.md) and [Home](../.agents/skills/postie-home/SKILL.md) |
 | [Talk to Postie on a Mac](../.agents/skills/verify-postie/features/phone.md#driving-it-on-a-mac) | Continuous live mic, spoken interruption, arrival and attention cues | M1 to M3. Test gaze, echoes and response latency in the room. | [Device](../.agents/skills/postie-device/SKILL.md) and [Home](../.agents/skills/postie-home/SKILL.md) |
-| [Ask for a service](../.agents/skills/verify-postie/features/phone.md#daily-tasks) | Gemini sends the request and context to [Hermes for setup](system-design.md#service-setup). Clarify ambiguity and preserve the chosen service. | [M4 variations](acceptance.md#changing-a-feature). Skill lookup and two MCP reads tested with fixtures. Account authorization and resumption pending. | [Home](../.agents/skills/postie-home/SKILL.md) and [Reviewer](../.agents/skills/postie-reviewer/SKILL.md) |
-| [Use local day tools](../iOS/README.md#manage-your-day) | Use the device calendar or save a proposed reminder | M4. Read and retry with fixtures. Verify actual account, meeting and reminder separately. | [Device](../.agents/skills/postie-device/SKILL.md) and [Home](../.agents/skills/postie-home/SKILL.md) |
+| [Ask for a service](../.agents/skills/verify-postie/features/phone.md#daily-tasks) | Home sends the request and context to [Hermes for setup](system-design.md#service-setup). Clarify ambiguity and preserve the chosen service. | [M4 variations](acceptance.md#changing-a-feature). Skill lookup and two MCP reads tested with fixtures. Account authorization and resumption pending. | [Home](../.agents/skills/postie-home/SKILL.md) and [Reviewer](../.agents/skills/postie-reviewer/SKILL.md) |
+| [Use local day tools](../iOS/README.md#manage-your-day) | Home resumes a calendar request or approves one reminder command after a tap | M4. Read and retry with fixtures. Verify actual account, meeting and reminder separately. | [Device](../.agents/skills/postie-device/SKILL.md) and [Home](../.agents/skills/postie-home/SKILL.md) |
 | [Interact on iPhone](../.agents/skills/verify-postie/features/phone.md) | Animated face, front camera, microphone, speech, keyboard and a live Mac bridge | I1 to I3. Simulator and hosted model tested. Real phone pending. | [Device](../.agents/skills/postie-device/SKILL.md) and [Home](../.agents/skills/postie-home/SKILL.md) |
-| [Hear a greeting on arrival](../.agents/skills/verify-postie/features/greeting.md) | USB camera on Pi 3B, OpenCV and Mac speech over SSH | V1 to V3 cover replay and detector logic. Verify sound and timing on the desk. | [Device](../.agents/skills/postie-device/SKILL.md) |
+| [Replay the frozen kit greeting](../.agents/skills/verify-postie/features/greeting.md) | USB camera on Pi 3B, OpenCV and Mac speech over SSH | V1 to V3 cover replay and detector logic. Verify sound and timing on the desk. | [Device](../.agents/skills/postie-device/SKILL.md) |
 | [Inspect or preview the kit](../.agents/skills/verify-postie/features/kit.md) | Assembly and wiring guides, projection cards, drive dry run and simulated motor tests | K1 covers files, previews and simulation. Physical fit, power and stopping still require a bench. | [Device](../.agents/skills/postie-device/SKILL.md) |
 
 ## Official benchmarks
