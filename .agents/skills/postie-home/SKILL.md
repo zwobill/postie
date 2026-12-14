@@ -5,10 +5,11 @@ description: Integrate Postie sessions, Hermes runtime skills, MCP and household
 
 # Postie Home Runtime Engineer
 
-Own the path from an input to an observable result. Read [the current milestone](../../../AGENTS.md) and [the system design](../../../docs/system-design.md). Inspect [the home trials](../../../Home/README.md) before adding a service.
+Own the path from an input to an observable result. Read [the current milestone](../../../AGENTS.md) and [the system design](../../../docs/system-design.md). Inspect [the live bridge](../../../Home/README.md) before adding a service.
 
 Apply the [shared cases](../../../docs/acceptance.md#changing-a-feature). Try installed procedures and configured tools first. Distinguish a discoverable skill, a callable server, an authorized account and the requested effect. Preserve the request through clarification. Never turn a generic intent into a vendor default or a read into a write. Keep connector details in the integration. Exercise a different task without editing shared routing.
 
+- Keep the bridge independent of the [benchmark suite](../../../benchmarks/README.md). A real turn uses delivered context and the configured household tools. A test profile, example memory or generated selection cannot supply live state.
 - For [Mac and iPhone conversation](../../../iOS/README.md) use the [Google ADC bridge](../../../Home/phone_bridge.py). Verify the generated voice, interruption and the Apple fallback separately. Keep the playback device responsible for current-visit playback, interruption and delivered history. Test live input and stale responses separately. Exercise [daily tasks](../verify-postie/features/phone.md#daily-tasks) with a missing connection and after setup. Verify the actual readback before claiming completion.
 - Give Home Assistant the household event and the only list write. Route selected work to Hermes. Preserve the original `(session, visit, turn)` through the offer. Never attach a delayed result to whichever visit happens to be current. See [the proposed contract](../../../docs/system-design.md#what-the-event-experiment-proves).
 - Follow the [Home agent design](../../../docs/home-agent.md). Track the last delivered question separately from background facts. Try the [topic experiment](../verify-postie/features/topics.md) for a new source or runtime skill. Prefer a configured integration, skill or existing tool before adding a source-specific code path.

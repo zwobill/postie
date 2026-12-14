@@ -23,8 +23,8 @@ from unittest.mock import patch
 
 from homeassistant import bootstrap, config_entries, core, core_config, loader, setup
 from homeassistant.components import conversation, http
+from household_turn import MODEL
 from PIL import Image, ImageDraw, ImageFont
-
 from postie_home.visits import Visits
 
 LIVE = False
@@ -60,7 +60,11 @@ def read_note(note: str) -> dict:
                 "chat",
                 "--provider",
                 "openai-codex",
-                "--ignore-rules",
+                "--safe-mode",
+                "--model",
+                MODEL,
+                "--source",
+                "tool",
                 "--toolsets",
                 "todo",
                 "--max-turns",
@@ -172,6 +176,19 @@ class SharedListTrial(unittest.IsolatedAsyncioTestCase):
             ),
         ]:
             decision = await asyncio.to_thread(read_note, note) if LIVE else expected
+            print(
+                "POSTIE_CASE "
+                + json.dumps(
+                    dict(
+                        note=note,
+                        expected=expected,
+                        decision=decision,
+                        passed=decision == expected,
+                        **({"model": MODEL} if LIVE else {}),
+                    )
+                ),
+                flush=True,
+            )
             self.assertEqual(decision, expected)
             if decision["action"] == "add":
                 await self.assist(f"Add {decision['item']} to my shopping list")

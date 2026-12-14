@@ -6,7 +6,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from topic_trial.short_prompt import MODEL, freehand, inline_task
+from topics.short_prompt import MODEL, freehand, inline_task
 
 
 class PromptTest(unittest.TestCase):
@@ -30,7 +30,7 @@ class PromptTest(unittest.TestCase):
             json.loads(data), {k: self.request[k] for k in ("history", "turn")}
         )
 
-    @patch("topic_trial.short_prompt.subprocess.run")
+    @patch("topics.short_prompt.subprocess.run")
     def test_single_call_with_no_tools(self, run):
         decision = {"action": "defer", "value": "jasmine tea"}
         result = {

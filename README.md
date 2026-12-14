@@ -15,12 +15,13 @@ Open the folder containing this file as the project root. Run development comman
 | I want to… | Start here |
 | --- | --- |
 | Work on the face, camera, microphone or playback | [iOS/](iOS/README.md) contains the [shared app](iOS/Postie/), [Mac client](iOS/Mac/), [audio processing](iOS/Audio/) and [Xcode project](iOS/Postie.xcodeproj). |
-| Work on the assistant | [Home/](Home/README.md) contains the [live bridge](Home/phone_bridge.py), [Hermes service worker](Home/hermes_service.py) and experiments with memory, skills and household actions. |
+| Work on the assistant | [Home/](Home/README.md) contains the [live bridge](Home/phone_bridge.py) and [Hermes service worker](Home/hermes_service.py). |
+| Evaluate a design | [Benchmarks](benchmarks/README.md) contains the reference implementations, corpora, scores and comparison commands. Start with `python3 benchmarks/run.py list`. |
 | Understand a feature or decision | [docs/](docs/feature-map.md) maps each feature to its implementation, [architecture](docs/system-design.md), [acceptance cases](docs/acceptance.md) and open questions. |
 | Build or inspect the Pi robot | [Hardware/](Hardware/README.md) contains the complete 44B.15 kit, including [controls](Hardware/Controls/), [CAD](Hardware/CAD/), [print plates](Hardware/Plates/), [shopping lists](Hardware/BOM/) and [design sources](Hardware/Source/README.md). |
 | Change how coding agents work | [AGENTS.md](AGENTS.md) sets the project goals and responsibilities. Edit development skills in [.agents/skills/](.agents/skills/). Start with the [verification map](.agents/skills/verify-postie/features/README.md) to test a change. |
 
-The development skills guide contributors. Postie consults the installed Hermes skills at runtime. The [topic experiments](Home/README.md#try-two-topics-and-a-new-skill) have their own example procedures under [Home/topic_trial/](Home/topic_trial/).
+The development skills guide contributors. Postie consults the installed Hermes skills at runtime. The [benchmark procedures](benchmarks/topics/) are isolated examples. The apps never load them.
 
 ## Raspberry Pi robot kit
 

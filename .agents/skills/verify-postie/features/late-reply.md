@@ -19,10 +19,10 @@ Use the event experiment in Terminal. Choose live vision or a fixed answer. Run 
 
 Use [Doctor](../SKILL.md#doctor) for Python 3.14 and the live account. The gateway diagnostic uses the Python environment of the tested Hermes 0.20.4 source installation.
 
-- **Live results.** Run `"$v/scripts/record" event-live "$v/scripts/visit_events.py" --live`. Require two image responses and the `Hermes vision via Codex` banner.
-- **Fixed results.** Run `"$v/scripts/record" event-fixture "$v/scripts/visit_events.py"`. Expect `Fixture decision`.
+- **Live results.** Run `python3 benchmarks/run.py events --live`. Require two image responses and the `Hermes vision via Codex` banner.
+- **Fixed results.** Run `python3 benchmarks/run.py events`. Expect `Fixture decision`.
 - **Check both runs.** Previous visit, previous session, superseded turn, no task and empty desk must each show `[]`. Current and repeated results each yield an oat milk candidate. Expect one `Hi! Want to check the shopping list?` and `repeat suppressed`. Require `OK` and exit zero.
-- **Gateway filter.** Run `"$v/scripts/record" cooldown "$HOME/.hermes/hermes-agent/venv/bin/python" "$v/scripts/check_cooldown.py"`. At a simulated one-second interval, expect only the arrival by default and both transitions with a zero cooldown. This reproduces a limitation.
+- **Gateway filter.** Run `python3 benchmarks/run.py cooldown`. At a simulated one-second interval, expect only the arrival by default and both transitions with a zero cooldown. This reproduces a limitation.
 
 ## Gotchas
 

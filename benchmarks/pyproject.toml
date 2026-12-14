@@ -1,7 +1,7 @@
 [project]
-name = "postie-home"
+name = "postie-benchmarks"
 version = "0.1.0"
-description = "Postie home architecture trial, independent of the Pi and its wheel controller"
+description = "Postie evaluation baselines and regression tests"
 requires-python = ">=3.12,<3.15"
 dependencies = [
     "httpx2==2.18.1",

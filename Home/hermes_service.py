@@ -45,8 +45,10 @@ def report(result, selected, completed):
         if name == "skill_view":
             if data.get("success"):
                 viewed.append(data["name"])
-        elif not data.get("error") and not data.get("isError") and (
-            "result" in data or "structuredContent" in data
+        elif (
+            not data.get("error")
+            and not data.get("isError")
+            and ("result" in data or "structuredContent" in data)
         ):
             calls.append(name)
 
@@ -56,7 +58,9 @@ def report(result, selected, completed):
         raise ValueError("Unknown service outcome")
     if status == "read" and not calls:
         status = "unavailable"
-        speech = "I couldn’t verify that result. Check the service connection in Hermes."
+        speech = (
+            "I couldn’t verify that result. Check the service connection in Hermes."
+        )
     else:
         speech = answer["speech"].strip()
     return {"status": status, "speech": speech, "viewed": viewed, "calls": calls}
@@ -84,7 +88,11 @@ def run(request, scratch):
         raise RuntimeError("Unexpected Hermes profile")
 
     from run_agent import AIAgent
-    from tools.mcp_tool import discover_mcp_tools, mcp_prefixed_tool_name, shutdown_mcp_servers
+    from tools.mcp_tool import (
+        discover_mcp_tools,
+        mcp_prefixed_tool_name,
+        shutdown_mcp_servers,
+    )
     from toolsets import create_custom_toolset
 
     try:
@@ -94,11 +102,15 @@ def run(request, scratch):
             mcp_prefixed_tool_name,
         )
         create_custom_toolset(
-            "postie", "Household reads", tools=["skills_list", "skill_view", *sorted(selected)]
+            "postie",
+            "Household reads",
+            tools=["skills_list", "skill_view", *sorted(selected)],
         )
         completed = []
         agent = AIAgent(
-            tool_complete_callback=lambda _id, name, _args, output: completed.append((name, output)),
+            tool_complete_callback=lambda _id, name, _args, output: completed.append(
+                (name, output)
+            ),
             **{k: runtime[k] for k in ("base_url", "api_key", "provider", "api_mode")},
             model=model,
             skip_context_files=True,
@@ -109,7 +121,9 @@ def run(request, scratch):
             max_iterations=6,
         )
         try:
-            result = agent.run_conversation(PROMPT + json.dumps(request, ensure_ascii=False))
+            result = agent.run_conversation(
+                PROMPT + json.dumps(request, ensure_ascii=False)
+            )
         finally:
             agent.close()
         return {"model": model, **report(result, selected, completed)}

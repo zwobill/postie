@@ -1,10 +1,22 @@
 # How Postie follows a conversation across events
 
-[Interaction design](software-architecture.md) · [System review](system-design.md) · [Run the experiment](../Home/README.md#try-two-topics-and-a-new-skill)
+[Interaction design](software-architecture.md) · [System review](system-design.md) · [Run the experiment](../benchmarks/README.md#try-two-topics-and-a-new-skill)
 
 Postie asks, “Shall I put milk on the shopping list?” A library email arrives. You say, “Add the usual.” The email is the newest event. Milk is still the subject of your reply.
 
 **A conversation can span visits. A visit can contain several topics.** Keep a record of the last question actually delivered, separate from background events. A missed, cancelled or merely planned question cannot explain a person's “yes.”
+
+## What belongs in the assistant
+
+The shipping conversation path has delivered dialogue, a current turn and a service handoff. The [benchmarks](../benchmarks/README.md) investigate longer-lived behavior. They cannot establish that a second visitor, an interrupted question or a real correction is handled correctly by the app.
+
+| Question | Owner and general behavior | Evidence required to ship |
+| --- | --- | --- |
+| What is this reply about? | The device supplies the words actually delivered in this visit. The assistant weighs them with the new request, active task references and observations. Ask when multiple tasks fit. | Interrupt a question, switch subjects and change listeners in [A7](acceptance.md). Check the actual speech and service effect. |
+| What should persist? | The household assistant owns corrected preferences with their scope and source. Search past exchanges for evidence. Check mutable facts with the authoritative service. Never use the demo archive as household memory. | Recall a correction after restart, reject a mismatched person or object and handle missing evidence. Repeat A9 and A10 with real saved facts at the product boundary. |
+| What can improve? | A correction to a fact updates that fact. A recurring procedural error can justify a new version of a skill. Compare edits offline and keep rollback available. | Require held-out gains without regressions, then a separately reviewed installation and fresh end-to-end verification. Claim editor improvement only after an independent R2 comparison. |
+
+For example, a parcel notice during a calendar question should leave that question intact. “We now use the side entrance” changes one household fact. “Check whether a parcel has been collected before reminding me” could change a reusable skill. Neither requires a parcel branch in the bridge. Keep the original request, evidence and observed effect together when diagnosing a failure.
 
 ## What to reuse
 
@@ -64,7 +76,7 @@ Use household facts by default on a shared device. Use a personal preference onl
 
 For a missing tool, try `hermes mcp catalog` or the provider's supported endpoint with `hermes mcp add`. Use `hermes mcp configure` to choose tools and the provider's supported sign-in flow. `hermes mcp test` checks discovery. Verify a small real operation separately. Keep configuration and credentials with the runtime. Gemini ADC, the Hermes model subscription and the service's access grant have separate purposes.
 
-Keep the user's requested outcome and explicit choices through setup. Ask one question when the provider or account matters and is ambiguous. On return, verify that the selected tool, operation and account still match. If access disappeared, explain what is missing. Do not replay an uncertain write. Reconcile it against the service first. A different visitor must never hear the result. The current phone prototype stops at advice for external services.
+Keep the user's requested outcome and explicit choices through setup. Ask one question when the provider or account matters and is ambiguous. On return, verify that the selected tool, operation and account still match. If access disappeared, explain what is missing. Do not replay an uncertain write. Reconcile it against the service first. A different visitor must never hear the result. The current phone prototype supports guidance and selected [read operations](../Home/README.md#service-requests).
 
 **For a supported source**, configure the integration and a Home Assistant automation or [blueprint](https://www.home-assistant.io/docs/blueprint/). Have it [fire a common event](https://www.home-assistant.io/actions/event/) such as `postie_observation`. The proposed Mac bridge subscribes to that event over the [WebSocket API](https://developers.home-assistant.io/docs/api/websocket/). The [Hermes Home Assistant adapter](https://hermesagent.com/docs/user-guide/messaging/homeassistant) watches filtered `state_changed` events. An IMAP event or a calendar trigger needs its own mapping.
 
@@ -78,7 +90,7 @@ Keep the user's requested outcome and explicit choices through setup. Ask one qu
 
 “We buy jasmine tea” is a fact for memory. “Once our usual tea is on the list, stop reminding us” can teach a reusable procedure. **Recursive self-improvement (RSI)** asks a further question. Can Postie learn a better way to turn the next correction into a useful procedure?
 
-The [experiment](../Home/README.md#try-recursive-skill-improvement) runs separately from the conversation. It uses Hermes skills for both the task and the [editing procedure](../Home/topic_trial/improve/SKILL.md). The model stays fixed. The host controls the examples, scoring and decision to retain an edit.
+The [experiment](../benchmarks/README.md#try-recursive-skill-improvement) runs separately from the conversation. It uses Hermes skills for both the task and the [editing procedure](../benchmarks/topics/improve/SKILL.md). The model stays fixed. The host controls the examples, scoring and decision to retain an edit.
 
 1. **Observe the mistake.** Replay a household event with the current skill. If the example already passes, leave the skill alone. Otherwise give the editor the event, observed decision and household correction. Keep the other cases out of its session.
 2. **Test a task edit.** Hermes patches its skill in a temporary profile. Run the same cases in fresh sessions. Require the correction to work, more unseen cases to pass and every previously correct decision to survive. A different kind of tea on the list must still leave the original need open.
@@ -98,6 +110,6 @@ For a connected assistant, capture the event, the actual action and the person's
 
 ## What the trial covers
 
-The [trial](../Home/topic_trial/run.py) runs temporary Home Assistant automations. Its minimal event contains only a source and summary. It exercises real Hermes skill lookup, session search and hosted inference with a small synthetic history. The test supplies what the person heard. It reads back the temporary shopping list after each turn.
+The [trial](../benchmarks/topics/run.py) runs temporary Home Assistant automations. Its minimal event contains only a source and summary. It exercises real Hermes skill lookup, session search and hosted inference with a small synthetic history. The test supplies what the person heard. It reads back the temporary shopping list after each turn.
 
-The [library example](../Home/topic_trial/library/) adds one automation, one runtime skill and test data. The same Python runner handles both topics. It supports existing state and event inputs, text responses and one list operation. The connected bridge, live microphone, family identity, automatic retention of deferred tasks and general tool execution remain design work.
+The [library example](../benchmarks/topics/library/) adds one automation, one runtime skill and test data. The same Python runner handles both topics. It supports existing state and event inputs, text responses and one list operation. The connected bridge, live microphone, family identity, automatic retention of deferred tasks and general tool execution remain design work.

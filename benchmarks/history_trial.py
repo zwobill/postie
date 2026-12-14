@@ -2,7 +2,7 @@
 
 import argparse
 import json
-import secrets
+import random
 import tempfile
 import time
 from pathlib import Path
@@ -10,8 +10,9 @@ from pathlib import Path
 from household_turn import MODEL, invoke
 
 
-def fixture():
-    labels = [secrets.token_hex(4) for _ in range(1000)]
+def fixture(seed):
+    rng = random.Random(seed)
+    labels = [rng.randbytes(4).hex() for _ in range(1000)]
     messages = [
         f"Event {i}. Club {i % 41} has a craft supply bin tagged {tag}."
         for i, tag in enumerate(labels)
@@ -33,8 +34,8 @@ def fixture():
     return "\n".join(messages), cases
 
 
-def compare():
-    text, cases = fixture()
+def compare(seed):
+    text, cases = fixture(seed)
     print("OpenAI", MODEL, "archive characters", len(text), flush=True)
     failures = []
     for i, (question, expected) in enumerate(cases):
@@ -58,8 +59,10 @@ def compare():
                     and path.read_text() == text
                 )
                 print(
-                    json.dumps(
+                    "POSTIE_CASE "
+                    + json.dumps(
                         dict(
+                            model=MODEL,
                             runtime=runtime,
                             question=question,
                             expected=expected,
@@ -78,6 +81,6 @@ def compare():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--live", action="store_true", required=True)
-    parser.parse_args()
-    compare()
+    compare(parser.parse_args().seed)

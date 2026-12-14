@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from topic_trial.learn import ROOT, check_skill, improves, learn, load_selected
+from topics.learn import ROOT, check_skill, improves, learn, load_selected
 
 
 def case(event):
@@ -80,6 +80,28 @@ class LearningTest(unittest.TestCase):
             load_selected(previous, self.original),
             load_selected(self.folder, self.original),
         )
+
+    def test_reject_repeated_teaching_case_before_any_inference(self):
+        self.lessons["library"]["unseen"] = [case("example")]
+        with self.assertRaises(ValueError):
+            self.run_round()
+        self.assertFalse(self.folder.exists())
+
+    def test_same_text_cannot_win_by_sampling_noise(self):
+        def unchanged(request):
+            result = self.agent(request)
+            if request.get("edit"):
+                result["candidate"] = self.original[request["edit"]]
+            elif self.edits:
+                result["decision"]["action"] = "skip"
+            return result
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            scores = learn(
+                self.folder, self.lessons, {k: [] for k in self.lessons}, unchanged
+            )
+        self.assertEqual(scores["restock"]["winner"], "baseline")
+        self.assertFalse(scores["editor_changed"])
 
     def test_tie_keeps_original_editor(self):
         self.tie = True

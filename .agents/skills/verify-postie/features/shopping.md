@@ -19,8 +19,8 @@ Run the image trial in Terminal. Use `--live` for the hosted model or omit it fo
 
 Follow [Doctor](../SKILL.md#doctor). Live runs require a Codex account with model access and use hosted capacity. The trial creates temporary state.
 
-- **Live images.** Run `"$v/scripts/record" list-live uv run --no-project --python 3.14 Home/assist_trial.py --live`. Require `Live Hermes vision`, two elapsed times and decisions `add` then `skip`.
-- **Fixed decisions.** Run `"$v/scripts/record" list-fixture uv run --no-project --python 3.14 Home/assist_trial.py`. Expect `Fixture decisions`. This path skips vision.
+- **Live images.** Run `python3 benchmarks/run.py shopping --live`. Require `Live Hermes vision`, two elapsed times and decisions `add` then `skip`.
+- **Fixed decisions.** Run `python3 benchmarks/run.py shopping`. Expect `Fixture decisions`. This path skips vision.
 - **Check both runs.** Expect `['oat milk']` after each note, one shopping prompt, silence when muted and silence at two seconds without refresh. Check for `Check off oat milk on my shopping list`, `OK` and exit zero. The trial checks the open list after completion before it can pass.
 
 ## Gotchas

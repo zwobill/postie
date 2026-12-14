@@ -97,6 +97,7 @@ def run_agent(request, root, runtime, model):
         raise RuntimeError("Incomplete Hermes turn")
     trace = {
         "model": model,
+        "calls": result["api_calls"],
         "viewed": viewed,
         "tools": used,
         "seconds": round(elapsed, 2),

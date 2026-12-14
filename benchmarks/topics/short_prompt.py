@@ -59,4 +59,9 @@ def freehand(request):
         or any(e["type"] == "tool_start" for e in events)
     ):
         raise RuntimeError("Expected a single model call without tools")
-    return {"decision": json.loads(result["summary"])}
+    return {
+        "decision": json.loads(result["summary"]),
+        "model": MODEL,
+        "tools": [],
+        "calls": 1,
+    }

@@ -2,6 +2,8 @@
 
 The current question is whether Postie can see what is happening, use an existing assistant to help and speak at the right moment. Test real hosted inference for the model-dependent parts. Report the actual provider, model, input, observed result, wall time and any simulated steps. Use the [feature map](feature-map.md) to find the owner and the [verification recipes](../.agents/skills/verify-postie/features/README.md) to run a case. See [measured results](system-design.md).
 
+Use the [official benchmark catalog](../benchmarks/README.md) for reproducible comparisons, scoring rules and [measured results](../benchmarks/README.md#first-measured-results). Record live evidence and simulated effects separately. A7, E3 and the physical desk scenarios still require product-level observation.
+
 ## Changing a feature
 
 Write the household outcome in one sentence. Mark what the person chose and what the example left open. Vary an open choice and try an unrelated situation that uses the same decision. Identify the existing owner, the observed gap, the expected effect and what must stay untouched. Use the smallest test that would have rejected the previous mistake. The reviewer adds a different case.
@@ -73,7 +75,7 @@ Run the [event and gateway recipes](../.agents/skills/verify-postie/features/lat
 | K1 | [Check the frozen kit](../.agents/skills/verify-postie/features/kit.md), browser previews and unpowered drive | Every checksum matches. Card selection and blanking work. The dry run explicitly reports no hardware access. These checks cannot prove physical fit or stopping. |
 | C3 | Check the list after an uncertain write | Read current state before any retry. The built-in add action can create duplicates. Automatic recovery has yet to be tested. |
 
-[Visit tests](../Hardware/Controls/Stationary/test_postie.py), [drive tests](../Hardware/Controls/test_drive.py) and [host tests](../Home/test_home.py) cover parts of these cases. They cannot establish physical timing, real inference quality or the usefulness of a conversation.
+[Visit tests](../Hardware/Controls/Stationary/test_postie.py), [drive tests](../Hardware/Controls/test_drive.py) and [host tests](../benchmarks/test_home.py) cover parts of these cases. They cannot establish physical timing, real inference quality or the usefulness of a conversation.
 
 ## Future household deployment
 

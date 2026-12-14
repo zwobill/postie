@@ -34,6 +34,10 @@ The direct-input build kept samples flowing but picked up its own voice. The fin
 
 A direct bridge control with a generated grocery note and no listener returned silence on arrival. On request the model read the note, then answered “It was oat milk!” with the previous answer supplied and no second image. The first follow-up probe accidentally supplied the silent response and failed. This checks immediate dialogue only. That trial left the signed phone, moving faces, LAN, microphone, audible timing and household actions untested. See the [phone recipe](../.agents/skills/verify-postie/features/phone.md).
 
+## Evaluation boundary
+
+[Official benchmark results](../benchmarks/README.md#first-measured-results) separate tested components from the installed assistant. The app sends the current turn and delivered conversation to its configured services. It has no dependency on the example skills, memory archive, comparison runners or learning editor. The [Home agent design](home-agent.md#what-belongs-in-the-assistant) describes which behavior could graduate to the product and the evidence still needed. The earlier trials below explain the design decisions that led to these benchmarks.
+
 ## Event-driven design review
 
 **Verdict.** Home Assistant Core owns household events and actions. The playback device tracks what was actually said and when to speak. The Pi experiments below use Mac playback. Keep the [assistant runtime replaceable](#how-replaceable-is-hermes). Use Hermes for experiments that require retrieval and skill editing. Test small interactions with one model call first. [How the Home agent follows a topic](home-agent.md) explains how these roles fit together. The physical robot still needs the live connection between them.
@@ -45,15 +49,15 @@ Two designs can react to an arrival. In the first, Hermes subscribes to the pres
 | Priority | Review finding | Design correction and proof |
 | --- | --- | --- |
 | High | An arrival followed one second later by a departure produced only the arrival through the default Hermes 0.20.4 filter. A late reply could reach an empty desk. | Send loss, mute and stop directly to the host. [E1](acceptance.md#event-experiments) compares the default 30-second per-entity cooldown with zero. A faster gateway alone cannot cancel playing audio. |
-| High | Visibility alone cannot distinguish a previous visitor's result from the current one. The [shopping trial](../Home/assist_trial.py) starts its simulated visit after inference. | Tag each request with its session, visit and turn. Filter results in Home Assistant. Recheck eligibility just before speech. [E2](acceptance.md#event-experiments) covers a delayed result and a valid control. |
-| High | The same accepted result produced two candidate events. Repeating a list add can also duplicate an item. | Consume the opening prompt once in [Visits](../Home/postie_home/visits.py). Give Home Assistant the only list write. Read the list before retrying an uncertain write. [C3](acceptance.md#regression-checks) remains open for automatic recovery. |
+| High | Visibility alone cannot distinguish a previous visitor's result from the current one. The [shopping trial](../benchmarks/assist_trial.py) starts its simulated visit after inference. | Tag each request with its session, visit and turn. Filter results in Home Assistant. Recheck eligibility just before speech. [E2](acceptance.md#event-experiments) covers a delayed result and a valid control. |
+| High | The same accepted result produced two candidate events. Repeating a list add can also duplicate an item. | Consume the opening prompt once in [Visits](../benchmarks/postie_home/visits.py). Give Home Assistant the only list write. Read the list before retrying an uncertain write. [C3](acceptance.md#regression-checks) remains open for automatic recovery. |
 | Medium | Launching a new Hermes process for every note took seconds. A user may leave before Postie responds. | Prepare the possible offer from known state. Compare a persistent session with a fresh process on the same input before committing to a voice stack. |
 
 The eligibility rule covers proactive openings. A user answering a question starts a new conversational turn. A reply to that turn need not consume a second greeting. If the user interrupts, stop playback and invalidate the previous turn. The current replay can suppress a pending line. Active playback cancellation still needs an audio test.
 
 ## What the event experiment proves
 
-The [verification script](../.agents/skills/verify-postie/scripts/visit_events.py) starts two temporary automations in Home Assistant Core. Its sensor and event names are local to the experiment. They describe the proposed contract. They are not deployed entities.
+The [verification script](../benchmarks/visit_events.py) starts two temporary automations in Home Assistant Core. Its sensor and event names are local to the experiment. They describe the proposed contract. They are not deployed entities.
 
 ```mermaid
 sequenceDiagram
@@ -89,7 +93,7 @@ The test compresses visit timing. It injects the mismatched session, turn and sk
 
 ## 1. What ran
 
-The [live experiment](../Home/assist_trial.py) exercises an entire task without waiting for a finished robot. Each test card is an 840 × 350 PNG. The text prompt describes the decision to make. Only the image contains the grocery clue.
+The [live experiment](../benchmarks/assist_trial.py) exercises an entire task without waiting for a finished robot. Each test card is an 840 × 350 PNG. The text prompt describes the decision to make. Only the image contains the grocery clue.
 
 ```mermaid
 sequenceDiagram
@@ -143,7 +147,7 @@ Each cell is one fresh CLI call timed end to end. These are hypothetical alterna
 
 ### Finding a topic without a chat window
 
-On 13 December 2026, the [topic trial](../Home/README.md#try-two-topics-and-a-new-skill) compared four decisions with the grocery skill against the same four plus two library decisions in the extended configuration. Both used the same Python code. Home Assistant Core 2026.12.2 received synthetic inputs. Each decision used a fresh Hermes 0.20.4 agent, a temporary session database and live OpenAI inference through `openai-codex` with `gpt-6.3-astra`.
+On 13 December 2026, the [topic trial](../benchmarks/README.md#try-two-topics-and-a-new-skill) compared four decisions with the grocery skill against the same four plus two library decisions in the extended configuration. Both used the same Python code. Home Assistant Core 2026.12.2 received synthetic inputs. Each decision used a fresh Hermes 0.20.4 agent, a temporary session database and live OpenAI inference through `openai-codex` with `gpt-6.3-astra`.
 
 | Input | Observed result | Extended run |
 | --- | --- | --- |
@@ -157,7 +161,7 @@ The harness required a skill read and a session search. The model chose what to 
 
 ### Learning from a correction
 
-On 13 December 2026 the [skill improvement trial](../Home/README.md#try-recursive-skill-improvement) used Hermes 0.20.4 and live OpenAI `gpt-6.3-astra` through `openai-codex`. We supplied two fictional household corrections, prior messages and expected outcomes. The editor received one example at a time. A separate Python test compared the action and value exactly. Each decision ran in a fresh profile.
+On 13 December 2026 the [skill improvement trial](../benchmarks/README.md#try-recursive-skill-improvement) used Hermes 0.20.4 and live OpenAI `gpt-6.3-astra` through `openai-codex`. We supplied two fictional household corrections, prior messages and expected outcomes. The editor received one example at a time. A separate Python test compared the action and value exactly. Each decision ran in a fresh profile.
 
 | Test | Before | After | Observation |
 | --- | --- | --- | --- |
@@ -165,7 +169,7 @@ On 13 December 2026 the [skill improvement trial](../Home/README.md#try-recursiv
 | Library | 2/3 unseen | 3/3 unseen | A collected hold at a different branch was skipped. A different hold number still required pickup. |
 | Editing procedure | 3/3 unseen | 3/3 unseen | Both editors fixed the same library skill. The original editor stayed selected. |
 
-Both task revisions also fixed their teaching examples, excluded from these counts. The [editing skill](../Home/topic_trial/improve/SKILL.md) revised itself to specify an exception, preserve the default and test a near miss. **The trial demonstrated task improvement. It did not establish a gain in editing ability.** The original editor already reached the maximum score. The library comparison reused the same three cases for both editors. It adds no independent test cases.
+Both task revisions also fixed their teaching examples, excluded from these counts. The [editing skill](../benchmarks/topics/improve/SKILL.md) revised itself to specify an exception, preserve the default and test a near miss. **The trial demonstrated task improvement. It did not establish a gain in editing ability.** The original editor already reached the maximum score. The library comparison reused the same three cases for both editors. It adds no independent test cases.
 
 The first round took about 185 seconds for 24 agent turns including startup. A seven-turn follow-up with temporary Home Assistant Core 2026.12.2 took about 54 seconds. Postie clarified an ambiguous request, added one barista oat milk item, skipped a repeated observation given the real list readback and answered Maple Desk without changing the list. Rerunning all eight examples took about 52 seconds. All passed and the selected skills were byte-identical. This shows retention across fresh profiles using explicit files. It does not measure months of learning.
 
@@ -173,7 +177,7 @@ Keep this work off the live conversation path. The [next comparison](home-agent.
 
 ### How replaceable is Hermes?
 
-**Decision · 13 December 2026.** Use Hermes alone for the next stateful prototype. Keep Freehand in verification as a comparison. Avoid making the robot depend on two runtimes. For a short reply where Postie already has the relevant context, start with a single model call. The [topic trial](../Home/README.md#compare-runtimes) can switch with one flag. No additional router, scheduler or memory service is needed to make this choice.
+**Decision · 13 December 2026.** Use Hermes alone for the next stateful prototype. Keep Freehand in verification as a comparison. Avoid making the robot depend on two runtimes. For a short reply where Postie already has the relevant context, start with a single model call. The [topic trial](../benchmarks/README.md#compare-runtimes) can switch with one flag. No additional router, scheduler or memory service is needed to make this choice.
 
 We compared the same six decisions on the Mac using hosted OpenAI `gpt-6.3-astra`, temporary Core 2026.12.2 and synthetic household events. A second scenario loaded the saved Hermes revisions and repeated the milk observation after the write. All paths clarified the ambiguous reply, added barista oat milk once, returned Maple Desk and skipped the extra reminder when tested.
 
@@ -183,21 +187,21 @@ We compared the same six decisions on the Mac using hosted OpenAI `gpt-6.3-astra
 | Hermes 0.20.4 with all context in the request | 19.4 s | 23.1 s |
 | Freehand 0.1.2 with the same request | 13.5 s | 16.0 s |
 
-Times cover each complete test including fresh client startup per turn and list verification. One run per cell. A repeat of the first cell took 35.5 s and reported two model calls per turn. In both inline runs each turn used one call and no tools. The [shared task](../Home/topic_trial/short_prompt.py) contained 195 words of instructions including both skill bodies, or 258 with the revisions, plus four facts and the turn. Each runtime added its own system instructions. Freehand ran with the Hermes interpreter path set to a nonexistent file.
+Times cover each complete test including fresh client startup per turn and list verification. One run per cell. A repeat of the first cell took 35.5 s and reported two model calls per turn. In both inline runs each turn used one call and no tools. The [shared task](../benchmarks/topics/short_prompt.py) contained 195 words of instructions including both skill bodies, or 258 with the revisions, plus four facts and the turn. Each runtime added its own system instructions. Freehand ran with the Hermes interpreter path set to a nonexistent file.
 
 Removing mandatory lookups saved more time here than changing the client. Even the Hermes inline run spent about 7.8 s of its 19.4 s outside the measured agent turns. These are small cold runs. They measure feedback time for a developer running this test, not engineering hours or the latency of a warm voice session. [Microsoft's Freehand research](https://arxiv.org/abs/2612.02442v2) motivates testing how much procedure to prescribe. Our experiment did not test its autonomous tool use or context management.
 
 | Dependency | Current risk and decision |
 | --- | --- |
 | Events, list writes, device and speech | Low. The runtime proposes an action and value. The existing host and Core keep event IDs, actual effects and eligibility. The gateway diagnostic still missed a rapid departure. Keep loss on the direct path. |
-| Conversation and vision | Moderate. [Hermes internals](../Home/topic_trial/recall.py) include `AIAgent`, `SessionDB`, tool traces and profile setup. The separate [image trial](../Home/assist_trial.py) launches the Hermes CLI. Only the text decision path was switched. Keep named tool checks in capability tests. |
+| Conversation and vision | Moderate. [Hermes internals](../benchmarks/topics/recall.py) include `AIAgent`, `SessionDB`, tool traces and profile setup. The separate [image trial](../benchmarks/assist_trial.py) launches the Hermes CLI. Only the text decision path was switched. Keep named tool checks in capability tests. |
 | Lasting memory, pending commitments and learning | Both runtimes can revise Markdown. The [recursive editing trial](#learning-from-a-correction) uses Hermes `skill_manage`. Real family history, job scheduling and recovery of open tasks still have no migration evidence. Keep corrections and task references exportable alongside their source and time. Treat runtime indexes as rebuildable. |
 
 ### Memory and editing after a restart
 
-The short-prompt comparison gave the model four facts. The [restart trial](../.agents/skills/verify-postie/scripts/restart_trial.py) instead asks each assistant to remember randomly labeled milk and tea, then replace the milk preference. Every turn starts a new process. The same “add the usual” follows a milk question and an unrelated library and tea notice. The test checks the written notes, recovers the old and new labels and verifies a single write against temporary Home Assistant Core. It never supplies the product label in a recall request.
+The short-prompt comparison gave the model four facts. The [restart trial](../benchmarks/restart_trial.py) instead asks each assistant to remember randomly labeled milk and tea, then replace the milk preference. Every turn starts a new process. The same “add the usual” follows a milk question and an unrelated library and tea notice. The test checks the written notes, recovers the old and new labels and verifies a single write against temporary Home Assistant Core. It never supplies the product label in a recall request.
 
-We tested the installed Hermes 0.20.4 and Freehand 0.1.2 on the same hosted OpenAI model. The [two adapters](../.agents/skills/verify-postie/scripts/household_turn.py) give the runtimes different means to do the work. Hermes loads its [memory snapshot](https://hermesagent.com/docs/user-guide/features/memory) and exposes its memory and skill tools. Freehand gets a directory convention and its shell. Only the Markdown notes and two skill files cross the boundary. A successful handoff says nothing about migrating session indexes or pending work.
+We tested the installed Hermes 0.20.4 and Freehand 0.1.2 on the same hosted OpenAI model. The [two adapters](../benchmarks/household_turn.py) give the runtimes different means to do the work. Hermes loads its [memory snapshot](https://hermesagent.com/docs/user-guide/features/memory) and exposes its memory and skill tools. Freehand gets a directory convention and its shell. Only the Markdown notes and two skill files cross the boundary. A successful handoff says nothing about migrating session indexes or pending work.
 
 **Observed in two rounds.** We reversed the starting order in round two. Each runtime executed 18 turns with files it created and six with files from the other runtime. Each column counts actual turns, including failures. Medians include startup. These are repeated checks of one scenario.
 
@@ -215,7 +219,7 @@ The corrected product survived all four handoffs. Each list contained exactly on
 
 **What this buys us.** Hermes already supplies note loading and targeted tools. The tested read path used fewer model calls and avoids writing file discovery instructions for the model. Freehand needed only a CLI and a file convention to perform these same operations. It remains a credible fallback. We measured no engineering hours saved. Hermes integration depends on internal Python APIs, so keep those details in the adapter. The extra comparison scripts are verification tools only. Neither handoff established an advantage in recursive improvement.
 
-**Archive check.** In a separate [1,000-message experiment](../.agents/skills/verify-postie/scripts/history_trial.py) both answered three of three correctly. They found a corrected tag despite similar records, matched “collapsible seats for outdoor lunches” to folding picnic chairs and returned unknown for a missing branch and activity combination. Hermes queried 100 synthetic sessions. Freehand searched a 58,665-character file. The histories were supplied to storage by the test. This checks retrieval from one artificial archive. It cannot establish sustained memory quality, automatic retention or scale.
+**Archive check.** In a separate [1,000-message experiment](../benchmarks/history_trial.py) both answered three of three correctly. They found a corrected tag despite similar records, matched “collapsible seats for outdoor lunches” to folding picnic chairs and returned unknown for a missing branch and activity combination. Hermes queried 100 synthetic sessions. Freehand searched a 58,665-character file. The histories were supplied to storage by the test. This checks retrieval from one artificial archive. It cannot establish sustained memory quality, automatic retention or scale.
 
 **Capacity check.** In a temporary Hermes `MemoryStore` with defaults, repeated 64-character sample entries filled the household notes to 2,141 of 2,200 characters. The next add was declined. The user notes reached 1,337 of 1,375 before a refusal. These configurable limits apply to the notes loaded into a session. Searchable history is separate. No automatic consolidation was tested.
 
@@ -229,7 +233,7 @@ The corrected product survived all four handoffs. Each list contained exactly on
 | [Home Assistant Assist](https://www.home-assistant.io/voice_control/) | Native [shopping list](https://www.home-assistant.io/integrations/shopping_list/) and [to-do actions](https://www.home-assistant.io/integrations/todo/). It owns list state. | Prefer a standard service call for a known operation. Test the [Hermes integration](https://hermesagent.com/docs/user-guide/messaging/homeassistant) over a real WebSocket before building a permanent bridge. Keep one writer for each action. |
 | [OpenClaw](https://docs.openclaw.ai/automation/cron-jobs/how-it-works) | Alternative personal assistant with native automations. | Compare on the same two cards and a follow-up if Hermes cannot deliver the needed timing or tools. Running two assistants and two schedulers would complicate the first measurement. |
 | [OpenCV](../Hardware/Controls/Stationary/postie.py), SSH and macOS `say` | Reuse the existing face detector, paired Pi transport and playback. | Measure stills, a clip and speech over a real session. Use the [Reachy Mini conversation app](https://github.com/pollen-robotics/reachy_mini_conversation_app) as a reference for embodied interaction. Postie has different actuators. |
-| [Pydantic AI](../Home/postie_home/agent.py) | Keep the small, independent typed OpenAI and Gemini comparison. Pydantic also validates visit events. | No plan to build the product's assistant on this experiment or add LangGraph. Reconsider orchestration libraries only after identifying a capability missing from existing assistants. |
+| [Pydantic AI](../benchmarks/postie_home/agent.py) | Keep the small, independent typed OpenAI and Gemini comparison. Pydantic also validates visit events. | No plan to build the product's assistant on this experiment or add LangGraph. Reconsider orchestration libraries only after identifying a capability missing from existing assistants. |
 
 **Two limits found in the native list test.** Repeating the same add command created duplicate open items. “What's on my shopping list?” returned an error in the tested English configuration, while `todo.get_items` returned the right list. Read service state to check uncertain writes. Do not rely on matching a success phrase. A future shared reminder can use [Local Calendar](https://www.home-assistant.io/integrations/local_calendar/) or one Hermes job according to who owns delivery.
 
@@ -254,7 +258,7 @@ Keep ROS and hardware control co-located on a suitable robot-side controller whe
 
 ## 4. Integrating the real robot
 
-Keep event framing and media transfer independent. [The event validator](../Home/postie_home/visits.py) accepts ordered version 1 events up to 512 bytes. Use SSH without a pseudo-terminal for a machine stream, with diagnostics on stderr. Malformed input or a sequence gap closes the session. A duplicate sequence or another session’s message is ignored. Construct the next one with `armed=False` until the Pi confirms observed absence. Continue capture updates and cancellation while waiting on the assistant. See the [device contract](software-architecture.md#first-interface-to-implement).
+Keep event framing and media transfer independent. [The event validator](../benchmarks/postie_home/visits.py) accepts ordered version 1 events up to 512 bytes. Use SSH without a pseudo-terminal for a machine stream, with diagnostics on stderr. Malformed input or a sequence gap closes the session. A duplicate sequence or another session’s message is ignored. Construct the next one with `armed=False` until the Pi confirms observed absence. Continue capture updates and cancellation while waiting on the assistant. See the [device contract](software-architecture.md#first-interface-to-implement).
 
 For the first real camera test, photograph the two test notes on the desk. Associate each image with the active visit and capture time. Measure time to first useful output with the USB camera on Pi 3B and Hermes on the Mac. Compare the model decision with the resulting list. Then try a voice follow-up in the same session. Give stop and visibility changes priority over delayed output.
 

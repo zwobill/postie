@@ -89,6 +89,20 @@ class TopicTrial(assist_trial.SharedListTrial):
             self.assertEqual(len(observations), count + 1)
             event = observations[-1]
             print("Core observation", event, flush=True)
+            if not options.live:
+                print(
+                    "POSTIE_CASE "
+                    + json.dumps(
+                        {
+                            "pack": name,
+                            "source": event["source"],
+                            "observed": event["summary"],
+                            "expected": sample["expect"],
+                            "passed": event["summary"] == sample["expect"],
+                        }
+                    ),
+                    flush=True,
+                )
             self.assertEqual(event["summary"], sample["expect"])
             if options.live:
                 await self.check_decision(
@@ -136,14 +150,33 @@ class TopicTrial(assist_trial.SharedListTrial):
             decide, {"packs": packs, "history": history, "turn": turn, "skills": skills}
         )
         decision = result["decision"]
-        print(f"Decision in {time.monotonic() - started:.2f}s", decision, flush=True)
-        if decide is hermes:
-            self.assertIn(name, result["viewed"])
-        self.assertEqual(decision["action"], action)
-        if value is not None:
-            self.assertEqual(decision["value"], value)
-        else:
-            self.assertTrue(decision["value"].strip())
+        passed = (
+            decision["action"] == action
+            and (
+                decision["value"] == value
+                if value is not None
+                else bool(decision["value"].strip())
+            )
+            and (decide is not hermes or name in result["viewed"])
+        )
+        print(
+            "POSTIE_CASE "
+            + json.dumps(
+                dict(
+                    pack=name,
+                    runtime=options.runtime or "hermes",
+                    expected=[action, value],
+                    turn=turn,
+                    passed=passed,
+                    elapsed=round(time.monotonic() - started, 2),
+                    **result,
+                )
+            ),
+            flush=True,
+        )
+        self.assertTrue(
+            passed, f"{name} expected {action} {value}, received {decision}"
+        )
         return decision
 
 

@@ -23,7 +23,7 @@ Follow [First hello](../../../../Hardware/Controls/Stationary/Read%20me.md) for 
 - **Start on the Mac.** Run `bash "Hardware/Controls/Stationary/Start Postie.command"` and enter the Pi login. Wait for `USB video working` and `Ready. Look toward the webcam.`
 - **Visit.** Face the camera for at least a second. Expect `Postie >` and one audible greeting. Turn away for three seconds, then return. Expect no second greeting. Leave until `Ready again`, then return. Expect a second greeting. Press Control-C and check camera release.
 - **Pi console.** From a repository checkout on the Pi run `python3 Hardware/Controls/Stationary/postie.py`. In the standalone release omit the `Hardware/` prefix. Repeat the sequence and count printed greetings. Supply `--device` with a detected USB video node if needed.
-- **Replay.** Run `"$v/scripts/record" visit-replay uv run --directory Home --frozen python -m postie_home demo`. Expect greetings at 1 and 17 simulated seconds. Run `"$v/scripts/record" greeting-tests python3 Hardware/Controls/Stationary/test_postie.py -v` for frame gaps and camera cleanup.
+- **Replay.** Run `"$v/scripts/record" visit-replay uv run --directory benchmarks --frozen python -m postie_home demo`. Expect greetings at 1 and 17 simulated seconds. Run `"$v/scripts/record" greeting-tests python3 Hardware/Controls/Stationary/test_postie.py -v` for frame gaps and camera cleanup.
 
 ## Gotchas
 

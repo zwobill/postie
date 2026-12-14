@@ -43,6 +43,11 @@ def load_selected(folder, names):
 
 def learn(directory, lessons, histories, decide, previous=None):
     # Keep all edits in fresh Hermes profiles. Publish only complete comparisons.
+    for lesson in lessons.values():
+        cases = [lesson["lesson"], *lesson["unseen"]]
+        events = {json.dumps(case["event"], sort_keys=True) for case in cases}
+        if len(events) != len(cases) or len(events) < 2:
+            raise ValueError("Supply distinct teaching and held-out events")
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
     names = [*lessons, "improve"]
     original = {n: (ROOT / n / "SKILL.md").read_text() for n in names}
@@ -84,7 +89,23 @@ def learn(directory, lessons, histories, decide, previous=None):
             [d["action"], d["value"]] == c["expected"]
             for d, c in zip(results, cases, strict=True)
         ]
-        print(name, version, "lesson", passed[0], "unseen", passed[1:], flush=True)
+        for i, ok in enumerate(passed):
+            print(
+                "POSTIE_CASE "
+                + json.dumps(
+                    {
+                        "pack": name,
+                        "version": version,
+                        "case": i,
+                        "split": "held_out" if i else "lesson",
+                        "model": model,
+                        "decision": results[i],
+                        "expected": cases[i]["expected"],
+                        "passed": ok,
+                    }
+                ),
+                flush=True,
+            )
         return passed, results[0]
 
     def revise(name, editor, feedback, label):
@@ -121,7 +142,7 @@ def learn(directory, lessons, histories, decide, previous=None):
         candidate = revise(name, editor, feedback, f"{name}-proposal")
         current, changed = score(name, "current", candidate)
         entry["current"] = current
-        if improves(baseline, current):
+        if candidate != original[name] and improves(baseline, current):
             selected[name] = candidate
             entry["winner"] = "current"
         if challenger is None:
@@ -141,7 +162,12 @@ def learn(directory, lessons, histories, decide, previous=None):
         alternative = revise(name, challenger, feedback, f"{name}-alternative")
         trial, _ = score(name, "alternative", alternative)
         entry["alternative"] = trial
-        if improves(baseline, trial) and improves(current, trial):
+        if (
+            challenger != editor
+            and alternative not in (original[name], candidate)
+            and improves(baseline, trial)
+            and improves(current, trial)
+        ):
             selected[name] = alternative
             selected["improve"] = challenger
             entry["winner"] = "alternative"

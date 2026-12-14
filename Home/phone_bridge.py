@@ -19,7 +19,6 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-
 MOODS = {"happy", "curious", "love", "sleepy", "surprised", "gentle"}
 PROMPT = """You are Postie, the user's personal assistant. Help manage their day.
 Use the user's language and one or two short spoken sentences. No Markdown.

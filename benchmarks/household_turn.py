@@ -1,4 +1,4 @@
-"""One fresh assistant process per interaction. Called only from restart_trial.py."""
+"""One fresh assistant process per interaction. Used by memory benchmarks."""
 
 import json
 import os

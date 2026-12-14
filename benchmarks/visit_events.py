@@ -13,14 +13,12 @@
 """Test proposed HA automations in a temporary Core. No speaker or Pi."""
 
 import asyncio
+import json
 import sys
 import unittest
-from pathlib import Path
 
-from homeassistant import setup
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "Home"))
 import assist_trial
+from homeassistant import setup
 from postie_home.visits import Event, Visits
 
 LIVE = "--live" in sys.argv
@@ -97,7 +95,21 @@ class VisitEvents(assist_trial.SharedListTrial):
             hass.bus.async_fire("postie_result", {**key, **decision})
             await hass.async_block_till_done()
             print(label, "→", offers)
-            self.assertEqual(offers, [{**key, "item": item} for item in expected])
+            wanted = [{**key, "item": item} for item in expected]
+            print(
+                "POSTIE_CASE "
+                + json.dumps(
+                    dict(
+                        case=label,
+                        offers=offers,
+                        expected=wanted,
+                        passed=offers == wanted,
+                        **({"model": assist_trial.MODEL} if LIVE else {}),
+                    )
+                ),
+                flush=True,
+            )
+            self.assertEqual(offers, wanted)
 
         async def read():
             if LIVE:

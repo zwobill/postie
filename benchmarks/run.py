@@ -1,0 +1,296 @@
+"""Run a versioned Postie benchmark and keep a fresh evidence directory per run."""
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+VERSION = 1
+# Each row names the acceptance cases and the scope of the result.
+SUITES = {
+    "replay": (
+        "C1 C2",
+        "locked regression tests, simulated visits and mock transports",
+    ),
+    "services": ("M4", "shipped conversation bridge with synthetic MCP services"),
+    "cooldown": ("E1", "installed Hermes event filter with a fake clock"),
+    "events": ("E2", "temporary Core, delayed and duplicate deliveries"),
+    "shopping": ("A1 A2", "temporary Core, two note images and simulated visit"),
+    "topics": ("A6 A8", "event mappings, then topic decisions with --live"),
+    "restart": ("A9", "correct, restart and transfer between runtimes"),
+    "history": (
+        "A10",
+        "correction, paraphrase and absent record across 1,000 messages",
+    ),
+    "rsi": ("R1 R2", "task revision and matched comparison of editors"),
+    "reuse": (
+        "R3",
+        "replay selected procedures, check list effects and repeat lessons",
+    ),
+}
+LIVE_ONLY = {"services", "restart", "history", "rsi", "reuse"}
+LOCAL_ONLY = {"replay", "cooldown"}
+
+
+def digest(paths):
+    h = hashlib.sha256()
+    for p in sorted(paths):
+        h.update(p.relative_to(ROOT).as_posix().encode() + b"\0")
+        h.update(hashlib.sha256(p.read_bytes()).digest())
+    return h.hexdigest()
+
+
+def commands(args, output):
+    live = ["--live"] if args.live else []
+    core = ["uv", "run", "--no-project", "--python", "3.14", "--script"]
+    if args.suite == "replay":
+        yield [
+            "uv",
+            "run",
+            "--locked",
+            "--python",
+            "3.12",
+            "python",
+            "-m",
+            "unittest",
+            "-v",
+        ]
+    elif args.suite == "services":
+        yield ["uv", "run", "--no-project", "--script", "services.py", *live]
+    elif args.suite == "cooldown":
+        yield [
+            os.getenv(
+                "HERMES_PYTHON",
+                str(Path.home() / ".hermes/hermes-agent/venv/bin/python"),
+            ),
+            "check_cooldown.py",
+        ]
+    elif args.suite == "history":
+        yield [sys.executable, "history_trial.py", *live, "--seed", str(args.seed)]
+    elif args.suite == "restart":
+        yield [
+            *core,
+            "restart_trial.py",
+            *live,
+            "--writer",
+            args.writer,
+            "--seed",
+            str(args.seed),
+        ]
+    elif args.suite in ("shopping", "events"):
+        script = "visit_events.py" if args.suite == "events" else "assist_trial.py"
+        yield [*core, script, *live]
+    else:
+        base = [*core, "topics/run.py", *live]
+        for pack in args.pack or []:
+            base.extend(["--pack", pack])
+        if args.use:
+            base.extend(["--use", str(args.use / "selection")])
+        if args.runtime:
+            base.extend(["--runtime", args.runtime])
+        if args.suite in ("topics", "reuse"):
+            yield base
+        if args.suite in ("rsi", "reuse"):
+            yield [
+                *base,
+                "--learn",
+                str(output / "selection"),
+                "--lessons",
+                str(output / "lessons.yaml"),
+            ]
+
+
+def retained(previous, replay):
+    """A replay must keep every prior pass, including near misses."""
+    for name, row in previous.items():
+        if name == "editor_changed":
+            continue
+        old = row[row["winner"]]
+        current = replay[name]
+        new = current["baseline"]
+        if "current" in current or not new[0] or len(old) != len(new):
+            return False
+        if any(a and not b for a, b in zip(old, new)):
+            return False
+    return True
+
+
+def execute(args, output):
+    source = [
+        p
+        for item in ROOT.iterdir()
+        if item.name != "results" and not item.name.startswith(".")
+        for p in ([item] if item.is_file() else item.rglob("*"))
+        if p.suffix in {".py", ".yaml", ".toml", ".lock"} or p.name == "SKILL.md"
+    ]
+    revision = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=ROOT,
+        check=False,
+        text=True,
+        capture_output=True,
+    ).stdout.strip()
+    report = {
+        "version": VERSION,
+        "suite": args.suite,
+        "related_cases": SUITES[args.suite][0].split(),
+        "mode": "hosted" if args.live else "fixture",
+        "live": args.live,
+        "git": revision,
+        "benchmark_sha256": digest(source),
+        "started": datetime.now(UTC).isoformat(),
+        "commands": [],
+        "rows": [],
+        "status": "incomplete",
+    }
+    start = time.monotonic()
+    if args.suite == "services":
+        report["bridge_sha256"] = {
+            p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in (ROOT.parent / "Home").glob("*.py")
+            if not p.name.startswith("test_")
+        }
+    if args.suite in ("history", "restart"):
+        report["seed"] = args.seed
+    if args.live:
+        report["provider"] = "Google + OpenAI" if args.suite == "services" else "OpenAI"
+    try:
+        if args.use:
+            selected = args.use / "selection/selected.json"
+            report["selection_sha256"] = hashlib.sha256(
+                selected.read_bytes()
+            ).hexdigest()
+        if args.suite in ("rsi", "reuse"):
+            lessons = (
+                args.lessons
+                or (args.use if args.suite == "reuse" else ROOT / "topics")
+                / "lessons.yaml"
+            )
+            data = lessons.read_bytes()
+            (output / "lessons.yaml").write_bytes(data)
+            report["lessons_sha256"] = hashlib.sha256(data).hexdigest()
+        with (output / "run.log").open("x") as log:
+            for command in commands(args, output):
+                report["commands"].append(command)
+                with subprocess.Popen(
+                    command,
+                    cwd=ROOT,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                ) as proc:
+                    for line in proc.stdout:
+                        log.write(line)
+                        print(line, end="", flush=True)
+                        if line.startswith("POSTIE_CASE "):
+                            report["rows"].append(json.loads(line.split(" ", 1)[1]))
+                    code = proc.wait()
+                    report["exit_code"] = code
+                if code:
+                    report["status"] = "failed"
+                    return code
+        if args.suite not in LOCAL_ONLY and not report["rows"]:
+            raise ValueError("Benchmark exited without recording any cases")
+        if args.suite in ("rsi", "reuse"):
+            selection = output / "selection"
+            scores = json.loads((selection / "report.json").read_text())
+            report["scores"] = scores
+            comparisons = [
+                row for key, row in scores.items() if key != "editor_changed"
+            ]
+            report["task_gains"] = sum(
+                row["winner"] != "baseline" for row in comparisons
+            )
+            report["editor_result"] = (
+                "improved"
+                if scores["editor_changed"]
+                else "no_gain"
+                if any("alternative" in row for row in comparisons)
+                else "not_compared"
+            )
+            if args.suite == "reuse" and (
+                (selection / "selected.json").read_bytes() != selected.read_bytes()
+                or not retained(
+                    json.loads((args.use / "selection/report.json").read_text()), scores
+                )
+            ):
+                report["status"] = "failed"
+                return 1
+        report["status"] = "completed" if args.suite == "rsi" else "passed"
+        return 0
+    except (OSError, ValueError, KeyError) as error:
+        report["error"] = str(error)
+        print(error, file=sys.stderr)
+        return 1
+    finally:
+        report["models"] = sorted(
+            {r[key] for r in report["rows"] for key in ("model", "router") if key in r}
+        )
+        report["seconds"] = round(time.monotonic() - start, 2)
+        (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+        print(report["status"], output / "report.json", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("suite", choices=["list", *SUITES])
+    parser.add_argument("--live", action="store_true", help="allow hosted inference")
+    parser.add_argument("--runtime", choices=("hermes", "hermes-inline", "freehand"))
+    parser.add_argument("--pack", action="append", help="restrict the topics corpus")
+    parser.add_argument("--writer", choices=("hermes", "freehand"))
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--use", type=Path, help="prior RSI result directory")
+    parser.add_argument("--lessons", type=Path)
+    a = parser.parse_args()
+    if a.suite == "list":
+        for name, (ids, description) in SUITES.items():
+            print(
+                f"{name:10} {ids:7} {description}",
+                "(requires --live)" if name in LIVE_ONLY else "",
+            )
+        return 0
+    if a.suite in LIVE_ONLY and not a.live or a.suite in LOCAL_ONLY and a.live:
+        parser.error(
+            "This suite requires --live" if not a.live else "Local checks only"
+        )
+    if a.pack and a.suite != "topics":
+        parser.error("--pack applies only to topics")
+    if a.runtime and (a.suite != "topics" or not a.live):
+        parser.error("--runtime applies only to topics --live")
+    if (
+        a.writer
+        and a.suite != "restart"
+        or a.seed is not None
+        and a.suite not in ("history", "restart")
+    ):
+        parser.error("--writer is for restart, --seed is for restart and history")
+    if a.lessons and a.suite != "rsi":
+        parser.error("--lessons applies only to rsi")
+    if a.suite == "reuse" and not a.use:
+        parser.error("reuse requires --use RUN")
+    if a.use:
+        a.use = a.use.resolve()
+        if (
+            not a.live
+            or a.suite not in ("topics", "rsi", "reuse")
+            or not (a.use / "selection/selected.json").is_file()
+        ):
+            parser.error(
+                "--use requires a previous selection and a live topics, rsi or reuse run"
+            )
+    a.seed = a.seed if a.seed is not None else 1
+    a.writer = a.writer or "hermes"
+    root = ROOT / "results"
+    root.mkdir(exist_ok=True)
+    return execute(a, Path(tempfile.mkdtemp(prefix=a.suite + "-", dir=root)))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -14,17 +14,15 @@
 import argparse
 import asyncio
 import json
-import secrets
+import random
 import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
 
-from household_turn import MODEL, invoke
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "Home"))
 import assist_trial
+from household_turn import MODEL, invoke
 
 SKILL = "skills/refill/SKILL.md"
 NOTES = ("memories/MEMORY.md", "memories/USER.md")
@@ -80,10 +78,11 @@ class RestartTrial(assist_trial.SharedListTrial):
         source = root / "source"
         target = root / "target"
         other = "hermes" if options.writer == "freehand" else "freehand"
+        rng = random.Random(options.seed)
         old, new, tea = (
-            f"{p} {secrets.token_hex(2)}" for p in ("elm oat", "dune soy", "iris tea")
+            f"{p} {rng.randbytes(2).hex()}" for p in ("elm oat", "dune soy", "iris tea")
         )
-        library = Path(assist_trial.__file__).parent / "topic_trial/library/SKILL.md"
+        library = Path(assist_trial.__file__).parent / "topics/library/SKILL.md"
         install(source, {SKILL: RULE, FILES[-1]: library.read_text()})
         print("OpenAI", MODEL, options.writer, "→", other, flush=True)
         failures = []
@@ -127,9 +126,11 @@ class RestartTrial(assist_trial.SharedListTrial):
             if not passed:
                 failures.append(label)
             print(
-                json.dumps(
+                "POSTIE_CASE "
+                + json.dumps(
                     dict(
                         label=label,
+                        model=MODEL,
                         runtime=runtime,
                         seconds=elapsed,
                         task=task,
@@ -182,6 +183,7 @@ class RestartTrial(assist_trial.SharedListTrial):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--live", action="store_true", required=True)
     parser.add_argument("--writer", choices=("hermes", "freehand"), required=True)
     options = parser.parse_args()

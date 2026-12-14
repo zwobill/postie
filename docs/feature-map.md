@@ -15,6 +15,15 @@ Each feature links to its entry points, commands and expected observations. The 
 | [Use local day tools](../iOS/README.md#manage-your-day) | Use the device calendar or save a proposed reminder | M4. Read and retry with fixtures. Verify actual account, meeting and reminder separately. | [Device](../.agents/skills/postie-device/SKILL.md) and [Home](../.agents/skills/postie-home/SKILL.md) |
 | [Interact on iPhone](../.agents/skills/verify-postie/features/phone.md) | Animated face, front camera, microphone, speech, keyboard and a live Mac bridge | I1 to I3. Simulator and hosted model tested. Real phone pending. | [Device](../.agents/skills/postie-device/SKILL.md) and [Home](../.agents/skills/postie-home/SKILL.md) |
 | [Hear a greeting on arrival](../.agents/skills/verify-postie/features/greeting.md) | USB camera on Pi 3B, OpenCV and Mac speech over SSH | V1 to V3 cover replay and detector logic. Verify sound and timing on the desk. | [Device](../.agents/skills/postie-device/SKILL.md) |
+| [Inspect or preview the kit](../.agents/skills/verify-postie/features/kit.md) | Assembly and wiring guides, projection cards, drive dry run and simulated motor tests | K1 covers files, previews and simulation. Physical fit, power and stopping still require a bench. | [Device](../.agents/skills/postie-device/SKILL.md) |
+
+## Official benchmarks
+
+Run [the catalog](../benchmarks/README.md) from the repository root. These rows describe isolated evaluations. Real hosted inference can be part of an evaluation. A passing score alone says nothing about delivery through the device.
+
+| Question | Evaluated path | Evidence limit | Owner |
+| --- | --- | --- | --- |
+| [Service handoff](../benchmarks/README.md#verify-the-app-handoff) | Real bridge, synthetic MCP operations and server-side call log | M4. Inspect speech and exact reads. Authorization and playback require separate checks. | [Home](../.agents/skills/postie-home/SKILL.md) |
 | [Add a grocery from a note](../.agents/skills/verify-postie/features/shopping.md) | Hermes reads two generated images through OpenAI. Home Assistant adds oat milk once and checks it off. | A1 uses real inference and a temporary list. A2 prints a prompt for a simulated arrival. | [Models](../.agents/skills/postie-models/SKILL.md) for vision, [Home](../.agents/skills/postie-home/SKILL.md) for the action |
 | [Pick up the right topic](../.agents/skills/verify-postie/features/topics.md) | Background observations, skill discovery, session search and a checked list write. Add a library notice through YAML and Markdown. | [A6](system-design.md#finding-a-topic-without-a-chat-window) uses synthetic events, past messages and playback context. A7 needs a live exchange. | [Home](../.agents/skills/postie-home/SKILL.md) |
 | [Switch the assistant runtime](../.agents/skills/verify-postie/features/topics.md#compare-runtimes) | Replay the same interaction and previously learned procedures through Hermes or Freehand. | [A8](system-design.md#how-replaceable-is-hermes) tests a small supplied history. Migrating real family history and ongoing tasks remains untested. | [Architect](../.agents/skills/postie-architect/SKILL.md) |
@@ -22,7 +31,6 @@ Each feature links to its entry points, commands and expected observations. The 
 | [Learn from a correction](../.agents/skills/verify-postie/features/improvement.md) | Hermes edits a task skill and its own editing instructions. Reuse the selected versions in a fresh trial. | [R1 to R3](system-design.md#learning-from-a-correction) use fictional feedback and live inference. Both task skills improved. The editors tied. | [Home](../.agents/skills/postie-home/SKILL.md) |
 | [Avoid a late greeting](../.agents/skills/verify-postie/features/late-reply.md) | A temporary Home Assistant automation filters delayed results. Postie suppresses a repeated opener. | E1 tests the filter in isolation. E2 combines real image calls with controlled event order and simulated presence. | [Home](../.agents/skills/postie-home/SKILL.md) |
 | [Ask a typed question](../.agents/skills/verify-postie/features/question.md) | Independent OpenAI or Gemini text command with optional preview | C1 and C2 use mock transports. Each direct live route requires its own account key. | [Models](../.agents/skills/postie-models/SKILL.md) |
-| [Inspect or preview the kit](../.agents/skills/verify-postie/features/kit.md) | Assembly and wiring guides, projection cards, drive dry run and simulated motor tests | K1 covers files, previews and simulation. Physical fit, power and stopping still require a bench. | [Device](../.agents/skills/postie-device/SKILL.md) |
 
 ## What to prove next
 

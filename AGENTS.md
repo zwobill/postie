@@ -42,10 +42,11 @@ Before implementing a feature, name the outcome, what the person explicitly chos
 | An example cannot silently choose a provider, account, device or operation. Preserve explicit choices, ask when ambiguous and report unavailable actions. | Architect and Experience write the [cases](docs/acceptance.md#changing-a-feature). [Service tests](Home/test_service.py) replay the original bad route and changed choices in Home CI. |
 | Reuse the owner of a capability. A new service should normally need a skill or configured tool. Justify any new branch in shared dialogue or device code against an actual missing primitive. | Reviewer supplies a fresh counterexample and inspects the change at each boundary. The [phone tests](iOS/Tests/InteractionTests.swift) accept only local Calendar and Reminders actions. Hermes owns service discovery and reads. |
 | Prove which effect occurred and which effects stayed at zero. A button, model response, tool listing or login alone cannot prove success. | [Service tests](Home/test_service.py) require tool evidence and reject stale device callbacks. Verify runs the actual entry point and labels simulated effects. Reviewer blocks unsupported claims. |
+| The app can run without any benchmark files. A benchmark win alone cannot ship a feature or install a skill. | [Boundary checks](benchmarks/test_contract.py) run in CI. Verify with the product entry point, a second use case and an observable effect before changing the product map. |
 
 ## Route the work
 
-Maintain development skills in [`.agents/skills/`](.agents/skills/) at the repository root. The Cursor entry for [verification](.cursor/skills/verify-postie) links to that same source. Keep runtime procedures in Hermes and experiment fixtures in [Home/topic_trial/](Home/topic_trial/).
+Maintain development skills in [`.agents/skills/`](.agents/skills/) at the repository root. Keep runtime procedures in Hermes. Keep benchmark workers, comparisons, fixtures and scoring in [benchmarks/](benchmarks/README.md).
 
 | Skill | Owns | Deliverable |
 | --- | --- | --- |
@@ -67,5 +68,6 @@ Use the [verification map](.agents/skills/verify-postie/features/README.md) for 
 python3 Hardware/Controls/Stationary/test_postie.py -v
 python3 Hardware/Controls/test_drive.py -v
 bash -n "Hardware/Controls/Stationary/Start Postie.command"
-(cd Home && uv run --frozen python -m unittest -v)
+python3 -m unittest discover -s Home -v
+python3 benchmarks/run.py replay
 ```

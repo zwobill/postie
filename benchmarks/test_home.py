@@ -7,7 +7,6 @@ import unittest
 from unittest.mock import patch
 
 import httpx2
-
 from postie_home.agent import INSTRUCTIONS, PROVIDERS, Question, TurnError, ask, fixture
 from postie_home.visits import Visits
 

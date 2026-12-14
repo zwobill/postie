@@ -1,6 +1,6 @@
 # When Postie should speak first
 
-[Product feature map](feature-map.md) · [Architecture review](system-design.md#event-driven-design-review) · [Try the experiment](../Home/README.md) · [Acceptance cases](acceptance.md)
+[Product feature map](feature-map.md) · [Architecture review](system-design.md#event-driven-design-review) · [Run the benchmarks](../benchmarks/README.md) · [Acceptance cases](acceptance.md)
 
 I sit down at my desk with a grocery note in view. I'm on the phone. Postie stays quiet. I end the call, open a shopping bag and look up. Now “Want to check the shopping list?” might help. If the phone rings again, the moment may have passed. The camera saw me the whole time.
 
@@ -41,7 +41,7 @@ The Mac must block dismissed, stale or repeated offers and honor mute and stop e
 
 **A new observation.** The camera shows an empty carton. That alone does not establish that someone wants more milk. Hermes can suggest a question. Postie should ask only while the observation is relevant. A reply such as "Yes, get two" should continue that conversation and update the list once. This interaction still needs a real camera and two-way voice.
 
-The [current image trial](../Home/assist_trial.py) uses an explicit written request to restock. It adds one item before the simulated arrival. The model reads a second note and skips another add. A skip leaves the existing item alone. Neither a spoken confirmation nor an inferred need has been tested.
+The [current image trial](../benchmarks/assist_trial.py) uses an explicit written request to restock. It adds one item before the simulated arrival. The model reads a second note and skips another add. A skip leaves the existing item alone. Neither a spoken confirmation nor an inferred need has been tested.
 
 ## Proposed event flow
 
@@ -76,7 +76,7 @@ This is the target. Today the Pi launcher, image trial and [event experiment](..
 
 The [Pi demo](../Hardware/Controls/Stationary/postie.py) requires at least three detections spanning one second. It counts a group as one visit. It waits for ten observed empty seconds before rearming. The [Mac launcher](../Hardware/Controls/Stationary/Start%20Postie.command) receives the greeting over SSH and speaks it on the Mac. A photograph can trigger the detector.
 
-The [host replay](../Home/postie_home/visits.py) already accepts the following message. The Pi still needs a structured output mode. The replay limits the fixed greeting to one per visit. It tests duplicate suppression. It cannot judge whether a person would welcome an offer.
+The [host replay](../benchmarks/postie_home/visits.py) already accepts the following message. The Pi still needs a structured output mode. The replay limits the fixed greeting to one per visit. It tests duplicate suppression. It cannot judge whether a person would welcome an offer.
 
 ```json
 {"v":1,"session":"demo-7","seq":12,"visit":3,"event":"arrived"}

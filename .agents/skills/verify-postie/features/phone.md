@@ -50,7 +50,7 @@ Inspect both “Postie echo check” lines. The first pass needs measurable pick
 
 ## Daily tasks
 
-Run [M4](../../../../docs/acceptance.md#changing-a-feature) against a disconnected profile for the simulator, then a [fixture profile](../../../../Home/README.md#service-requests) with two distinct read-only services. The simulator asks about email and then names Gmail. Check clarification, setup guidance and no provider-specific button.
+Run [M4](../../../../docs/acceptance.md#changing-a-feature) against a disconnected profile for the simulator, then run `python3 benchmarks/run.py services --live` for [two fictional services](../../../../benchmarks/README.md#verify-the-app-handoff). The simulator asks about email and then names Gmail. Check clarification, setup guidance and no provider-specific button.
 
 ```sh
 (cd Home && python3 -m unittest test_service)

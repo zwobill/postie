@@ -2,6 +2,8 @@
 
 Pick a user journey below. The [product map](../../../../docs/feature-map.md) names the owner and current gap for each journey. [Acceptance cases](../../../../docs/acceptance.md) define the claims.
 
+Benchmark commands, data and scorers live in [benchmarks](../../../../benchmarks/README.md). This map links to the procedures for running and interpreting them.
+
 ## Baseline preconditions
 
 Follow [Launch and Doctor](../SKILL.md#launch) from the repository root. Set `v=.agents/skills/verify-postie` in that shell. Start each command with a clean process. The shopping and event trials bring their own temporary Home Assistant state. The physical desktop launcher needs an available USB camera on the Pi.
@@ -10,7 +12,7 @@ Follow [Launch and Doctor](../SKILL.md#launch) from the repository root. Set `v=
 
 | Journey | Entry points | Proof |
 | --- | --- | --- |
-| [Request a service on Mac or iPhone](phone.md#daily-tasks) | Gemini, Hermes setup guidance, local confirmations and EventKit | [M4 variations](../../../../docs/acceptance.md#changing-a-feature). Inspect selected skill, service calls and effect. Use the phone recipe for voice continuity. |
+| [Request a service on Mac or iPhone](phone.md#daily-tasks) | Gemini, Hermes guidance and configured MCP reads, EventKit | [M4 variations](../../../../docs/acceptance.md#changing-a-feature). Inspect selected skill, service calls and effect. Use the phone recipe for voice continuity. |
 | [Talk to Postie on iPhone](phone.md) | SwiftUI app, front camera, Apple speech and Mac bridge | I1 to I3. Separate simulated input, hosted responses and real phone audio. |
 | [Hear one greeting per visit](greeting.md) | Mac launcher, Pi console, replay | V1, V2 and V3. Separate audible words from printed decisions. |
 | [Read a grocery note](shopping.md) | Image trial with hosted or fixed decisions | A1 and A2. Check the item itself and the final empty list. |
