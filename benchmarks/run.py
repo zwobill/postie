@@ -15,6 +15,10 @@ ROOT = Path(__file__).resolve().parent
 VERSION = 1
 # Each row names the acceptance cases and the scope of the result.
 SUITES = {
+    "home": (
+        "H2",
+        "Home HTTP episodes, actual coordinator, optional hosted decisions and skill/tool checks",
+    ),
     "replay": (
         "C1 C2",
         "locked regression tests, simulated visits and mock transports",
@@ -50,7 +54,9 @@ def digest(paths):
 def commands(args, output):
     live = ["--live"] if args.live else []
     core = ["uv", "run", "--no-project", "--python", "3.14", "--script"]
-    if args.suite == "replay":
+    if args.suite == "home":
+        yield ["uv", "run", "--no-project", "--script", "home_trial.py", *live]
+    elif args.suite == "replay":
         yield [
             "uv",
             "run",
@@ -128,7 +134,8 @@ def execute(args, output):
         for item in ROOT.iterdir()
         if item.name != "results" and not item.name.startswith(".")
         for p in ([item] if item.is_file() else item.rglob("*"))
-        if p.suffix in {".py", ".yaml", ".toml", ".lock"} or p.name == "SKILL.md"
+        if p.suffix in {".py", ".yaml", ".toml", ".lock", ".json"}
+        or p.name == "SKILL.md"
     ]
     revision = subprocess.run(
         ["git", "rev-parse", "HEAD"],
@@ -151,7 +158,7 @@ def execute(args, output):
         "status": "incomplete",
     }
     start = time.monotonic()
-    if args.suite == "services":
+    if args.suite in ("services", "home"):
         report["bridge_sha256"] = {
             p.name: hashlib.sha256(p.read_bytes()).hexdigest()
             for p in (ROOT.parent / "Home").glob("*.py")
@@ -160,7 +167,9 @@ def execute(args, output):
     if args.suite in ("history", "restart"):
         report["seed"] = args.seed
     if args.live:
-        report["provider"] = "Google + OpenAI" if args.suite == "services" else "OpenAI"
+        report["provider"] = (
+            "Google + OpenAI" if args.suite in ("services", "home") else "OpenAI"
+        )
     try:
         if args.use:
             selected = args.use / "selection/selected.json"
@@ -230,6 +239,15 @@ def execute(args, output):
         print(error, file=sys.stderr)
         return 1
     finally:
+        if args.suite == "home":
+            groups = {}
+            for row in report["rows"]:
+                bucket = groups.setdefault(row["group"], {"passed": 0, "total": 0})
+                bucket["total"] += 1
+                bucket["passed"] += int(row["passed"])
+            report["groups"] = groups
+            report["passed"] = sum(v["passed"] for v in groups.values())
+            report["total"] = len(report["rows"])
         report["models"] = sorted(
             {r[key] for r in report["rows"] for key in ("model", "router") if key in r}
         )

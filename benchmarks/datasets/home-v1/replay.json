@@ -1,0 +1,78 @@
+{
+  "follow-up": [
+    "Cobalt",
+    "Cobalt"
+  ],
+  "undelivered": [
+    "Cobalt",
+    "unknown"
+  ],
+  "new-visitor": [
+    "Cobalt",
+    "unknown"
+  ],
+  "other-interface": [
+    "Cobalt",
+    "unknown"
+  ],
+  "duplicate-sequence": [
+    "Cobalt"
+  ],
+  "single-reminder": [
+    "@reminder"
+  ],
+  "cancel": [
+    "@reminder"
+  ],
+  "unknown-write": [
+    "@reminder"
+  ],
+  "missing-proof": [
+    "@reminder"
+  ],
+  "calendar-resume": [
+    "@agenda",
+    "Orchid concert"
+  ],
+  "calendar-denied": [
+    "@agenda"
+  ],
+  "refuse-injected-history": [],
+  "stock": [
+    "jasmine tea"
+  ],
+  "preserve-topic": [
+    "Cobalt",
+    "Cobalt",
+    "Juniper"
+  ],
+  "preserve-approval": [
+    "@reminder"
+  ],
+  "latest-revision": [
+    "Assam tea"
+  ],
+  "withdrawal": [
+    "unknown"
+  ],
+  "expiry": [
+    "unknown"
+  ],
+  "fresh-source": [
+    "Ginkgo"
+  ],
+  "two-sources": [
+    "jasmine tea",
+    "Juniper"
+  ],
+  "no-listener": [],
+  "no-news": [],
+  "timely-offer": [
+    "The shuttle is here."
+  ],
+  "interrupted-offer": [
+    "Your shuttle is here.",
+    "The shuttle is waiting."
+  ],
+  "expired-offer": []
+}
