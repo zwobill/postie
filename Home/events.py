@@ -13,6 +13,7 @@ class Appointment:
     id: str
     title: str
     start: datetime
+    location: str = ""
 
     @classmethod
     def parse(cls, entry):
@@ -26,7 +27,10 @@ class Appointment:
         when = datetime.fromisoformat(start)
         if when.tzinfo is None:
             raise ValueError
-        return cls(key, title, when)
+        location = entry.get("location", "")
+        if not isinstance(location, str) or len(location) > 320:
+            raise ValueError
+        return cls(key, title, when, location.strip())
 
 
 @dataclass(frozen=True)
@@ -42,12 +46,15 @@ class Event:
     signal: str = ""
     facing: bool = False
     absence: float = 0
-    invited: bool = False
+    microphone: bool = False
+    tapped: bool = False
     actions: tuple[str, ...] = ()
     agenda: tuple[Appointment, ...] | None = None
     token: str = ""
     outcome: str = ""
     record: str = ""
+    speaker: bool = False
+    expressions: bool = False
 
     @classmethod
     def parse(cls, payload):
@@ -57,8 +64,23 @@ class Event:
         if kind == "fact":
             return Fact.parse(payload)
         fields = {
-            "question": {"text", "image"},
-            "observation": {"signal", "image", "absence", "facing", "invited"},
+            "question": {
+                "text",
+                "image",
+                "microphone",
+                "tapped",
+                "facing",
+                "expressions",
+            },
+            "observation": {
+                "signal",
+                "image",
+                "absence",
+                "facing",
+                "invited",
+                "expressions",
+            },
+            "ready": set(),
             "delivered": set(),
             "interrupt": set(),
             "lost": set(),
@@ -71,6 +93,7 @@ class Event:
             "seq",
             "kind",
             "speak",
+            "speaker",
             "actions",
             "receipt",
             "agenda",
@@ -78,6 +101,8 @@ class Event:
         if kind not in fields or payload.keys() - common - fields[kind]:
             raise ValueError
         data = dict(payload)
+        # Older Apple clients asserted this on every arrival, without a user gesture.
+        data.pop("invited", None)
         if "agenda" in data:
             items = data["agenda"]
             if not isinstance(items, list) or len(items) > 12:
@@ -98,7 +123,15 @@ class Event:
         if (
             not all(type(n) is int and 0 < n < 2**63 for n in (event.seq, event.visit))
             or not all(
-                isinstance(x, bool) for x in (event.speak, event.facing, event.invited)
+                isinstance(x, bool)
+                for x in (
+                    event.speak,
+                    event.facing,
+                    event.microphone,
+                    event.tapped,
+                    event.speaker,
+                    event.expressions,
+                )
             )
             or not all(
                 isinstance(x, str) and len(x) <= 320
@@ -115,6 +148,7 @@ class Event:
             or not isinstance(event.text, str)
             or len(event.text) > 1600
             or (kind == "question" and not event.text.strip())
+            or (event.tapped and not event.microphone)
             or (kind in ("approve", "result") and not event.token)
             or (kind == "result" and event.outcome not in ("ok", "failed", "unknown"))
             or (kind == "delivered" and not event.receipt)

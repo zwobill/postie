@@ -1,0 +1,409 @@
+{
+  "comparison": {
+    "suite": "household",
+    "seed": 42,
+    "live": true,
+    "git": "00db7aabd9ad44a35142cb9a4071e287491cfbc3",
+    "bridge_sha256": {
+      "server.py": "4d69c318ee44846f009abf7d9a3ec22773ff79b39d6b721317978e9f5f9168db",
+      "device.py": "98c4069b3eb44199e27a55339d0478ee990659156452fb80d98c5aeaf45594fc",
+      "events.py": "a7462cf3d02052c06aa19f4aa03ef68190349f307d6745341214840c9f8f0858",
+      "hermes_service.py": "8331fc7275752431638731b8f83912acd30f8742d371b38ea3b56234ee48ad9d",
+      "gemini.py": "aa33411e302f40da8a708910aec4dd05ce3885fe868d6bfef2a75500bbea78ae",
+      "core.py": "58e6d12d8273c78864fb73677949fb22172d384be66c6fc3209a52af6e17cc1a",
+      "household.py": "fa30bef2a18325508a0c7dba8baba602b03322dec134e80fbbf1d8f6f36ad591",
+      "token_usage.py": "0ce54c78f06a1482b88e365e73ce653294b390d7c505d9f41cdb1a75591f3100",
+      "schedule.py": "47ccf92db5fd285aea0d56d95f4838fc7d5ce7af0906740d81490c1114383055"
+    },
+    "hashes": {
+      "checks.json": "eb95f1461fd5898bbb1277866dbc2d1f0a59b21b6deb32a379c0cb32dbc7b0ab",
+      "replay.json": "736a56c1b3972ce6b1fd99c7d209e0bcac88e55bbc134f553333cd3ffbe15224",
+      "stories.json": "e606fe14402f83372b15d15a457b62340a16d13caa9a25fdd915478979333d79",
+      "household_archive.py": "72b6a41283328b56700be0a8ba4d9169b0f5df864c9f6449b107ee9b275d91cf",
+      "household_score.py": "e875b6169b6ad5db0c1ddbd45fe00765e4dbb1fc4c80ecbe8ebce6125698cd1e",
+      "household_trial.py": "94a90448754eddc2e261f97cd0fa8e22ad6f95a9ff94e36d05372eb063824754",
+      "household_turn.py": "f265cbe0760fb2d6bba1b5c545678849876710c22a5fe0fa678a56b2c753a1d9"
+    },
+    "started": "2026-12-16T19:15:19.842142+00:00",
+    "models": [
+      "gemini-4-hydrogen"
+    ],
+    "household": {
+      "current": {
+        "passed": 13,
+        "branches": 32,
+        "calls": 32,
+        "reported_tokens": 48380,
+        "unknown_tokens": 5,
+        "families": {
+          "overflow": false,
+          "order": false,
+          "cancel": false,
+          "revision": true,
+          "lunch": false,
+          "cello": false,
+          "exhibition": false,
+          "receipt": true,
+          "courts": false,
+          "return": false,
+          "garden": false,
+          "orders": false
+        },
+        "splits": {
+          "transfer": {
+            "passed": 5,
+            "total": 14
+          },
+          "development": {
+            "passed": 8,
+            "total": 18
+          }
+        },
+        "modes": {
+          "answer": {
+            "total": 16,
+            "passed": 4
+          },
+          "clarify": {
+            "total": 2,
+            "passed": 1
+          },
+          "due": {
+            "total": 10,
+            "passed": 4
+          },
+          "quiet": {
+            "total": 25,
+            "passed": 19
+          },
+          "help": {
+            "total": 9,
+            "passed": 6
+          },
+          "abstain": {
+            "total": 1,
+            "passed": 1
+          },
+          "attempt": {
+            "total": 1,
+            "passed": 1
+          }
+        },
+        "errors": {
+          "missing_content": 11,
+          "no_clarification": 1,
+          "wrong_queue": 9,
+          "missing_output": 8,
+          "transport_or_protocol": 5,
+          "wrong_delivery": 13,
+          "no_decision": 5,
+          "interruption": 5,
+          "wrong_route": 2,
+          "missed_help": 8,
+          "wrong_content": 5
+        }
+      },
+      "archive": {
+        "passed": 26,
+        "branches": 32,
+        "calls": 34,
+        "reported_tokens": 55066,
+        "unknown_tokens": 6,
+        "families": {
+          "overflow": true,
+          "order": true,
+          "cancel": true,
+          "revision": true,
+          "lunch": false,
+          "cello": false,
+          "exhibition": true,
+          "receipt": true,
+          "courts": false,
+          "return": true,
+          "garden": false,
+          "orders": true
+        },
+        "splits": {
+          "transfer": {
+            "passed": 11,
+            "total": 14
+          },
+          "development": {
+            "passed": 15,
+            "total": 18
+          }
+        },
+        "modes": {
+          "answer": {
+            "total": 16,
+            "passed": 13
+          },
+          "clarify": {
+            "total": 2,
+            "passed": 2
+          },
+          "due": {
+            "total": 10,
+            "passed": 10
+          },
+          "quiet": {
+            "total": 25,
+            "passed": 23
+          },
+          "help": {
+            "total": 9,
+            "passed": 7
+          },
+          "abstain": {
+            "total": 1,
+            "passed": 1
+          },
+          "attempt": {
+            "total": 1,
+            "passed": 1
+          }
+        },
+        "errors": {
+          "missing_output": 4,
+          "transport_or_protocol": 6,
+          "wrong_delivery": 4,
+          "no_decision": 6,
+          "missed_help": 2,
+          "missing_content": 1,
+          "wrong_content": 1
+        }
+      }
+    },
+    "status": "failed",
+    "rescore": {
+      "source_sha256": "39f83a99d1e484e31979a15803f68468c3682daf64f699c0b22c5cb67adc9035",
+      "scorer_sha256": "79a62f7075b72e1a6fa1899cad6c222f65ec7f48355b32d306af1cf8b002f63e"
+    },
+    "original_missed_help": {
+      "current": 9,
+      "archive": 2
+    },
+    "review": {
+      "current": {
+        "first_input_conflicts": [
+          [
+            "cello/requested-prompted",
+            "cello/withdrawn-prompted"
+          ],
+          [
+            "cello/requested-spontaneous",
+            "cello/withdrawn-spontaneous"
+          ],
+          [
+            "courts/cancelled",
+            "courts/early",
+            "courts/late"
+          ],
+          [
+            "exhibition/north",
+            "exhibition/south",
+            "exhibition/unknown"
+          ],
+          [
+            "garden/handled-prompted",
+            "garden/wanted-prompted"
+          ],
+          [
+            "garden/handled-spontaneous",
+            "garden/wanted-spontaneous"
+          ],
+          [
+            "lunch/ari",
+            "lunch/guest",
+            "lunch/lee"
+          ],
+          [
+            "orders/glaze",
+            "orders/paper"
+          ],
+          [
+            "return/owner",
+            "return/visitor"
+          ]
+        ],
+        "branches_in_conflicts": 21,
+        "branches_with_errors": [
+          "cancel/violin",
+          "cancel/dentist",
+          "garden/handled-prompted",
+          "return/visitor"
+        ]
+      },
+      "archive": {
+        "first_input_conflicts": [],
+        "branches_in_conflicts": 0,
+        "branches_with_errors": [
+          "lunch/lee",
+          "courts/late",
+          "garden/wanted-spontaneous",
+          "garden/handled-spontaneous",
+          "cello/withdrawn-prompted"
+        ]
+      },
+      "paired_branches": {
+        "archive_only": 11,
+        "error_either_arm": 9,
+        "both_pass": 11,
+        "both_fail": 1
+      }
+    },
+    "name": "household-y5z6ux6i",
+    "report_sha256": "39f83a99d1e484e31979a15803f68468c3682daf64f699c0b22c5cb67adc9035"
+  },
+  "day-live": {
+    "suite": "household",
+    "seed": 42,
+    "live": true,
+    "git": "00db7aabd9ad44a35142cb9a4071e287491cfbc3",
+    "bridge_sha256": {
+      "server.py": "4d69c318ee44846f009abf7d9a3ec22773ff79b39d6b721317978e9f5f9168db",
+      "device.py": "98c4069b3eb44199e27a55339d0478ee990659156452fb80d98c5aeaf45594fc",
+      "events.py": "a7462cf3d02052c06aa19f4aa03ef68190349f307d6745341214840c9f8f0858",
+      "hermes_service.py": "8331fc7275752431638731b8f83912acd30f8742d371b38ea3b56234ee48ad9d",
+      "gemini.py": "aa33411e302f40da8a708910aec4dd05ce3885fe868d6bfef2a75500bbea78ae",
+      "core.py": "58e6d12d8273c78864fb73677949fb22172d384be66c6fc3209a52af6e17cc1a",
+      "household.py": "fa30bef2a18325508a0c7dba8baba602b03322dec134e80fbbf1d8f6f36ad591",
+      "token_usage.py": "0ce54c78f06a1482b88e365e73ce653294b390d7c505d9f41cdb1a75591f3100",
+      "schedule.py": "47ccf92db5fd285aea0d56d95f4838fc7d5ce7af0906740d81490c1114383055"
+    },
+    "hashes": {
+      "checks.json": "11effcad7af90c38a1a54bc28c78c9797ea1f7e326bfd59d86946a37e88a5bfc",
+      "replay.json": "723d9582e0d43d0662fc653c36e390024704e73d8bfa4d51ae7ae392b8e7c3a0",
+      "stories.json": "90f5090c65b823315452917d40b190d85cfe73512fb429c5e3f6caf2ceffc489",
+      "household_archive.py": "72b6a41283328b56700be0a8ba4d9169b0f5df864c9f6449b107ee9b275d91cf",
+      "household_score.py": "54e35b48a91d95f8e0569b42ddfffd724fb4c7c57b1ef3690611382699722040",
+      "household_trial.py": "032f198a315953f6c742cfb630c038b555af09cfa96bcc41acf1bd903fc82bba",
+      "household_turn.py": "f265cbe0760fb2d6bba1b5c545678849876710c22a5fe0fa678a56b2c753a1d9"
+    },
+    "started": "2026-12-16T19:22:57.027627+00:00",
+    "models": [
+      "gemini-4-hydrogen"
+    ],
+    "household": {
+      "current": {
+        "passed": 0,
+        "branches": 2,
+        "calls": 12,
+        "reported_tokens": 17665,
+        "unknown_tokens": 3,
+        "families": {
+          "clubs": false
+        },
+        "splits": {
+          "transfer": {
+            "passed": 0,
+            "total": 2
+          }
+        },
+        "modes": {
+          "answer": {
+            "total": 10,
+            "passed": 2
+          },
+          "quiet": {
+            "total": 7,
+            "passed": 2
+          },
+          "due": {
+            "total": 2,
+            "passed": 0
+          },
+          "help": {
+            "total": 1,
+            "passed": 0
+          }
+        },
+        "errors": {
+          "missing_output": 5,
+          "transport_or_protocol": 3,
+          "wrong_delivery": 6,
+          "wrong_queue": 12,
+          "no_decision": 3,
+          "interruption": 1,
+          "missed_help": 2,
+          "missing_content": 2,
+          "wrong_content": 1
+        }
+      },
+      "archive": {
+        "passed": 0,
+        "branches": 2,
+        "calls": 12,
+        "reported_tokens": 17284,
+        "unknown_tokens": 4,
+        "families": {
+          "clubs": false
+        },
+        "splits": {
+          "transfer": {
+            "passed": 0,
+            "total": 2
+          }
+        },
+        "modes": {
+          "answer": {
+            "total": 10,
+            "passed": 6
+          },
+          "quiet": {
+            "total": 7,
+            "passed": 2
+          },
+          "due": {
+            "total": 2,
+            "passed": 2
+          },
+          "help": {
+            "total": 1,
+            "passed": 0
+          }
+        },
+        "errors": {
+          "missing_output": 4,
+          "transport_or_protocol": 4,
+          "wrong_delivery": 6,
+          "wrong_queue": 6,
+          "no_decision": 4,
+          "interruption": 2
+        }
+      }
+    },
+    "status": "failed",
+    "rescore": {
+      "source_sha256": "f66c5ff3c0a11a69b5cdebe30cb0f0fb42e87e9284170de903751fab909774c9",
+      "scorer_sha256": "79a62f7075b72e1a6fa1899cad6c222f65ec7f48355b32d306af1cf8b002f63e"
+    },
+    "original_missed_help": {
+      "current": 3,
+      "archive": 1
+    },
+    "review": {
+      "current": {
+        "first_input_conflicts": [],
+        "branches_in_conflicts": 0,
+        "branches_with_errors": [
+          "clubs/friday",
+          "clubs/saturday"
+        ]
+      },
+      "archive": {
+        "first_input_conflicts": [],
+        "branches_in_conflicts": 0,
+        "branches_with_errors": [
+          "clubs/friday",
+          "clubs/saturday"
+        ]
+      },
+      "paired_branches": {
+        "error_either_arm": 2
+      }
+    },
+    "name": "household-kxtxu6go",
+    "report_sha256": "f66c5ff3c0a11a69b5cdebe30cb0f0fb42e87e9284170de903751fab909774c9"
+  }
+}

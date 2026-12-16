@@ -49,10 +49,17 @@ targets:
           mkdir -p "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
           cp "$SRCROOT/.cache/aec-$(uname -m)/WebRTC-Notices.txt" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/"
         basedOnDependencyAnalysis: false
+      - name: Package Home Maps lookup
+        inputFiles: ["$(SRCROOT)/../Home/route.swift"]
+        outputFiles: ["$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/route.swift"]
+        script: |
+          cp "$SCRIPT_INPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_0"
     sources:
       - Mac
       - path: Postie
         excludes: [PostieApp.swift, Info.plist, Assets.xcassets]
+      - path: ../Home/schedule.py
+        buildPhase: resources
       - path: ../Home/core.py
         buildPhase: resources
       - path: ../Home/device.py
@@ -62,6 +69,8 @@ targets:
       - path: ../Home/events.py
         buildPhase: resources
       - path: ../Home/gemini.py
+        buildPhase: resources
+      - path: ../Home/token_usage.py
         buildPhase: resources
       - path: ../Home/server.py
         buildPhase: resources
@@ -80,7 +89,7 @@ targets:
         SWIFT_OBJC_BRIDGING_HEADER: Audio/PostieAEC.h
         OTHER_LDFLAGS: '$(inherited) "$(SRCROOT)/.cache/aec-$(NATIVE_ARCH_ACTUAL)/PostieAEC.o" "$(SRCROOT)/.cache/aec-$(NATIVE_ARCH_ACTUAL)/WebRTC.a" -lc++ -framework CoreFoundation'
         INFOPLIST_KEY_NSCameraUsageDescription: Postie looks for you and sends a snapshot to Postie Home to start a conversation.
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: Postie keeps listening for questions and interruptions while open.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Postie listens while open and saves all room audio on this Mac while the microphone is on.
         INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: Postie checks your next meetings and helps plan your day.
         INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: Postie adds reminders you choose to save.
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Postie converts spoken replies to text to continue the conversation.

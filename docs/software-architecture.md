@@ -4,9 +4,9 @@
 
 I sit down at my desk with a grocery note in view. I'm on the phone. Postie stays quiet. I end the call, open a shopping bag and look up. Now “Want to check the shopping list?” might help. If the phone rings again, the moment may have passed. The camera saw me the whole time.
 
-**An arrival is a reason to pay attention.** Deciding whether to speak takes two more judgments. Is there something worth saying to this person? Would saying it now help more than waiting? A whole visit can pass without an offer.
+**An arrival is a reason to pay attention.** Deciding whether to speak takes two more judgments. Is there something worth saying to this person? Would saying it now help more than waiting? A whole visit can pass without an offer. At the [first encounter of the day or a return after hours away](system-design.md#when-to-interrupt), a few words of welcome can be useful on their own. A short break or a reconnect should feel like the same visit.
 
-The [Home core](../Home/core.py) evaluates observations from the [Apple apps](../iOS/README.md) and [Pi](../interfaces/pi.py). It can reconsider an offer when attention returns, lips part or a meeting approaches. Devices can always stop stale playback. [H1](system-design.md#one-home-backend) records what was actually tested.
+The [Home core](../Home/core.py) evaluates observations from the [Apple apps](../iOS/README.md) and [Pi](../interfaces/pi.py). It can reconsider an offer when attention returns, lips part or a meeting approaches. An [explicit request for later speech](system-design.md#spoken-reminders-and-travel) survives the visit and can play without a camera cue. Devices can always stop stale playback. [H1](system-design.md#one-home-backend) records what was actually tested.
 
 ## What the research changes
 
@@ -14,13 +14,27 @@ The [Home core](../Home/core.py) evaluates observations from the [Apple apps](..
 - **People differ about who should start.** In [Viswanath and Buschmeier's household robot video study](https://doi.org/10.1145/3757279.3785558), over half of 239 participants preferred to start the interaction themselves. Proactive robot initiation came second. Ask about preferences and honor explicit feedback. A glance alone tells us very little.
 - **A model can interrupt too early.** In the [PITCH preprint](https://arxiv.org/abs/2610.25896), models deciding as group chats unfolded often spoke before participants wanted them to. Chat differs from a home robot. Borrow the evaluation method by showing only the evidence available at each moment and letting people mark acceptable times, including “never.”
 
-[Horvitz's work on mixed initiative](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/chi99horvitz-1.pdf) gives us a starting point for handling uncertainty. A [review of 21 voice assistant studies](https://doi.org/10.1016/j.chbr.2024.100411) found mixed results for everyday proactivity. Compare the following proposal with the simple arrival rule on the same visits.
+[Horvitz's work on mixed initiative](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/chi99horvitz.pdf) gives us a starting point for handling uncertainty. A [review of 21 voice assistant studies](https://doi.org/10.1016/j.chbr.2024.100411) found mixed results for everyday proactivity. Compare the following proposal with the simple arrival rule on the same visits.
+
+[Research on device-directed speech](https://machinelearning.apple.com/research/llm-device-directed-speech-detection) combines acoustic features, transcripts and speech recognition evidence. The prototype uses words, the immediate dialogue and available visual evidence. To test the benefit of sound, compare the same labeled examples with and without acoustic features. Keep whole recording sessions separate for evaluation.
+
+The [home computer speech design](home-speech.md) describes how to test speaker attribution on NVIDIA and AMD hosts while keeping one Home coordinator. Apple recognition remains the prototype baseline.
+
+## Learn when another interruption is worth it
+
+A second feed reports a shuttle boarding at the same gate. I already heard that. If the pickup point changes 35 seconds later, tell me immediately. If I ask “Which gate again?”, just answer. The topic and time gap are the same in all three cases.
+
+Our application of Rich Sutton’s [The Bitter Lesson](https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf) is to invest in better evidence, learning and measurement. Give the model a way to see what changed and what the assistant has already asked of the person. Keep the task examples in the [benchmark](../benchmarks/datasets/continuity-v1/episodes.json). Avoid growing a list of topic names, phrases or minutes to wait. A stronger model can use the same observations, choices and tests.
+
+Home knows whether output completed, an event revision changed, a tool confirmed a result or the person stopped playback. The model weighs meaning, urgency and the cumulative cost of interruptions. Use a single decision while the evidence fits. Preserve the different costs of an unwanted question and a missed deadline in evaluation. Include a matched pair with the same current observation and opposite desired behavior based on earlier events.
+
+**What would count as learning?** The current implementation uses recent evidence at inference time. For future improvements have people independently label useful moments, repetition, missed help and corrections, including moments with no offer. Compare a stronger model or a learned policy on the same held-out visits. Separate whole households or sessions between training and evaluation. Measure repeat interruptions per hour, missed useful changes and time to a useful word. A system that never speaks fails the positive controls. Silence by itself supplies no reward label.
 
 ## How to decide
 
 First [recover the topic](home-agent.md). An email or a calendar event can create a new task while a person is answering an earlier question. Keep background observations separate from the question actually delivered.
 
-In the proposed design, Home Assistant supplies a possible task. Ask Hermes for two separate reasons before proposing speech.
+[Home](system-design.md#when-to-interrupt) asks Gemini for one decision using the current evidence and recent activity. Evaluate two questions together. Home Assistant can supply an event through a publisher. The device reports attention and controls playback. It cannot grant an invitation on every visit.
 
 1. **Why this offer?** A request to review groceries before shopping or a bag being packed could make the list relevant. An item on a list may have been there for days.
 2. **Why now?** A conversation just ended and the person turned toward Postie. This suggests a possible opening. If the microphone is unavailable, whether the conversation ended may be unknown.
@@ -31,9 +45,9 @@ Use only the observations so far, earlier offers and stated preferences. Keep an
 | --- | --- |
 | Speak | Propose one brief, specific offer. The Mac checks that the moment is still current before starting audio. |
 | Wait | Stay quiet and discard any prepared speech. Reconsider the task if something relevant changes during this visit, such as the call ending. A visibility heartbeat alone adds no new context. |
-| Skip | Drop this offer. If someone says “Don't bring that up again today,” respect that scope across visits. Do not infer a lasting preference from silence. |
+| Skip | Retire this revision. Use explicit feedback as evidence on future opportunities. Long-lived personal preferences require separate memory. |
 
-The Mac must block dismissed, stale or repeated offers and honor mute and stop even if Hermes proposes speech. Losing sight of the person cancels pending speech. A new visit must never inherit it. The current detector cannot distinguish people who swap places without a gap, so it cannot attribute personal preferences by sight.
+Home handles revisions and receipts. Devices stop stale speech and honor mute and stop even if the model proposes speaking. Losing sight of the person cancels pending speech. A new visit must never inherit it. The current detector cannot distinguish people who swap places without a gap, so it cannot attribute personal preferences by sight.
 
 ## Two ways to help
 

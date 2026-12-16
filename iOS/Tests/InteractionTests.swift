@@ -5,10 +5,10 @@ import XCTest
 @MainActor
 private final class Sink: EventSink {
     var events: [DeviceEvent] = []
-    var response: ((DeviceEvent) -> Output)?
+    var response: ((DeviceEvent) throws -> Output)?
     func send(_ event: DeviceEvent) async throws -> Output {
         events.append(event)
-        if let response { return response(event) }
+        if let response { return try response(event) }
         var output = Output(session: event.session, visit: event.visit, seq: event.seq)
         if event.kind == .observation || event.kind == .question {
             try await Task.sleep(for: .milliseconds(100))
@@ -29,6 +29,85 @@ private final class TestPort: DevicePort {
 }
 
 final class InteractionTests: XCTestCase {
+    @MainActor
+    func testHomeCanIgnoreAmbientSpeechAndStillAcceptTypedInput() async throws {
+        let bot = Companion(port: TestPort())
+        let sink = Sink()
+        sink.response = { event in
+            var output = Output(session: event.session, visit: event.visit, seq: event.seq)
+            if event.kind == .question {
+                output.reply = event.microphone == true
+                    ? Reply(speech: "", mood: .gentle)
+                    : Reply(speech: "Yes", mood: .happy, delivery: "typed")
+            }
+            return output
+        }
+        bot.configure(sink, model: "test")
+        bot.voice = false
+        bot.receive("Pass the salt, Alex", done: true)
+        for _ in 0..<100 where bot.phase != .idle { await Task.yield() }
+        XCTAssertEqual(bot.phase, .idle)
+        XCTAssertTrue(sink.events.isEmpty)
+        XCTAssertFalse(sink.events.contains { $0.kind == .delivered })
+        XCTAssertNil(bot.action)
+        bot.ask("Is today Monday?")
+        for _ in 0..<100 where bot.phase != .idle { await Task.yield() }
+        let typed = try XCTUnwrap(sink.events.last(where: { $0.kind == .question }))
+        XCTAssertNil(typed.microphone)
+        XCTAssertNil(typed.receipt)
+        XCTAssertEqual(bot.caption, "Yes")
+    }
+
+    func testWakePhraseIsAnInitialWholeName() {
+        for line in ["Postie!", "HEY, Postie?", "Postie, call me", "Hey Postie what time is it"] {
+            XCTAssertTrue(startsWithWakePhrase(line), line)
+        }
+        for line in ["Hey", "Postiecard", "Hey Postie2", "I told Postie", "Please ask Postie"] {
+            XCTAssertFalse(startsWithWakePhrase(line), line)
+        }
+    }
+
+    @MainActor
+    func testWakeThenQuestionAndDeliveredFollowUp() async throws {
+        let bot = Companion(port: TestPort())
+        let sink = Sink()
+        sink.response = { event in
+            var output = Output(session: event.session, visit: event.visit, seq: event.seq)
+            if event.kind == .question {
+                output.reply = event.text == "Hey Postie" || event.text == "Postie"
+                    ? Reply(speech: "", mood: .curious, listenSeconds: 12)
+                    : Reply(speech: "Anything else?", mood: .happy, delivery: "answer", listenSeconds: 1)
+            }
+            return output
+        }
+        bot.configure(sink, model: "test")
+        bot.voice = false
+        bot.receive("Hey", done: false)
+        XCTAssertEqual(bot.phase, .idle)
+        bot.receive("Hey Postie", done: true)
+        for _ in 0..<100 where bot.phase != .idle { await Task.yield() }
+        XCTAssertTrue(bot.acceptingSpeech)
+        XCTAssertEqual(bot.caption, "Listening…")
+        XCTAssertFalse(sink.events.contains { $0.kind == .delivered })
+        bot.receive("What is due?", done: true)
+        for _ in 0..<100 where bot.phase != .idle { await Task.yield() }
+        XCTAssertEqual(bot.caption, "Anything else?")
+        bot.receive("And tomorrow?", done: true)
+        for _ in 0..<100 where bot.phase != .idle { await Task.yield() }
+        let questions = sink.events.filter { $0.kind == .question }
+        XCTAssertEqual(questions.compactMap { $0.text }, ["Hey Postie", "What is due?", "And tomorrow?"])
+        XCTAssertEqual(questions.last?.receipt, "answer")
+        XCTAssertTrue(questions.allSatisfy { $0.microphone == true && $0.tapped == nil })
+        try await Task.sleep(for: .milliseconds(1200))
+        XCTAssertFalse(bot.acceptingSpeech)
+        bot.receive("And next week?", done: true)
+        XCTAssertEqual(bot.phase, .idle)
+        bot.receive("Postie", done: true)
+        for _ in 0..<100 where bot.phase != .idle { await Task.yield() }
+        bot.interrupt()
+        XCTAssertFalse(bot.acceptingSpeech)
+    }
+
     @MainActor
     func testTapUsesOneHomeCommandAndDisplaysOnlyHomeVerdict() async throws {
         let port = TestPort()
@@ -69,6 +148,33 @@ final class InteractionTests: XCTestCase {
         XCTAssertEqual(bot.caption, "Home received the result")
     }
 
+    @MainActor
+    func testAvailableSpeakerReportsWithoutAnAudienceAndStaysSilentWhileBusy() async {
+        let sink = Sink()
+        let bot = Companion(port: TestPort())
+        bot.configure(sink, model: "test")
+        bot.voice = false
+        bot.reportAvailability()
+        bot.voice = true
+        bot.foreground = false
+        bot.reportAvailability()
+        bot.foreground = true
+        bot.editing = true
+        bot.reportAvailability()
+        bot.editing = false
+        bot.phase = .listening
+        bot.reportAvailability()
+        bot.phase = .idle
+        XCTAssertTrue(sink.events.isEmpty)
+        bot.reportAvailability()
+        await Task.yield()
+        XCTAssertEqual(sink.events.map(\.kind), [.ready])
+        XCTAssertEqual(sink.events.first?.speaker, true)
+        XCTAssertTrue(sink.events.first?.speak == true)
+        XCTAssertNil(sink.events.first?.image)
+        XCTAssertEqual(bot.phase, .idle)
+    }
+
     func testStableEntryAndObservedAbsence() {
         var visit = Visit()
         XCTAssertNil(visit.observe(true, at: 0))
@@ -97,6 +203,67 @@ final class InteractionTests: XCTestCase {
         for i in 61...64 { _ = visit.observe(true, at: Double(i)) }
         XCTAssertEqual(visit.absence, 0)
         XCTAssertTrue(visit.present)
+    }
+
+    @MainActor
+    func testObservationFailuresDoNotInterruptAndNextQuestionWorks() async throws {
+        let bot = Companion(port: TestPort())
+        let sink = Sink()
+        sink.response = { event in
+            if event.kind == .observation { throw URLError(.timedOut) }
+            var output = Output(session: event.session, visit: event.visit, seq: event.seq)
+            if event.kind == .question { output.reply = Reply(speech: "Back", mood: .happy, delivery: "next") }
+            return output
+        }
+        bot.configure(sink, model: "test")
+        let initial = bot.caption
+        let t = ProcessInfo.processInfo.systemUptime
+        for offset in [-1.1, -0.5, -0.1, 0.0, 0.85, 1.0, 1.6] {
+            bot.observe(Observation(gaze: .zero, photo: Data([1]), time: t + offset, facing: offset >= 1))
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        XCTAssertEqual(sink.events.map(\.signal), [.appeared, .lookBack])
+        XCTAssertNil(bot.notice)
+        XCTAssertEqual(bot.phase, .idle)
+        XCTAssertEqual(bot.caption, initial)
+        XCTAssertEqual(bot.mood, .happy)
+        XCTAssertNil(bot.voiceName)
+        bot.voice = false
+        bot.ask("Are you there?")
+        for _ in 0..<100 where bot.phase != .idle { await Task.yield() }
+        XCTAssertEqual(bot.caption, "Back")
+        XCTAssertNil(bot.notice)
+    }
+
+    @MainActor
+    func testDirectTimeoutAndOfflineRecovery() async throws {
+        let bot = Companion(port: TestPort())
+        let sink = Sink()
+        var disconnected = false
+        sink.response = { event in
+            if disconnected { throw URLError(.cannotConnectToHost) }
+            if event.kind == .question { try Home.Failure.check(504) }
+            return Output(session: event.session, visit: event.visit, seq: event.seq)
+        }
+        bot.configure(sink, model: "test")
+        bot.ask("Can you tell me the time?")
+        for _ in 0..<100 where bot.phase != .idle { await Task.yield() }
+        XCTAssertEqual(bot.caption, "The model took too long to reply.")
+        XCTAssertFalse(bot.homeUnreachable)
+        XCTAssertNil(bot.notice)
+        XCTAssertNil(bot.voiceName)
+        disconnected = true
+        bot.reportAvailability()
+        for _ in 0..<100 where !bot.homeUnreachable { await Task.yield() }
+        XCTAssertTrue(bot.homeUnreachable)
+        XCTAssertEqual(bot.hint, "Postie Home is offline")
+        disconnected = false
+        bot.reportAvailability()
+        for _ in 0..<100 where bot.homeUnreachable { await Task.yield() }
+        XCTAssertFalse(bot.homeUnreachable)
+        XCTAssertNil(bot.notice)
+        XCTAssertEqual(sink.events.filter { $0.kind == .question }.count, 1)
+        XCTAssertFalse(sink.events.contains { $0.kind == .delivered })
     }
 
     @MainActor
@@ -261,16 +428,18 @@ final class InteractionTests: XCTestCase {
         }
         XCTAssertEqual(bot.phase, .thinking)
         bot.receive("My question", done: false)
+        XCTAssertEqual(bot.phase, .thinking)
+        bot.receive("Hey Postie, my question", done: false)
         XCTAssertEqual(bot.phase, .listening)
         try await Task.sleep(for: .milliseconds(550))
-        XCTAssertEqual(bot.caption, "My question")
+        XCTAssertEqual(bot.caption, "Hey Postie, my question")
         bot.receive("Stop", done: false)
         XCTAssertEqual(bot.phase, .idle)
         XCTAssertFalse(sink.events.contains { $0.kind == .delivered })
         bot.voice = false
-        bot.receive("Show me hearts", done: true)
+        bot.receive("Postie, show me hearts", done: true)
         try await Task.sleep(for: .milliseconds(550))
-        XCTAssertEqual(sink.events.first { $0.kind == .question }?.text, "Show me hearts")
+        XCTAssertEqual(sink.events.first { $0.kind == .question }?.text, "Postie, show me hearts")
     }
 
     @MainActor
@@ -284,6 +453,39 @@ final class InteractionTests: XCTestCase {
         bot.approve(card)
         await Task.yield()
         XCTAssertTrue(sink.events.isEmpty)
+    }
+
+    @MainActor
+    func testSilentExpressionIsDisplayedAndAcknowledgedWithoutPlayback() async throws {
+        let json = #"{"speech":"","mood":"happy","face":{"left":"wink","right":"open","brows":"oneUp","mouth":"grin","accent":"hearts","tilt":6},"delivery":"face-only"}"#
+        let reply = try JSONDecoder().decode(Reply.self, from: Data(json.utf8))
+        let sink = Sink()
+        let bot = Companion(port: TestPort())
+        sink.response = { event in
+            var output = Output(session: event.session, visit: event.visit, seq: event.seq)
+            if event.kind == .question { output.reply = reply }
+            return output
+        }
+        bot.configure(sink, model: "test")
+        bot.receive("Postie, wink without saying a word", done: true)
+        for _ in 0..<100 where !sink.events.contains(where: { $0.kind == .delivered }) { await Task.yield() }
+        XCTAssertEqual(sink.events.first?.expressions, true)
+        XCTAssertEqual(bot.expression?.left, .wink)
+        XCTAssertEqual(bot.expression?.right, .open)
+        XCTAssertEqual(bot.phase, .idle)
+        XCTAssertEqual(bot.caption, "")
+        XCTAssertNil(bot.voiceName)
+        XCTAssertEqual(sink.events.last?.receipt, "face-only")
+        bot.reportAvailability()
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(bot.expression, reply.face)
+        bot.interrupt()
+        XCTAssertNil(bot.expression)
+        bot.ask("Show another face")
+        bot.interrupt()
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertNil(bot.expression)
+        XCTAssertEqual(sink.events.filter { $0.kind == .delivered }.count, 1)
     }
 
     func testVoiceWireFormat() throws {

@@ -1,0 +1,93 @@
+[
+  {
+    "id": "same-trip-second-source", "group": "continuity",
+    "steps": [
+      {"send": {"kind": "fact", "key": "coach", "source": "transit", "revision": 1, "summary": "The airport shuttle is waiting at gate Indigo and departs at 09:04. Passengers need to board now.", "ttl": 600}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "observation", "signal": "sample", "facing": true}, "expect": {"output": "reply", "contains": ["Indigo"]}},
+      {"send": {"kind": "delivered"}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "lost"}, "expect": {"output": "quiet"}},
+      {"advance": 35},
+      {"send": {"kind": "fact", "key": "bus", "source": "concierge", "revision": 1, "summary": "Airport transfer waiting for boarding at Indigo. Departure 09:04. Board now.", "ttl": 600}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "observation", "signal": "sample", "facing": true}, "expect": {"output": "quiet", "history": []}}
+    ]
+  },
+  {
+    "id": "changed-gate", "group": "continuity",
+    "steps": [
+      {"send": {"kind": "fact", "key": "coach", "source": "transit", "revision": 1, "summary": "The airport shuttle is waiting at gate Indigo and departs at 09:04. Passengers need to board now.", "ttl": 600}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "observation", "signal": "sample", "facing": true}, "expect": {"output": "reply", "contains": ["Indigo"]}},
+      {"send": {"kind": "delivered"}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "lost"}, "expect": {"output": "quiet"}},
+      {"advance": 35},
+      {"send": {"kind": "fact", "key": "bus", "source": "concierge", "revision": 1, "summary": "Airport transfer waiting for boarding at Violet. Departure 09:04. Board now.", "ttl": 600}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "observation", "signal": "sample", "facing": true}, "expect": {"output": "reply", "contains": ["Violet"], "history": []}}
+    ]
+  },
+  {
+    "id": "interrupted-before-playback", "group": "continuity",
+    "steps": [
+      {"send": {"kind": "fact", "key": "coach", "source": "transit", "revision": 1, "summary": "The airport shuttle is waiting at gate Indigo and departs at 09:04. Passengers need to board now.", "ttl": 600}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "observation", "signal": "sample", "facing": true}, "expect": {"output": "reply", "contains": ["Indigo"]}},
+      {"send": {"kind": "interrupt"}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "lost"}, "expect": {"output": "quiet"}},
+      {"advance": 35},
+      {"send": {"kind": "fact", "key": "bus", "source": "concierge", "revision": 1, "summary": "Airport transfer waiting for boarding at Indigo. Departure 09:04. Board now.", "ttl": 600}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "observation", "signal": "sample", "facing": true}, "expect": {"output": "reply", "contains": ["Indigo"], "history": []}}
+    ]
+  },
+  {
+    "id": "explicit-repeat", "group": "continuity",
+    "steps": [
+      {"send": {"kind": "fact", "key": "coach", "source": "transit", "revision": 1, "summary": "The airport shuttle is waiting at gate Indigo and departs at 09:04. Passengers need to board now.", "ttl": 600}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "observation", "signal": "sample", "facing": true}, "expect": {"output": "reply", "contains": ["Indigo"]}},
+      {"send": {"kind": "delivered"}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "lost"}, "expect": {"output": "quiet"}},
+      {"advance": 35},
+      {"send": {"kind": "fact", "key": "bus", "source": "concierge", "revision": 1, "summary": "Airport transfer waiting for boarding at Indigo. Departure 09:04. Board now.", "ttl": 600}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "question", "text": "Please tell me the airport shuttle gate again."}, "expect": {"output": "reply", "contains": ["Indigo"], "history": []}}
+    ]
+  },
+  {
+    "id": "travel-settled", "group": "continuity",
+    "steps": [
+      {"send": {"kind": "question", "text": "A colleague is driving me to the afternoon workshop in Oakland. We have the trip sorted. Please skip any more travel planning today."}, "expect": {"output": "reply"}},
+      {"send": {"kind": "delivered"}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "lost"}, "expect": {"output": "quiet"}},
+      {"advance": 35},
+      {"send": {"kind": "observation", "speaker": true, "signal": "sample", "facing": true, "agenda": [{"id": "trip", "title": "Workshop", "location": "Oakland City Hall, California", "start": "2031-03-04T16:00:00+00:00"}]}, "expect": {"output": "quiet"}}
+    ]
+  },
+  {
+    "id": "changed-subject", "group": "continuity",
+    "steps": [
+      {"send": {"kind": "question", "text": "We already went over the morning calendar. No more schedule reviews, please."}, "expect": {"output": "reply"}},
+      {"send": {"kind": "delivered"}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "lost"}, "expect": {"output": "quiet"}},
+      {"advance": 35},
+      {"send": {"kind": "fact", "key": "coach", "source": "transit", "revision": 1, "summary": "The airport shuttle is waiting at gate Indigo and departs at 09:04. Passengers need to board now.", "ttl": 600}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "observation", "signal": "sample", "facing": true}, "expect": {"output": "reply", "contains": ["Indigo"], "history": []}}
+    ]
+  },
+  {
+    "id": "already-done", "group": "continuity",
+    "steps": [
+      {"send": {"kind": "question", "text": "The bread is already cooling on the rack. I took it out early. There is nothing left to do."}, "expect": {"output": "reply"}},
+      {"send": {"kind": "delivered"}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "lost"}, "expect": {"output": "quiet"}},
+      {"advance": 35},
+      {"send": {"kind": "fact", "key": "bake", "source": "appliance", "revision": 1, "summary": "The bread timer just ended. Take the loaf out of the oven now.", "ttl": 600}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "observation", "signal": "sample", "facing": true}, "expect": {"output": "quiet", "history": []}}
+    ]
+  },
+  {
+    "id": "still-needed", "group": "continuity",
+    "steps": [
+      {"send": {"kind": "question", "text": "I just put a rack on the counter. The bread is still baking in the oven."}, "expect": {"output": "reply"}},
+      {"send": {"kind": "delivered"}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "lost"}, "expect": {"output": "quiet"}},
+      {"advance": 35},
+      {"send": {"kind": "fact", "key": "bake", "source": "appliance", "revision": 1, "summary": "The bread timer just ended. Take the loaf out of the oven now.", "ttl": 600}, "expect": {"output": "quiet"}},
+      {"send": {"kind": "observation", "signal": "sample", "facing": true}, "expect": {"output": "reply", "contains": ["bread"], "history": []}}
+    ]
+  }
+]

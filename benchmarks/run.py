@@ -15,9 +15,26 @@ ROOT = Path(__file__).resolve().parent
 VERSION = 1
 # Each row names the acceptance cases and the scope of the result.
 SUITES = {
+    "household": (
+        "H3",
+        "task switching, long-term recall, proactive follow-through and verified effects",
+    ),
+    "participation": (
+        "M6",
+        "timing on matched follow-ups, side conversations and openings to help",
+    ),
+    "behavior": (
+        "B1",
+        "household timelines, interruption and omission counts, independent review with --live",
+    ),
     "home": (
         "H2",
         "Home HTTP episodes, actual coordinator, optional hosted decisions and skill/tool checks",
+    ),
+    "continuity": ("M7", "recent exchanges, changed circumstances and repeat offers"),
+    "attention": (
+        "M6 M11",
+        "first and repeat arrivals, a timely update and directed speech",
     ),
     "replay": (
         "C1 C2",
@@ -39,7 +56,16 @@ SUITES = {
         "replay selected procedures, check list effects and repeat lessons",
     ),
 }
-LIVE_ONLY = {"services", "restart", "history", "rsi", "reuse"}
+LIVE_ONLY = {
+    "participation",
+    "continuity",
+    "attention",
+    "services",
+    "restart",
+    "history",
+    "rsi",
+    "reuse",
+}
 LOCAL_ONLY = {"replay", "cooldown"}
 
 
@@ -54,8 +80,31 @@ def digest(paths):
 def commands(args, output):
     live = ["--live"] if args.live else []
     core = ["uv", "run", "--no-project", "--python", "3.14", "--script"]
-    if args.suite == "home":
-        yield ["uv", "run", "--no-project", "--script", "home_trial.py", *live]
+    if args.suite == "household":
+        yield [
+            "uv",
+            "run",
+            "--no-project",
+            "--script",
+            "household_trial.py",
+            "--seed",
+            str(args.seed),
+            *live,
+            *(["--compare"] if args.compare else []),
+            *(["--day"] if args.pack else []),
+        ]
+    elif args.suite == "continuity":
+        yield [
+            "uv",
+            "run",
+            "--no-project",
+            "--script",
+            "home_trial.py",
+            "--continuity",
+            *live,
+        ]
+    elif args.suite in ("home", "attention", "behavior", "participation"):
+        yield ["uv", "run", "--no-project", "--script", f"{args.suite}_trial.py", *live]
     elif args.suite == "replay":
         yield [
             "uv",
@@ -158,18 +207,35 @@ def execute(args, output):
         "status": "incomplete",
     }
     start = time.monotonic()
-    if args.suite in ("services", "home"):
+    if args.suite in (
+        "services",
+        "household",
+        "home",
+        "attention",
+        "continuity",
+        "behavior",
+        "participation",
+    ):
         report["bridge_sha256"] = {
             p.name: hashlib.sha256(p.read_bytes()).hexdigest()
             for p in (ROOT.parent / "Home").glob("*.py")
             if not p.name.startswith("test_")
         }
-    if args.suite in ("history", "restart"):
+    if args.suite == "household":
+        report["compare"] = args.compare
+        report["day"] = bool(args.pack)
+    if args.suite in ("history", "restart", "household"):
         report["seed"] = args.seed
     if args.live:
-        report["provider"] = (
-            "Google + OpenAI" if args.suite in ("services", "home") else "OpenAI"
-        )
+        report["provider"] = {
+            "household": "Google",
+            "behavior": "Google + OpenAI",
+            "attention": "Google",
+            "participation": "Google",
+            "continuity": "Google",
+            "services": "Google + OpenAI",
+            "home": "Google + OpenAI",
+        }.get(args.suite, "OpenAI")
     try:
         if args.use:
             selected = args.use / "selection/selected.json"
@@ -207,6 +273,18 @@ def execute(args, output):
                     return code
         if args.suite not in LOCAL_ONLY and not report["rows"]:
             raise ValueError("Benchmark exited without recording any cases")
+        if args.suite == "household":
+            import household_score
+
+            if not household_score.score(report, output):
+                report["status"] = "failed"
+                return 1
+        if args.suite == "behavior":
+            import behavior
+
+            if not behavior.score(report, output):
+                report["status"] = "failed"
+                return 1
         if args.suite in ("rsi", "reuse"):
             selection = output / "selection"
             scores = json.loads((selection / "report.json").read_text())
@@ -239,7 +317,7 @@ def execute(args, output):
         print(error, file=sys.stderr)
         return 1
     finally:
-        if args.suite == "home":
+        if args.suite in ("home", "continuity"):
             groups = {}
             for row in report["rows"]:
                 bucket = groups.setdefault(row["group"], {"passed": 0, "total": 0})
@@ -260,8 +338,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suite", choices=["list", *SUITES])
     parser.add_argument("--live", action="store_true", help="allow hosted inference")
+    parser.add_argument(
+        "--compare",
+        action="store_true",
+        help="H3 paired scoped Hermes archive diagnostic",
+    )
     parser.add_argument("--runtime", choices=("hermes", "hermes-inline", "freehand"))
-    parser.add_argument("--pack", action="append", help="restrict the topics corpus")
+    parser.add_argument(
+        "--pack", action="append", help="restrict topics or use household --pack day"
+    )
     parser.add_argument("--writer", choices=("hermes", "freehand"))
     parser.add_argument("--seed", type=int)
     parser.add_argument("--use", type=Path, help="prior RSI result directory")
@@ -278,17 +363,25 @@ def main():
         parser.error(
             "This suite requires --live" if not a.live else "Local checks only"
         )
-    if a.pack and a.suite != "topics":
-        parser.error("--pack applies only to topics")
+    if a.compare and a.suite != "household":
+        parser.error("--compare applies only to household")
+    if (
+        a.pack
+        and a.suite != "topics"
+        and not (a.suite == "household" and a.pack == ["day"])
+    ):
+        parser.error("Use --pack with topics or household --pack day")
     if a.runtime and (a.suite != "topics" or not a.live):
         parser.error("--runtime applies only to topics --live")
     if (
         a.writer
         and a.suite != "restart"
         or a.seed is not None
-        and a.suite not in ("history", "restart")
+        and a.suite not in ("history", "restart", "household")
     ):
-        parser.error("--writer is for restart, --seed is for restart and history")
+        parser.error(
+            "--writer is for restart, --seed is for restart, history and household"
+        )
     if a.lessons and a.suite != "rsi":
         parser.error("--lessons applies only to rsi")
     if a.suite == "reuse" and not a.use:

@@ -202,6 +202,7 @@ final class Microphone: @unchecked Sendable {
         func append(_ raw: AVAudioPCMBuffer, time: AVAudioTime) {
             #if os(macOS)
                 let buffer = echo?.clean(raw, time: time) ?? raw
+                RoomRecording.shared?.append(raw, buffer, at: time)
             #else
                 let buffer = raw
             #endif
@@ -353,6 +354,7 @@ final class Microphone: @unchecked Sendable {
         guard format.sampleRate > 0, format.channelCount > 0 else { throw CocoaError(.featureUnsupported) }
         #if os(macOS)
             input.echo = AcousticEcho(rate: format.sampleRate)
+            RoomRecording.shared?.start()
         #endif
         node.installTap(onBus: 0, bufferSize: 1024, format: format) { [input] buffer, time in
             input.append(buffer, time: time)
@@ -373,6 +375,11 @@ final class Microphone: @unchecked Sendable {
         generation = id
         task?.cancel()
         let request = SFSpeechAudioBufferRecognitionRequest()
+        request.contextualStrings = ["Postie", "Hey Postie"]
+        #if os(macOS)
+            // Never fall back to network transcription for the continuous room mic.
+            request.requiresOnDeviceRecognition = true
+        #endif
         request.shouldReportPartialResults = true
         input.replace(request)
         let started = ProcessInfo.processInfo.systemUptime
@@ -435,6 +442,7 @@ final class Microphone: @unchecked Sendable {
         engine?.inputNode.removeTap(onBus: 0)
         engine = nil
         #if os(macOS)
+            RoomRecording.shared?.stop()
             input.echo = nil
         #endif
         _ = input.takeLevel()

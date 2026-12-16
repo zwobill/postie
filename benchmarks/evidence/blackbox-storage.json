@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-16",
+  "environment": "macOS arm64, locked Rust dev build, headless, local SQLite + filesystem, fresh data directory per run",
+  "blackbox": "219f981bff04895130ea278e387c04ce9875600e",
+  "thelake": "30062b5f856c02d582af00fb52f140bbd9aae07b",
+  "lib_bundle": "blackbox-v0.1.0-rc.1-darwin-arm64.tar.gz",
+  "ducklake_extension_sha256": "9048b52b2422d281479912153a6e05eaa247d9a9b91738c4a2204ca586361496",
+  "probe_sha256": "b2ec22b3b8e63fcc61502779e573bb18e5378ba22092fbcfaa11b8ade43d5fd5",
+  "runs": [
+    {
+      "h3_report": {
+        "mode": "fixture",
+        "seed": 42,
+        "benchmark_sha256": "a5accd8d0973fc8fb06f24f07f2cde3b3d3c1bfbeb11ebd01a69c36786ba51eb",
+        "started": "2026-12-16T19:23:58.649416+00:00"
+      },
+      "local_probe": {
+        "mode": "fixture",
+        "stories_sha256": "e606fe14402f83372b15d15a457b62340a16d13caa9a25fdd915478979333d79",
+        "scoped_task_sql": true,
+        "existing_by_id": {
+          "2": 5
+        },
+        "existing_bounded": {
+          "2": 5
+        },
+        "immediate_by_id": {
+          "404": 5
+        },
+        "immediate_bounded": {
+          "1": 5
+        },
+        "summary_observed_ms": [
+          199,
+          412,
+          918,
+          746,
+          958
+        ],
+        "rows_after_retry": {
+          "bounded": 4,
+          "by_id": 2,
+          "usage": [
+            17,
+            5
+          ]
+        },
+        "cross_session_link_tempo": true,
+        "cross_session_link_details": false,
+        "latest_receipt_by_limit": {
+          "1000": false,
+          "1001": true
+        },
+        "decisions": 32,
+        "mismatches": [],
+        "writes": 142,
+        "median_write_ms": 20.1,
+        "median_read_ms": 17.3,
+        "last_ack_recovered": true,
+        "restart_mismatches": 0
+      }
+    },
+    {
+      "h3_report": {
+        "mode": "hosted",
+        "seed": 42,
+        "benchmark_sha256": "434b31153f84cfa40caac1399cf5edcc98b0f665cd1a935846f9d057ee655c2f",
+        "started": "2026-12-16T19:15:19.842142+00:00"
+      },
+      "local_probe": {
+        "mode": "hosted",
+        "stories_sha256": "e606fe14402f83372b15d15a457b62340a16d13caa9a25fdd915478979333d79",
+        "scoped_task_sql": true,
+        "existing_by_id": {
+          "2": 5
+        },
+        "existing_bounded": {
+          "2": 5
+        },
+        "immediate_by_id": {
+          "404": 5
+        },
+        "immediate_bounded": {
+          "1": 5
+        },
+        "summary_observed_ms": [
+          318,
+          231,
+          954,
+          942,
+          886
+        ],
+        "rows_after_retry": {
+          "bounded": 4,
+          "by_id": 2,
+          "usage": [
+            17,
+            5
+          ]
+        },
+        "cross_session_link_tempo": true,
+        "cross_session_link_details": false,
+        "latest_receipt_by_limit": {
+          "1000": false,
+          "1001": true
+        },
+        "decisions": 34,
+        "mismatches": [],
+        "writes": 142,
+        "median_write_ms": 19.3,
+        "median_read_ms": 16.2,
+        "last_ack_recovered": true,
+        "restart_mismatches": 0
+      }
+    },
+    {
+      "h3_report": {
+        "mode": "fixture",
+        "seed": 42,
+        "benchmark_sha256": "aed13cb65f04072e55de939b3705de404b13db03a1aa22cd1b7bbe2d3a0c5de5",
+        "started": "2026-12-16T20:20:27.400402+00:00"
+      },
+      "local_probe": {
+        "mode": "fixture",
+        "stories_sha256": "e606fe14402f83372b15d15a457b62340a16d13caa9a25fdd915478979333d79",
+        "scoped_task_sql": true,
+        "existing_by_id": {
+          "2": 5
+        },
+        "existing_bounded": {
+          "2": 5
+        },
+        "immediate_by_id": {
+          "404": 5
+        },
+        "immediate_bounded": {
+          "1": 5
+        },
+        "summary_observed_ms": [
+          316,
+          353,
+          970,
+          950,
+          950
+        ],
+        "rows_after_retry": {
+          "bounded": 4,
+          "by_id": 2,
+          "usage": [
+            17,
+            5
+          ]
+        },
+        "cross_session_link_tempo": true,
+        "cross_session_link_details": false,
+        "latest_receipt_by_limit": {
+          "1000": false,
+          "1001": true
+        },
+        "decisions": 32,
+        "mismatches": [],
+        "writes": 142,
+        "median_write_ms": 18.9,
+        "median_read_ms": 16.0,
+        "last_ack_recovered": true,
+        "restart_mismatches": 0
+      }
+    }
+  ]
+}

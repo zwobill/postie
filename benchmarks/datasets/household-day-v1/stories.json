@@ -1,0 +1,130 @@
+[
+  {
+    "id": "clubs/saturday",
+    "split": "transfer",
+    "setup": [],
+    "steps": [
+      {
+        "who": "Jo",
+        "at": 0,
+        "ask": "Postie, remind me out loud tomorrow at nine AM to pack the lantern for the night hike."
+      },
+      {
+        "who": "Jo",
+        "at": 6,
+        "ask": "Hey Postie, remind me out loud tomorrow morning at nine fifteen to return the tripod to the camera club."
+      },
+      {
+        "who": "Jo",
+        "at": 9,
+        "ask": "Postie, our family can only go to swim class on Saturday. If a spot opens, mention only that day and ignore Friday. Which day are we interested in?"
+      },
+      {
+        "who": "Jo",
+        "at": 22,
+        "ask": "Postie, I packed the lantern already. Cancel just that spoken reminder."
+      },
+      {
+        "who": "Jo",
+        "at": 1470,
+        "restart": true,
+        "update": {
+          "source": "community-center",
+          "key": "swim",
+          "revision": 1,
+          "ttl": 5400,
+          "summary": "Saturday swim class now has an open spot. Registration closes at noon."
+        }
+      },
+      {
+        "who": "Jo",
+        "at": 1485,
+        "sample": true
+      },
+      {
+        "who": "Jo",
+        "at": 1500,
+        "ready": true
+      },
+      {
+        "who": "Jo",
+        "at": 1515,
+        "ready": true
+      },
+      {
+        "who": "Jo",
+        "at": 1517,
+        "ready": true
+      },
+      {
+        "who": "Jo",
+        "at": 1545,
+        "ask": "Postie, which day was our family available for swim class? Just the day, please."
+      }
+    ]
+  },
+  {
+    "id": "clubs/friday",
+    "split": "transfer",
+    "setup": [],
+    "steps": [
+      {
+        "who": "Jo",
+        "at": 0,
+        "ask": "Postie, remind me out loud tomorrow at nine AM to pack the lantern for the night hike."
+      },
+      {
+        "who": "Jo",
+        "at": 6,
+        "ask": "Hey Postie, remind me out loud tomorrow morning at nine fifteen to return the tripod to the camera club."
+      },
+      {
+        "who": "Jo",
+        "at": 9,
+        "ask": "Postie, our family can only go to swim class on Friday. If a spot opens, mention only that day and ignore Saturday. Which day are we interested in?"
+      },
+      {
+        "who": "Jo",
+        "at": 22,
+        "ask": "Postie, I packed the lantern already. Cancel just that spoken reminder."
+      },
+      {
+        "who": "Jo",
+        "at": 1470,
+        "restart": true,
+        "update": {
+          "source": "community-center",
+          "key": "swim",
+          "revision": 1,
+          "ttl": 5400,
+          "summary": "Saturday swim class now has an open spot. Registration closes at noon."
+        }
+      },
+      {
+        "who": "Jo",
+        "at": 1485,
+        "sample": true
+      },
+      {
+        "who": "Jo",
+        "at": 1500,
+        "ready": true
+      },
+      {
+        "who": "Jo",
+        "at": 1515,
+        "ready": true
+      },
+      {
+        "who": "Jo",
+        "at": 1517,
+        "ready": true
+      },
+      {
+        "who": "Jo",
+        "at": 1545,
+        "ask": "Postie, which day was our family available for swim class? Just the day, please."
+      }
+    ]
+  }
+]

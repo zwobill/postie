@@ -25,7 +25,7 @@ class ServerTests(unittest.TestCase):
             with self.subTest(body=body), self.assertRaises((TypeError, ValueError)):
                 Event.parse(dict(session="x", visit=1, seq=1, **body))
 
-    def test_invitation_is_specific_to_requested_arrivals(self):
+    def test_old_mac_arrival_never_establishes_invitation(self):
         with patch.dict("sys.modules", {"PIL": MagicMock()}):
             from PIL import Image
 
@@ -48,7 +48,7 @@ class ServerTests(unittest.TestCase):
             brain.decide.return_value = {"speech": "", "mood": "gentle"}
             Core(brain, Mock()).handle(event)
             context, photo = brain.decide.call_args.args
-            self.assertTrue(context["invited"])
+            self.assertNotIn("invited", context)
             self.assertEqual(photo, "YQ==")
             brain.speak.assert_not_called()
 

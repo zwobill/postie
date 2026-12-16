@@ -24,4 +24,7 @@ jobs:
           python -m pip install uv==0.6.6
           python benchmarks/run.py replay
           python benchmarks/run.py home
+          python benchmarks/run.py behavior
+          python benchmarks/run.py household
+          python benchmarks/run.py household --pack day
           uv run --directory benchmarks --locked python -m postie_home demo

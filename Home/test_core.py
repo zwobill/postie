@@ -39,6 +39,85 @@ class CoreTest(unittest.TestCase):
     def context(self):
         return self.brain.decide.call_args.args[0]
 
+    def test_silent_face_is_one_decision_and_only_delivered_faces_enter_history(self):
+        face = {
+            "left": "wink",
+            "right": "star",
+            "brows": "oneUp",
+            "mouth": "grin",
+            "accent": "blush",
+            "tilt": 6,
+        }
+        self.brain.decide.return_value = {
+            **ANSWER,
+            "speech": "",
+            "face": face,
+            "addressee": "postie",
+        }
+
+        def ask(text, receipt=""):
+            return self.send(
+                "question",
+                text=text,
+                speak=True,
+                expressions=True,
+                microphone=True,
+                receipt=receipt,
+            )["reply"]
+
+        first = ask("Postie, give me a wink")
+        self.assertEqual(first["face"], face)
+        self.assertTrue(self.context["expressions"])
+        self.assertEqual(self.brain.decide.call_count, 1)
+        second = ask("Hey Postie, make a face silently")
+        self.assertEqual(self.context["recent_dialogue"], [])
+        ask("Another one", second["delivery"])
+        history = self.context["recent_dialogue"]
+        self.assertEqual(history[0], "You: Hey Postie, make a face silently")
+        self.assertIn("left=wink", history[1])
+        self.assertNotIn("give me a wink", str(history))
+        self.brain.speak.assert_not_called()
+        self.service.assert_not_called()
+
+    def test_face_never_overrides_quiet_or_a_client_without_expressions(self):
+        face = {
+            "left": "star",
+            "right": "joy",
+            "brows": "soft",
+            "mouth": "flat",
+            "accent": "tears",
+            "tilt": 20,
+            "extra": "ignore",
+        }
+        self.brain.decide.return_value = {
+            **ANSWER,
+            "face": face,
+            "addressee": "other",
+            "initiative": "wait",
+        }
+        for reply in [
+            self.send(
+                "question",
+                text="Alex, wait",
+                microphone=True,
+                tapped=True,
+                expressions=True,
+            ),
+            self.send("observation", signal="appeared", expressions=True),
+        ]:
+            self.assertNotIn("face", reply["reply"])
+            self.assertNotIn("delivery", reply["reply"])
+        old = self.send("question", text="Hi")["reply"]
+        self.assertNotIn("face", old)
+        self.assertNotIn("expressions", self.context)
+        display = self.send("question", text="Hi", expressions=True)["reply"]
+        self.assertEqual(display["face"]["tilt"], 10)
+        self.assertNotIn("extra", display["face"])
+        face["mouth"] = "unknown"
+        fallback = self.send("question", text="One more", expressions=True)["reply"]
+        self.assertNotIn("face", fallback)
+        self.assertEqual(fallback["speech"], ANSWER["speech"])
+
     def test_reordered_receipt_commits_only_delivered_words_once(self):
         token = self.send("question", text="First")["reply"]["delivery"]
         self.send("question", text="Second", receipt=token)
@@ -176,7 +255,7 @@ class CoreTest(unittest.TestCase):
         result = self.send("result", token=cmd["id"], outcome="ok", agenda=())
         self.assertEqual(result["reply"]["speech"], "Answer")
         self.assertEqual(self.context["message"], question)
-        self.assertEqual(self.context["agenda_next_24_hours"], [])
+        self.assertEqual(self.context["schedule"], [])
 
     def test_announcement_requires_delivery_and_current_meeting(self):
         agenda = tuple(
@@ -189,6 +268,10 @@ class CoreTest(unittest.TestCase):
                 "observation", signal="sample", agenda=agenda, speak=True, facing=True
             )
 
+        self.brain.decide.return_value = {
+            **ANSWER,
+            "initiative": "speak",
+        }
         reply = observe()["reply"]
         self.assertEqual(reply["appointment"], "420")
         self.assertEqual(self.context["cue"], "upcomingEvent")

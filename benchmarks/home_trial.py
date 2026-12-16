@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["google-auth[requests]==2.55.1", "pillow==12.3.0"]
 # ///
-"""H2. Replay labeled household episodes over the real Home HTTP boundary."""
+"""H2 and M7. Replay labeled household episodes over the real Home HTTP boundary."""
 
 import argparse
 import hashlib
@@ -84,7 +84,10 @@ class Decisions:
                 "title": "Call the vet",
                 "due": "2031-03-05T10:00:00+00:00",
             }
-        return {"skill": "none", "speech": line, "mood": "gentle"}
+        decision = {"skill": "none", "speech": line, "mood": "gentle"}
+        if context.get("cue"):
+            decision["initiative"] = "speak" if line else "skip"
+        return decision
 
 
 def assess(expected, status, body, contexts, calls, viewed):
@@ -182,8 +185,8 @@ def episode(server, root, case, brain, tape, row):
 
     def service(*args, **kwargs):
         services.append(1)
-        if not brain:
-            raise RuntimeError("Unexpected service call in replay")
+        if not brain or case["group"] == "continuity":
+            raise RuntimeError("Unexpected service call")
         return request_service(*args, **kwargs)
 
     server.core = Core(
@@ -261,6 +264,14 @@ def episode(server, root, case, brain, tape, row):
                 "calls": calls,
                 "viewed": viewed,
                 "decisions": len(decisions.inputs),
+                **(
+                    {
+                        "activity": decisions.inputs[0].get("recentActivity"),
+                        "assessment": reply.get("assessment"),
+                    }
+                    if case["group"] == "continuity" and decisions.inputs
+                    else {}
+                ),
                 "errors": errors,
             }
         )
@@ -269,14 +280,15 @@ def episode(server, root, case, brain, tape, row):
     return not decisions.tape
 
 
-def main(live):
-    cases = json.loads((DATA / "episodes.json").read_text())
+def main(live, continuity=False):
+    data = ROOT / "datasets/continuity-v1" if continuity else DATA
+    cases = json.loads((data / "episodes.json").read_text())
     tapes = {} if live else json.loads((DATA / "replay.json").read_text())
     digest = hashlib.sha256()
-    for path in sorted(DATA.rglob("*")):
+    for path in sorted(data.rglob("*")):
         if path.is_file():
             digest.update(
-                path.relative_to(DATA).as_posix().encode() + b"\0" + path.read_bytes()
+                path.relative_to(data).as_posix().encode() + b"\0" + path.read_bytes()
             )
     brain = Brain() if live else None
     passed = total = 0
@@ -285,7 +297,7 @@ def main(live):
         ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server,
     ):
         root = Path(tmp)
-        if live:
+        if live and not continuity:
             profile(root)
         server.code = "fixture"
         thread = threading.Thread(target=server.serve_forever, args=(0.05,))
@@ -298,7 +310,7 @@ def main(live):
                 row = {
                     "id": case["id"],
                     "group": case["group"],
-                    "dataset": "home-v1",
+                    "dataset": data.name,
                     "dataset_sha256": digest.hexdigest(),
                     "trace": [],
                     "passed": False,
@@ -327,4 +339,8 @@ def main(live):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--live", action="store_true")
-    sys.exit(main(parser.parse_args().live))
+    parser.add_argument("--continuity", action="store_true")
+    args = parser.parse_args()
+    if args.continuity and not args.live:
+        parser.error("--continuity requires --live")
+    sys.exit(main(args.live, args.continuity))

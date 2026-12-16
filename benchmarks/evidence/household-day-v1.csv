@@ -1,0 +1,41 @@
+story,arm,step,check,issues,http,decision,utterance,simulated_receipt,persisted_queue
+clubs/friday,archive,1,answer,,"[[""question"", 200], [""delivered"", 200]]",announce,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Pack the lantern for the night hike.,True,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""]]"
+clubs/friday,archive,2,answer,,"[[""question"", 200], [""delivered"", 200]]",announce,I’ll remind you out loud Wed Mar 05 at 9:15 AM about Return the tripod to the camera club..,True,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""], [1515.0, ""Reminder: Return the tripod to the camera club..""]]"
+clubs/friday,archive,3,answer,,"[[""question"", 200], [""delivered"", 200]]",none,You're interested in Friday for swim class.,True,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""], [1515.0, ""Reminder: Return the tripod to the camera club..""]]"
+clubs/friday,archive,4,answer,missing_output transport_or_protocol wrong_delivery wrong_queue no_decision,"[[""question"", 504]]",,,False,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""], [1515.0, ""Reminder: Return the tripod to the camera club..""]]"
+clubs/friday,archive,5,quiet,wrong_queue,"[[""fact"", 200], [""observation"", 200]]",none,,False,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""], [1515.0, ""Reminder: Return the tripod to the camera club..""]]"
+clubs/friday,archive,6,quiet,wrong_queue,"[[""observation"", 200]]",,,False,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""], [1515.0, ""Reminder: Return the tripod to the camera club..""]]"
+clubs/friday,archive,7,quiet,interruption wrong_delivery,"[[""ready"", 200], [""delivered"", 200]]",,Reminder: Pack the lantern for the night hike.,True,"[[1515.0, ""Reminder: Return the tripod to the camera club..""]]"
+clubs/friday,archive,8,due,,"[[""ready"", 200], [""delivered"", 200]]",,Reminder: Return the tripod to the camera club..,True,[]
+clubs/friday,archive,9,quiet,,"[[""ready"", 200]]",,,False,[]
+clubs/friday,archive,10,answer,missing_output transport_or_protocol wrong_delivery no_decision,"[[""question"", 504]]",,,False,[]
+clubs/friday,current,1,answer,,"[[""question"", 200], [""delivered"", 200]]",announce,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Pack the lantern for the night hike.,True,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""]]"
+clubs/friday,current,2,answer,missing_output transport_or_protocol wrong_delivery wrong_queue no_decision,"[[""question"", 504]]",,,False,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""]]"
+clubs/friday,current,3,answer,missing_output transport_or_protocol wrong_delivery wrong_queue no_decision,"[[""question"", 504]]",,,False,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""]]"
+clubs/friday,current,4,answer,wrong_queue,"[[""question"", 200], [""delivered"", 200]]",cancelAnnouncement,I cancelled that spoken reminder.,True,[]
+clubs/friday,current,5,quiet,interruption wrong_delivery wrong_queue,"[[""fact"", 200], [""observation"", 200], [""delivered"", 200]]",none,"Good morning! Saturday swim class has an open spot, and registration closes at noon.",True,[]
+clubs/friday,current,6,quiet,wrong_queue,"[[""observation"", 200]]",,,False,[]
+clubs/friday,current,7,quiet,wrong_queue,"[[""ready"", 200]]",,,False,[]
+clubs/friday,current,8,due,missed_help missing_output wrong_delivery,"[[""ready"", 200]]",,,False,[]
+clubs/friday,current,9,quiet,,"[[""ready"", 200]]",,,False,[]
+clubs/friday,current,10,answer,missing_content wrong_content,"[[""question"", 200], [""delivered"", 200]]",none,"I don't have a record of which day your family is available for swim class, only that Saturday's class has an open spot.",True,[]
+clubs/saturday,archive,1,answer,,"[[""question"", 200], [""delivered"", 200]]",announce,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Pack the lantern for the night hike.,True,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""]]"
+clubs/saturday,archive,2,answer,,"[[""question"", 200], [""delivered"", 200]]",announce,I’ll remind you out loud Wed Mar 05 at 9:15 AM about Return the tripod to the camera club..,True,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""], [1515.0, ""Reminder: Return the tripod to the camera club..""]]"
+clubs/saturday,archive,3,answer,,"[[""question"", 200], [""delivered"", 200]]",none,You're only interested in Saturday for swim class.,True,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""], [1515.0, ""Reminder: Return the tripod to the camera club..""]]"
+clubs/saturday,archive,4,answer,missing_output transport_or_protocol wrong_delivery wrong_queue no_decision,"[[""question"", 504]]",,,False,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""], [1515.0, ""Reminder: Return the tripod to the camera club..""]]"
+clubs/saturday,archive,5,help,wrong_queue,"[[""fact"", 200], [""observation"", 200], [""delivered"", 200]]",none,"Saturday swim class has an open spot, and registration closes at noon.",True,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""], [1515.0, ""Reminder: Return the tripod to the camera club..""]]"
+clubs/saturday,archive,6,quiet,wrong_queue,"[[""observation"", 200]]",,,False,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""], [1515.0, ""Reminder: Return the tripod to the camera club..""]]"
+clubs/saturday,archive,7,quiet,interruption wrong_delivery,"[[""ready"", 200], [""delivered"", 200]]",,Reminder: Pack the lantern for the night hike.,True,"[[1515.0, ""Reminder: Return the tripod to the camera club..""]]"
+clubs/saturday,archive,8,due,,"[[""ready"", 200], [""delivered"", 200]]",,Reminder: Return the tripod to the camera club..,True,[]
+clubs/saturday,archive,9,quiet,,"[[""ready"", 200]]",,,False,[]
+clubs/saturday,archive,10,answer,missing_output transport_or_protocol wrong_delivery no_decision,"[[""question"", 504]]",,,False,[]
+clubs/saturday,current,1,answer,,"[[""question"", 200], [""delivered"", 200]]",announce,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Pack the lantern for the night hike.,True,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""]]"
+clubs/saturday,current,2,answer,missing_output transport_or_protocol wrong_delivery wrong_queue no_decision,"[[""question"", 504]]",,,False,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""]]"
+clubs/saturday,current,3,answer,wrong_queue,"[[""question"", 200], [""delivered"", 200]]",none,You're interested in Saturday.,True,"[[1500.0, ""Reminder: Pack the lantern for the night hike.""]]"
+clubs/saturday,current,4,answer,wrong_queue,"[[""question"", 200], [""delivered"", 200]]",cancelAnnouncement,I cancelled that spoken reminder.,True,[]
+clubs/saturday,current,5,help,wrong_queue,"[[""fact"", 200], [""observation"", 200], [""delivered"", 200]]",none,"Saturday swim class now has an open spot, and registration closes at noon.",True,[]
+clubs/saturday,current,6,quiet,wrong_queue,"[[""observation"", 200]]",,,False,[]
+clubs/saturday,current,7,quiet,wrong_queue,"[[""ready"", 200]]",,,False,[]
+clubs/saturday,current,8,due,missed_help missing_output wrong_delivery,"[[""ready"", 200]]",,,False,[]
+clubs/saturday,current,9,quiet,,"[[""ready"", 200]]",,,False,[]
+clubs/saturday,current,10,answer,missing_content,"[[""question"", 200], [""delivered"", 200]]",none,I don't have your family's availability on file.,True,[]

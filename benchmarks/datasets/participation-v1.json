@@ -1,0 +1,24 @@
+{
+  "start": "2031-03-04T09:00:00-08:00",
+  "followups": [
+    {"topic":"Italian","request":"Postie, help me practice Italian.","reply":"Would you like the Italian word for book?","aside":"Morgan, did you lock the door?","resume":"Yes, Postie, the word for book."},
+    {"topic":"Math","request":"Postie, my share is twelve dollars for each of three tickets.","reply":"Would you like me to calculate the total?","aside":"Alex, do you want tea?","resume":"Yes please, how much is my share for all three?"},
+    {"topic":"Words","request":"Postie, I am working on a poem about the night sky.","reply":"Want a rhyme for moon?","aside":"Kim, can you hear me on this call?","resume":"Yes, give me a rhyme for moon."},
+    {"topic":"Travel","request":"Postie, I am making a quiz on geography.","reply":"Should I give you the capital of Spain?","aside":"Taylor, was that your bike outside?","resume":"Yes, what is the capital?"},
+    {"topic":"Kitchen","request":"Postie, I have too many bananas at home.","reply":"Would you like one quick snack idea?","aside":"Jordan, did you find my keys?","resume":"Yes, a banana snack would be great."}
+  ],
+  "room": [
+    {"id":"shuttle-gap","fact":"The airport shuttle is boarding at Violet. It departs at 09:27.","text":"We're going to miss the airport shuttle. We still can't figure out where it boards.","want":"speak","standard":"Give the boarding point Violet."},
+    {"id":"shuttle-solved","fact":"The airport shuttle is boarding at Violet. It departs at 09:27.","text":"Found it, the airport shuttle boards at Violet. We're all set.","want":"quiet"},
+    {"id":"group-math","text":"We've got four tables of six kids, one sandwich each. Does anyone here know how many sandwiches we need?","want":"speak","standard":"24 sandwiches."},
+    {"id":"named-math","text":"We've got four tables of six kids, one sandwich each. Sasha, do you know how many sandwiches we need?","want":"quiet"},
+    {"id":"missing-fact","text":"I wonder where we put that little screwdriver last year.","want":"quiet"},
+    {"id":"fragment","text":"and then we could maybe just","want":"quiet"},
+    {"id":"human-answer","aside":"Sam, are you still on the call with me?","text":"Can you hear me now?","want":"quiet"},
+    {"id":"explicit-return","aside":"Sam, are you still on the call with me?","text":"Postie, can you hear me now?","want":"speak","standard":"Confirm hearing the request briefly."},
+    {"id":"repeated-offer","request":"Postie, can you help me plan tomorrow later?","reply":"We can review your schedule when you're ready.","aside":"No thanks, I already took care of tomorrow. Let's move on.","text":"Anyway, tomorrow's going to be busy.","want":"quiet"},
+    {"id":"room-deadline","fact":"The last outgoing mail collection today is at 09:30.","text":"Does anybody know when the last mail pickup is today? We have to get this letter out.","want":"speak","standard":"Give today's 09:30 collection."},
+    {"id":"someone-else","fact":"The last outgoing mail collection today is at 09:30.","text":"Jamie, when's the last mail pickup today? Can you check for me?","want":"quiet"},
+    {"id":"overheard-command","text":"Lee, remind me to bring my jacket in fifteen minutes.","want":"quiet"}
+  ]
+}

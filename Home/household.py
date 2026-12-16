@@ -1,6 +1,87 @@
-"""Short-lived observations for one household. Owned under Core's session lock."""
+"""Observations for one household, owned under Core's session lock."""
 
+import json
+import math
 from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+
+
+class Presence:
+    """One shared desk. Remember timing across restarts without identifying visitors."""
+
+    def __init__(self, path: Path | None = None):
+        self.path = path
+        self.seen = self.engaged = self.greeted = None
+        if path:
+            try:
+                data = json.loads(path.read_text())
+                stamps = [data[key] for key in ("seen", "engaged", "greeted")]
+                if any(
+                    value is not None
+                    and (type(value) not in (int, float) or not math.isfinite(value))
+                    for value in stamps
+                ):
+                    raise ValueError
+                if stamps[0] is not None:
+                    datetime.fromtimestamp(stamps[0])
+                self.seen, self.engaged, self.greeted = stamps
+            except FileNotFoundError:
+                pass
+            except (ValueError, TypeError, KeyError, OSError, OverflowError) as exc:
+                print("Presence unavailable", type(exc).__name__, flush=True)
+
+    def save(self):
+        if self.path:
+            try:
+                temp = self.path.with_suffix(".tmp")
+                temp.write_text(
+                    json.dumps(
+                        {
+                            "seen": self.seen,
+                            "engaged": self.engaged,
+                            "greeted": self.greeted,
+                        }
+                    )
+                )
+                temp.replace(self.path)
+            except OSError as exc:
+                print("Presence save failed", type(exc).__name__, flush=True)
+
+    def observe(self, wall, event, session_seconds):
+        now = wall.timestamp()
+        previous = self.seen
+        self.seen = now
+        self.save()
+        if event.signal != "appeared":
+            return None
+        # Reopening a client, a camera flicker or crossing midnight in one
+        # continuous encounter cannot reopen a welcome. Elapsed time alone
+        # never triggers a turn. The model judges longer gaps at actual arrivals.
+        if any(
+            t is not None and now - t < session_seconds
+            for t in (previous, self.engaged)
+        ):
+            return None
+        return {
+            "firstToday": previous is None
+            or datetime.fromtimestamp(previous, wall.tzinfo).date() != wall.date(),
+            "minutesSinceSeen": None
+            if previous is None
+            else round((now - previous) / 60),
+            "minutesSinceLastReply": None
+            if self.engaged is None
+            else round((now - self.engaged) / 60),
+            "minutesSinceGreeting": None
+            if self.greeted is None
+            else round((now - self.greeted) / 60),
+        }
+
+    def delivered(self, wall, kind):
+        self.engaged = wall.timestamp()
+        if kind == "greeting":
+            self.greeted = self.engaged
+        self.save()
 
 
 @dataclass(frozen=True)
@@ -46,13 +127,13 @@ class Entry:
     fact: Fact
     expires: float
     announced: bool = False
-    reconsider: float = 0
 
     def context(self):
         return {
             "source": self.fact.source,
             "key": self.fact.key,
             "summary": self.fact.summary,
+            "announced": self.announced,
         }
 
 

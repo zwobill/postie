@@ -1,5 +1,9 @@
 # Postie benchmarks · v1
 
+[Behavior checklist](../docs/assistant-behaviors.md) · [Review of the tests and scorers](evidence/behavior-review.md) · [Hosted case results](evidence/behavior-review.csv)
+
+**Evaluate two outcomes together.** Run [B1 behavioral quality](datasets/behavior-v1/README.md) alongside [H2 functional correctness](datasets/README.md). Review missed help, interruptions, verified task effects and the independent ratings separately. [B1 results](evidence/behavior-v1.md)
+
 **Start with the live product path.** Read [30 labeled Home episodes](datasets/home-v1/episodes.json), [the scoring guide](datasets/README.md) and [measured results](evidence/home-v1.md). `python3 benchmarks/run.py home` runs 25 through the actual HTTP handler and coordinator with fixed decisions. Add `--live` for all 30 with Gemini, Hermes and isolated tools.
 
 Run from the repository root with Python 3.12 and [uv](https://docs.astral.sh/uv/). Use the [acceptance cases](../docs/acceptance.md) to decide what a result establishes. The [live bridge](../Home/README.md) and the app can run with this entire directory removed.
@@ -14,8 +18,15 @@ The first command lists the suites. The second runs the locked offline tests use
 
 ## Catalog and scores
 
+The `attention` and `participation` trials preserve the open-room comparison with `room_participation=True`. For the default MVP use the [voice entry checks](../.agents/skills/verify-postie/features/phone.md#voice-entry).
+
 | Suite | Cases | What the score measures |
 | --- | --- | --- |
+| [`household`](datasets/household-v1/README.md) | H3 | Follow unfinished work across days. Use `--pack day` for complete timelines, `--live` for hosted decisions and `--compare` to pair current Home with a scoped history diagnostic. [Results](evidence/household-v1.md). [Blackbox storage diagnostic](../docs/blackbox-storage.md). |
+| [`behavior`](datasets/behavior-v1/README.md) | B1 | Run `python3 benchmarks/run.py behavior` for fixed timelines. Add `--live` for independent assessment, calibration and a blind human review form. |
+| [`participation`](datasets/participation-v1.json) | M6 | Run `python3 benchmarks/run.py participation --live` for 32 hosted decisions with controlled lead-ins. [Compare unwanted replies and missed help](evidence/participation-v1.md). |
+| [`continuity`](datasets/continuity-v1/episodes.json) | M7 | Run `python3 benchmarks/run.py continuity --live` against the production HTTP handler with Gemini and simulated visits. Compare the same timing with different prior activity, delivery and source changes. No personal profile, service calls or audio. |
+| [`attention`](datasets/attention-v2.json) | M6, M11 | Run `python3 benchmarks/run.py attention --live` to compare three greetings with short returns, a glance, possible speech, an urgent update, repeated evidence, ambient transcripts and direct requests. [Reproduction and limits](../.agents/skills/verify-postie/features/phone.md#attention-and-room-audio). |
 | `home` | H2 | End-to-end HTTP episodes. Score delivered context, effects, skill views, tool arguments, background events, interruptions and proactive timing. Record failed steps and elapsed time separately. |
 | `replay` | C1, C2 and harness tests | Visit replay, mock provider transports, selection rules, runner behavior and product isolation. Every test must pass. |
 | `services` | M4 | Exercise the shipped Gemini and Hermes path. Compare spoken facts, exact MCP calls, a changed branch and a provider with no matching tool. |

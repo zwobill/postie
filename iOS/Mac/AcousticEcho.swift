@@ -44,6 +44,7 @@ final class AcousticEcho {
                 cancel()
                 return false
             }
+            RoomRecording.shared?.marker("speaker", reference: data, delay: lead)
             NSLog("Postie WebRTC AEC3 · speaker reference scheduled")
             return true
         } catch {

@@ -87,7 +87,6 @@ final class MacHome: ObservableObject {
             let model = try await connect()
             NSLog("Postie Home connected to %@", model)
             bot.configure(home, model: model)
-            bot.invited = true
             bot.setMic(true)
             status = "Waiting for camera access"
             NSLog("Postie requesting camera access")
@@ -114,6 +113,7 @@ struct Desk: View {
     @StateObject private var bot = Companion()
     @StateObject private var bridge = MacHome()
     @State private var input = ""
+    @State private var recording = ""
     @State private var keyboard = false
     @State private var launchID = 0
     @FocusState private var focused: Bool
@@ -143,13 +143,25 @@ struct Desk: View {
                     }
                 }
                 .padding(.horizontal, 8)
+                if !recording.isEmpty {
+                    Button {
+                        if let folder = RoomRecording.shared?.root { NSWorkspace.shared.open(folder) }
+                    } label: {
+                        Label(recording, systemImage: "record.circle.fill")
+                            .font(.callout.weight(.semibold)).foregroundStyle(Color.red)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Open local recordings. All room audio is saved while the microphone is on.")
+                }
                 Face(
-                    mood: bot.mood, talking: bot.phase == .speaking, listening: bot.phase == .listening,
+                    mood: bot.mood, expression: bot.expression, talking: bot.phase == .speaking, listening: bot.listening,
                     gaze: bot.gaze
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
                 .onTapGesture { bot.nextFace() }
+                .accessibilityLabel("Postie’s face")
+                .accessibilityValue(bot.faceDescription)
                 if let error = bridge.error {
                     Text(error)
                     if bridge.needsCode {
@@ -208,13 +220,20 @@ struct Desk: View {
         }
         .frame(minWidth: 480, minHeight: 465)
         .task(id: launchID) { await bridge.start(bot) }
-        .onChange(of: bot.phase) { _, value in NSLog("Postie state %@", String(describing: value)) }
+        .onReceive(NotificationCenter.default.publisher(for: RoomRecording.changed)) { notification in
+            recording = notification.object as? String ?? ""
+        }
+        .onChange(of: bot.phase) { _, value in
+            RoomRecording.shared?.marker(String(describing: value))
+            NSLog("Postie state %@", String(describing: value))
+        }
         .onChange(of: bot.notice) { _, message in
             if let message { NSLog("Postie notice %@", message) }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
             bot.setMic(false)
             bot.cameraOff()
+            RoomRecording.shared?.stop()
             bridge.quit()
         }
         .onDisappear {

@@ -15,6 +15,7 @@ struct Appointment: Encodable {
     let id: String
     let start: String
     let title: String
+    var location: String?
 }
 
 @MainActor
@@ -39,7 +40,9 @@ final class EventKitPort: DevicePort {
         guard connected else { return nil }
         let now = Date()
         if refresh || now.timeIntervalSince(lastRead) >= 30 {
-            let predicate = store.predicateForEvents(withStart: now, end: now.addingTimeInterval(86400), calendars: nil)
+            let local = Calendar.current
+            guard let end = local.date(byAdding: .day, value: 2, to: local.startOfDay(for: now)) else { return nil }
+            let predicate = store.predicateForEvents(withStart: now, end: end, calendars: nil)
             events = store.events(matching: predicate)
                 .filter { !$0.isAllDay && $0.status != .canceled }
                 .sorted { $0.startDate < $1.startDate }
@@ -49,8 +52,9 @@ final class EventKitPort: DevicePort {
         format.timeZone = .current
         return events.filter { $0.startDate >= now }.prefix(12).map {
             Appointment(
-                id: "\($0.calendarItemIdentifier)-\($0.startDate.timeIntervalSince1970)",
-                start: format.string(from: $0.startDate), title: String(($0.title ?? "Event").prefix(220)))
+                id: "\($0.calendarItemIdentifier)-\($0.startDate.timeIntervalSince1970)-\($0.lastModifiedDate?.timeIntervalSince1970 ?? 0)",
+                start: format.string(from: $0.startDate), title: String(($0.title ?? "Event").prefix(220)),
+                location: $0.location.map { String($0.prefix(220)) })
         }
     }
 
@@ -72,8 +76,9 @@ final class EventKitPort: DevicePort {
                 let item = EKReminder(eventStore: store)
                 item.calendar = list
                 item.title = title
-                item.dueDateComponents = Calendar.current.dateComponents(
-                    [.year, .month, .day, .hour, .minute, .second], from: date)
+                let components = Calendar(identifier: .gregorian).dateComponents(in: .current, from: date)
+                item.startDateComponents = components
+                item.dueDateComponents = components
                 item.addAlarm(EKAlarm(absoluteDate: date))
                 do { try store.save(item, commit: true) } catch { return (.unknown, nil) }
                 guard let saved = store.calendarItem(withIdentifier: item.calendarItemIdentifier) as? EKReminder,

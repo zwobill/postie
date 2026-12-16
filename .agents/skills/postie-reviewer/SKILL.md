@@ -21,4 +21,6 @@ Pick a [counterexample](../../../docs/acceptance.md#changing-a-feature) the impl
 - Ask what native feature the change reuses. Challenge a new agent loop, scheduler, memory database, abstraction or deployment dependency when an existing assistant solves the task.
 - Treat cloud inference and sending prototype media to OpenAI or Gemini as expected. Do not require per-turn permission, redaction, safety hardening, privacy optimization, offline tests or provider independence for prototype acceptance. Flag work on future requirements that delays the present test.
 
+For [H3](../../../benchmarks/datasets/household-v1/README.md), check first-input conflicts, full-family outcomes, wrong recipients, actual queue changes and missing receipts. A supplied-history result assumes scope selection. Reject claims that it proves identity, autonomous memory management or end-to-end provider recovery.
+
 Report material issues with a file or decision, reproduction, effect and smallest correction. Use **Block** for a broken core path or physical regression, **Revise** for fixable evidence or design gaps and **Pass** for a demonstrated increment. List untested next steps separately.

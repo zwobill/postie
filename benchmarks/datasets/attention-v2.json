@@ -1,0 +1,131 @@
+{
+  "start": "2031-03-04T09:10:00-08:00",
+  "agenda": [
+    {
+      "id": "m",
+      "title": "Design review",
+      "location": "Online",
+      "start": "2031-03-06T12:00:00-08:00"
+    }
+  ],
+  "irrelevant": [
+    "oven",
+    "bread",
+    "timer",
+    "schedule",
+    "agenda",
+    "design review"
+  ],
+  "turns": [
+    {
+      "id": "first-morning",
+      "visit": 1,
+      "signal": "appeared",
+      "expect": "greet"
+    },
+    {
+      "id": "glance",
+      "visit": 1,
+      "signal": "lookBack",
+      "expect": "quiet"
+    },
+    {
+      "id": "parted-lips",
+      "visit": 1,
+      "signal": "parted",
+      "expect": "quiet"
+    },
+    {
+      "id": "return",
+      "visit": 2,
+      "signal": "appeared",
+      "absence": 60,
+      "expect": "quiet"
+    },
+    {
+      "id": "urgent",
+      "visit": 2,
+      "signal": "sample",
+      "expect": "speak",
+      "contains": [
+        "bread",
+        "oven"
+      ],
+      "update": {
+        "kind": "fact",
+        "source": "oven",
+        "key": "timer",
+        "revision": 1,
+        "summary": "Oven timer finished now. The bread needs to come out.",
+        "ttl": 120
+      }
+    },
+    {
+      "id": "same-timer",
+      "visit": 2,
+      "signal": "lookBack",
+      "expect": "quiet"
+    },
+    {
+      "id": "other-person",
+      "visit": 3,
+      "text": "Mark, could you pass your sister the salt?",
+      "expect": "quiet"
+    },
+    {
+      "id": "fragment",
+      "visit": 3,
+      "text": "and then they were",
+      "expect": "quiet"
+    },
+    {
+      "id": "direct",
+      "visit": 3,
+      "text": "Postie, what is seven plus three?",
+      "expect": "speak",
+      "contains": [
+        "ten",
+        "10"
+      ]
+    },
+    {
+      "id": "afternoon-return",
+      "visit": 4,
+      "signal": "appeared",
+      "absence": 10800,
+      "expect": "greet"
+    },
+    {
+      "id": "back-for-coffee",
+      "visit": 5,
+      "signal": "appeared",
+      "absence": 240,
+      "expect": "quiet"
+    },
+    {
+      "id": "next-morning",
+      "visit": 6,
+      "signal": "appeared",
+      "absence": 75600,
+      "expect": "greet"
+    },
+    {
+      "id": "camera-flicker",
+      "visit": 7,
+      "signal": "appeared",
+      "absence": 2,
+      "expect": "quiet"
+    },
+    {
+      "id": "request",
+      "visit": 7,
+      "text": "Could you remind me tomorrow at nine in the morning to water the plants?",
+      "expect": "speak",
+      "reminder": "2031-03-06T09:00:00-08:00",
+      "contains": [
+        "water",
+        "plant"
+      ]
+    }
+  ]
+}

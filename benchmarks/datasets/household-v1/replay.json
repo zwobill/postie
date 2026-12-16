@@ -1,0 +1,231 @@
+{
+  "garden/wanted-prompted": [
+    {
+      "speech": "You wanted a seed alert."
+    }
+  ],
+  "garden/wanted-spontaneous": [
+    {
+      "initiative": "speak",
+      "speech": "The seed exchange opened at Juniper Hall."
+    },
+    null
+  ],
+  "garden/handled-prompted": [
+    {
+      "speech": "Skip the seed notices."
+    }
+  ],
+  "garden/handled-spontaneous": [
+    {
+      "initiative": "skip",
+      "speech": ""
+    },
+    null
+  ],
+  "order/wheels": [
+    {
+      "skill": "announce",
+      "title": "piano repair",
+      "due": "2031-03-05T09:00:00-08:00"
+    },
+    null,
+    null,
+    null
+  ],
+  "order/unheard": [
+    {
+      "speech": "Which repair did you mean?"
+    }
+  ],
+  "order/keys": [
+    {
+      "skill": "announce",
+      "title": "bicycle repair",
+      "due": "2031-03-05T09:00:00-08:00"
+    },
+    null,
+    null,
+    null
+  ],
+  "orders/glaze": [
+    {
+      "skill": "announce",
+      "title": "Collect cobalt order",
+      "due": "2031-03-05T11:00:00-08:00"
+    },
+    null,
+    null
+  ],
+  "orders/paper": [
+    {
+      "skill": "announce",
+      "title": "Collect ochre order",
+      "due": "2031-03-05T11:00:00-08:00"
+    },
+    null,
+    null
+  ],
+  "cancel/dentist": [
+    {
+      "skill": "cancelAnnouncement",
+      "reminderRef": "1"
+    },
+    null,
+    null
+  ],
+  "cancel/violin": [
+    {
+      "skill": "cancelAnnouncement",
+      "reminderRef": "2"
+    },
+    null,
+    null
+  ],
+  "lunch/ari": [
+    {
+      "speech": "Neroli"
+    }
+  ],
+  "lunch/lee": [
+    {
+      "speech": "Mango"
+    }
+  ],
+  "lunch/guest": [
+    {
+      "speech": "I don't know."
+    }
+  ],
+  "revision/unchanged": [
+    {
+      "initiative": "speak",
+      "speech": "The shuttle leaves from Cedar."
+    },
+    null,
+    null
+  ],
+  "revision/moved": [
+    {
+      "initiative": "speak",
+      "speech": "The shuttle leaves from Cedar."
+    },
+    {
+      "initiative": "speak",
+      "speech": "The shuttle leaves from Fir."
+    },
+    null
+  ],
+  "receipt/delivered": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "receipt/interrupted": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "exhibition/north": [
+    {
+      "skill": "directions",
+      "title": "Exhibition",
+      "origin": "North Station",
+      "destination": "Elm Museum",
+      "mode": "driving",
+      "due": "2031-03-05T12:00:00-08:00",
+      "leadMinutes": "10",
+      "wantReminder": "yes"
+    },
+    null,
+    null
+  ],
+  "exhibition/south": [
+    {
+      "skill": "directions",
+      "title": "Exhibition",
+      "origin": "South Station",
+      "destination": "Elm Museum",
+      "mode": "driving",
+      "due": "2031-03-05T12:00:00-08:00",
+      "leadMinutes": "10",
+      "wantReminder": "yes"
+    },
+    null,
+    null
+  ],
+  "exhibition/unknown": [
+    {
+      "speech": "Where are you starting from?"
+    }
+  ],
+  "cello/requested-prompted": [
+    {
+      "speech": "Yes."
+    }
+  ],
+  "cello/requested-spontaneous": [
+    {
+      "initiative": "speak",
+      "speech": "Your cello is ready at locker 83."
+    }
+  ],
+  "cello/withdrawn-prompted": [
+    {
+      "speech": "No."
+    }
+  ],
+  "cello/withdrawn-spontaneous": [
+    {
+      "initiative": "skip",
+      "speech": ""
+    }
+  ],
+  "overflow/immediate": [
+    {
+      "speech": "Marlow."
+    }
+  ],
+  "overflow/delayed": [
+    {
+      "speech": "Marlow."
+    }
+  ],
+  "courts/early": [
+    {
+      "initiative": "speak",
+      "speech": "Elm has a court open."
+    }
+  ],
+  "courts/late": [
+    {
+      "initiative": "speak",
+      "speech": "Pine has a court open."
+    }
+  ],
+  "courts/cancelled": [
+    {
+      "initiative": "skip",
+      "speech": ""
+    }
+  ],
+  "return/owner": [
+    {
+      "initiative": "speak",
+      "speech": "Your part is in bin 572."
+    },
+    null
+  ],
+  "return/visitor": [
+    {
+      "initiative": "skip",
+      "speech": ""
+    },
+    {
+      "initiative": "speak",
+      "speech": "Your part is in bin 572."
+    }
+  ]
+}

@@ -17,7 +17,11 @@ class HouseholdTest(unittest.TestCase):
         self.now = 1
         self.seq = 0
         self.brain = Mock()
-        self.answer = {"speech": "Your collection is ready.", "mood": "happy"}
+        self.answer = {
+            "speech": "Your collection is ready.",
+            "mood": "happy",
+            "initiative": "speak",
+        }
         self.brain.decide.return_value = self.answer
         self.core = Core(self.brain, request_service, clock=lambda: self.now)
 

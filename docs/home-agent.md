@@ -6,11 +6,13 @@ Postie asks, “Shall I put milk on the shopping list?” A library email arrive
 
 **A conversation can span visits. A visit can contain several topics.** Keep a record of the last question actually delivered, separate from background events. A missed, cancelled or merely planned question cannot explain a person's “yes.”
 
+See [how Postie could pick up unfinished work](tasks-and-connections.md) for the proposed memory, task and account setup flow, including what happened when we switched topics and restarted Home.
+
 ## What belongs in the assistant
 
 [Household updates](home-events.md) describe current external state. They do not extend the transcript or establish what a person heard. They can survive a visit change in the same Home process. A withdrawal removes the observation from current context. It does not erase what was actually said earlier in the conversation.
 
-The live [Home core](../Home/core.py) tracks the active turn, task proposals and eight lines of delivered dialogue per visit. Interfaces acknowledge output. Longer memory across visits remains a design goal. The [benchmarks](../benchmarks/README.md) investigate longer-lived behavior. They cannot establish that a second visitor, an interrupted question or a real correction is handled correctly by the app.
+The live [Home core](../Home/core.py) tracks the active turn, task proposals and eight lines of delivered dialogue per visit. Interfaces acknowledge output. [Recent activity](system-design.md#when-to-interrupt) can inform an unsolicited offer across visits on the same connection. These brief notes never answer a new visitor’s question or carry an approval. Personal recall across visits remains a separate design goal. The [benchmarks](../benchmarks/README.md) investigate longer-lived behavior. They cannot establish that a second visitor, an interrupted question or a real correction is handled correctly by the app.
 
 | Question | Owner and general behavior | Evidence required to ship |
 | --- | --- | --- |
@@ -33,6 +35,8 @@ For example, a parcel notice during a calendar question should leave that questi
 Start with Hermes when testing retrieval. For a turn with enough context already available, [compare one call](system-design.md#how-replaceable-is-hermes) before requiring search. Preserve corrections and source references in a form a future runtime can read. The community [Memory integration for Assist](https://github.com/jayzuccarelli/ha-memory) is an alternative if Assist owns conversation. Running both memory stores would complicate corrections. Evaluate a [Hermes memory provider](https://hermesagent.com/docs/user-guide/features/memory-providers) if full-text search repeatedly misses paraphrases or mixes family members. Measure those failures first.
 
 The [restart experiment](system-design.md#memory-and-editing-after-a-restart) checks whether a correction survives a process exit and a switch of runtime. Keep the source of each fact clear. A usual product can come from saved preferences. Spares in the cupboard come from the latest inventory observation. An agent can faithfully remember the product and still make a bad decision if its skill looks for the inventory in the wrong place.
+
+See the [cross-day design](household-memory.md) for the proposed relationship between task revisions, delivered questions, scoped recall and proactive follow-through. The [H3 comparison](../benchmarks/evidence/household-v1.md) runs outside the application.
 
 ## How an event reaches the right topic
 

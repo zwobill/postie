@@ -18,4 +18,6 @@ Before proposing components, write the [variation cases](../../../docs/acceptanc
 - Specify one live success case and one realistic failure, such as a person leaving before a slow reply. Measure time to first useful output and verify the effect independently of the model’s claims.
 - Note how a future household model could replace hosted inference in a sentence. Defer offline deployment, safety hardening and privacy optimization. Avoid installing an LLM on the Mac.
 
+For [cross-day tasks](../../../docs/household-memory.md), compare the actual model input for matched cases in [H3](../../../benchmarks/datasets/household-v1/README.md) before choosing a store or planner. Separate selection of a person, retrieval of evidence, changes to a request, execution and speech.
+
 Deliver a decision, the experiment to run, an owner for each interface and the result that would change your recommendation. Update the design when evidence changes it.

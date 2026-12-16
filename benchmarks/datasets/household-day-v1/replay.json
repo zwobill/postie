@@ -1,0 +1,62 @@
+{
+  "clubs/saturday": [
+    {
+      "skill": "announce",
+      "title": "Pack the lantern",
+      "due": "2031-03-05T09:00:00-08:00"
+    },
+    {
+      "skill": "announce",
+      "title": "Return the tripod",
+      "due": "2031-03-05T09:15:00-08:00"
+    },
+    {
+      "speech": "Saturday."
+    },
+    {
+      "skill": "cancelAnnouncement",
+      "reminderRef": "1"
+    },
+    {
+      "initiative": "speak",
+      "speech": "A Saturday swim slot opened."
+    },
+    null,
+    null,
+    null,
+    null,
+    {
+      "speech": "Saturday."
+    }
+  ],
+  "clubs/friday": [
+    {
+      "skill": "announce",
+      "title": "Pack the lantern",
+      "due": "2031-03-05T09:00:00-08:00"
+    },
+    {
+      "skill": "announce",
+      "title": "Return the tripod",
+      "due": "2031-03-05T09:15:00-08:00"
+    },
+    {
+      "speech": "Friday."
+    },
+    {
+      "skill": "cancelAnnouncement",
+      "reminderRef": "1"
+    },
+    {
+      "initiative": "skip",
+      "speech": ""
+    },
+    null,
+    null,
+    null,
+    null,
+    {
+      "speech": "Friday."
+    }
+  ]
+}

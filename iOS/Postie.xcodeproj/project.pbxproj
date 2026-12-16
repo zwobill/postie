@@ -10,12 +10,15 @@
 		000F8AFD7847B4A157170FD3 /* EventKitPort.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8482FE98B99AA96CADB63E6 /* EventKitPort.swift */; };
 		10D2F8EDA91A77FDC1254B39 /* events.py in Resources */ = {isa = PBXBuildFile; fileRef = 1EED0528B5DB04BCED74105D /* events.py */; };
 		20ADD45D39970DF25D1CB921 /* Companion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DDD20685A6D708C3790ABD5 /* Companion.swift */; };
+		21E404D44F9E7CBA202D8E73 /* RoomRecording.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14F1A5936634740F01494B34 /* RoomRecording.swift */; };
 		2AB9A610CF886D32F50734A5 /* PostieApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62AE1F00B5A19F1BD543F71E /* PostieApp.swift */; };
+		313EACE1AA511A79C3926CE7 /* token_usage.py in Resources */ = {isa = PBXBuildFile; fileRef = 38C49353425476771F51924F /* token_usage.py */; };
 		3DF3E9C0FFBD9DEB626B28D0 /* Companion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DDD20685A6D708C3790ABD5 /* Companion.swift */; };
 		3F2EB852AF1B5298CE85D472 /* HomeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B46C6A6F2D518DE27F85544 /* HomeClient.swift */; };
 		48E8727C60BAD33C5A05BE2D /* Playback.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDBA93E4EEAEAC1615F28375 /* Playback.swift */; };
 		493CE2576EADBC5275D7C866 /* core.py in Resources */ = {isa = PBXBuildFile; fileRef = 4B053F5E8F06C619944D164C /* core.py */; };
 		513147A532B25011B308C0BC /* Sensors.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9B1BDF61E284811758BD24 /* Sensors.swift */; };
+		543625344454F7C0A1D404C2 /* schedule.py in Resources */ = {isa = PBXBuildFile; fileRef = 7D1301D7175DE46A69958A6C /* schedule.py */; };
 		58275B9FE3417E281CF1B5F9 /* AcousticEcho.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C8C48F0F67F18AFEAABA015 /* AcousticEcho.swift */; };
 		5AFAB59A6E67FE9D9337B487 /* InteractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E17E88DE3C14255E2FC57F91 /* InteractionTests.swift */; };
 		617A46126783F257C8D09E2D /* device.py in Resources */ = {isa = PBXBuildFile; fileRef = 1763C562F5B81DC18FD737C7 /* device.py */; };
@@ -59,9 +62,11 @@
 		0168680AC6D42672A3A1E010 /* Postie.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Postie.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0C8C48F0F67F18AFEAABA015 /* AcousticEcho.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcousticEcho.swift; sourceTree = "<group>"; };
 		0CF1C5FA4A31AF8F225716CC /* PostieMac.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostieMac.swift; sourceTree = "<group>"; };
+		14F1A5936634740F01494B34 /* RoomRecording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomRecording.swift; sourceTree = "<group>"; };
 		1763C562F5B81DC18FD737C7 /* device.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = device.py; sourceTree = "<group>"; };
 		1EED0528B5DB04BCED74105D /* events.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = events.py; sourceTree = "<group>"; };
 		2C63E6CD01227BA5F9D93104 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		38C49353425476771F51924F /* token_usage.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = token_usage.py; sourceTree = "<group>"; };
 		4B053F5E8F06C619944D164C /* core.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = core.py; sourceTree = "<group>"; };
 		4B46C6A6F2D518DE27F85544 /* HomeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeClient.swift; sourceTree = "<group>"; };
 		4DDD20685A6D708C3790ABD5 /* Companion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Companion.swift; sourceTree = "<group>"; };
@@ -69,6 +74,7 @@
 		62AE1F00B5A19F1BD543F71E /* PostieApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostieApp.swift; sourceTree = "<group>"; };
 		6787CC5D86D96C8F0E6A05B4 /* RoomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomTests.swift; sourceTree = "<group>"; };
 		6F18092A6E75CEB106A5FBBB /* ActionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionView.swift; sourceTree = "<group>"; };
+		7D1301D7175DE46A69958A6C /* schedule.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = schedule.py; sourceTree = "<group>"; };
 		7DA236652A4FCD19770ECCD6 /* EchoTrial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EchoTrial.swift; sourceTree = "<group>"; };
 		855BB640537E2DC447E2C227 /* gemini.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = gemini.py; sourceTree = "<group>"; };
 		9D5F940E7C0351F6BF57D72A /* PostieTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PostieTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -137,6 +143,7 @@
 				0C8C48F0F67F18AFEAABA015 /* AcousticEcho.swift */,
 				7DA236652A4FCD19770ECCD6 /* EchoTrial.swift */,
 				0CF1C5FA4A31AF8F225716CC /* PostieMac.swift */,
+				14F1A5936634740F01494B34 /* RoomRecording.swift */,
 			);
 			path = Mac;
 			sourceTree = "<group>";
@@ -150,7 +157,9 @@
 				855BB640537E2DC447E2C227 /* gemini.py */,
 				FEA412A5B1A66C3A376B1AF7 /* hermes_service.py */,
 				BB67E72FDB4D3033C2B3D144 /* household.py */,
+				7D1301D7175DE46A69958A6C /* schedule.py */,
 				54FA159FB0E0B3387FD4BE0B /* server.py */,
+				38C49353425476771F51924F /* token_usage.py */,
 			);
 			name = Home;
 			path = ../Home;
@@ -239,6 +248,7 @@
 			buildConfigurationList = 0A3B95A9397B7121CB8F1333 /* Build configuration list for PBXNativeTarget "PostieMac" */;
 			buildPhases = (
 				49A99E6E979838480DC8750C /* Prepare WebRTC echo cancellation */,
+				1B133B56E4D911F9F53D756D /* Package Home Maps lookup */,
 				CB43E1930442497AB3BA71E6 /* Sources */,
 				16D18F7CEE481B225F000CEE /* Resources */,
 			);
@@ -311,7 +321,9 @@
 				7ABD9CEFB85E6D0EA4452FF0 /* gemini.py in Resources */,
 				C88A0795D66CC904F5F730AD /* hermes_service.py in Resources */,
 				FFFA3D580CFCC2CC1D4EA015 /* household.py in Resources */,
+				543625344454F7C0A1D404C2 /* schedule.py in Resources */,
 				C8317DA7C6DF69D9C7AE696B /* server.py in Resources */,
+				313EACE1AA511A79C3926CE7 /* token_usage.py in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -326,6 +338,26 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		1B133B56E4D911F9F53D756D /* Package Home Maps lookup */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/../Home/route.swift",
+			);
+			name = "Package Home Maps lookup";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/route.swift",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "cp \"$SCRIPT_INPUT_FILE_0\" \"$SCRIPT_OUTPUT_FILE_0\"\n";
+		};
 		49A99E6E979838480DC8750C /* Prepare WebRTC echo cancellation */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -384,6 +416,7 @@
 				3F2EB852AF1B5298CE85D472 /* HomeClient.swift in Sources */,
 				48E8727C60BAD33C5A05BE2D /* Playback.swift in Sources */,
 				9719C2B066524954928F5718 /* PostieMac.swift in Sources */,
+				21E404D44F9E7CBA202D8E73 /* RoomRecording.swift in Sources */,
 				716DC6138BBEFE5D331A6AE3 /* Sensors.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -424,7 +457,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Postie checks your next meetings and helps plan your day.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Postie looks for you and sends a snapshot to Postie Home to start a conversation.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Postie keeps listening for questions and interruptions while open.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Postie listens while open and saves all room audio on this Mac while the microphone is on.";
 				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Postie adds reminders you choose to save.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Postie converts spoken replies to text to continue the conversation.";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -660,7 +693,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Postie checks your next meetings and helps plan your day.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Postie looks for you and sends a snapshot to Postie Home to start a conversation.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Postie keeps listening for questions and interruptions while open.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Postie listens while open and saves all room audio on this Mac while the microphone is on.";
 				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Postie adds reminders you choose to save.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Postie converts spoken replies to text to continue the conversation.";
 				LD_RUNPATH_SEARCH_PATHS = (

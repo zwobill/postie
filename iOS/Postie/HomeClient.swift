@@ -4,6 +4,26 @@ enum Mood: String, Codable, CaseIterable {
     case happy, curious, love, sleepy, surprised, gentle
 }
 
+/// A display pose from Home. Coordinates are viewer-relative.
+struct Expression: Decodable, Equatable {
+    enum Eye: String, Decodable { case open, wide, half, wink, joy, heart, star, spiral }
+    enum Brows: String, Decodable { case soft, raised, oneUp, worried, focused }
+    enum Mouth: String, Decodable { case smile, grin, smirk, oh, pout, flat, cat, tongue }
+    enum Accent: String, Decodable { case none, sparkles, blush, sweat, tears, hearts, confetti, zzz }
+
+    let left, right: Eye
+    let brows: Brows
+    let mouth: Mouth
+    let accent: Accent
+    let tilt: Int
+
+    var description: String {
+        let eyes = left == right ? "\(left) eyes" : "left eye \(left), right eye \(right)"
+        let detail = accent == .none ? "" : ", \(accent)"
+        return "\(eyes), \(mouth)\(detail)"
+    }
+}
+
 struct ActionCard: Decodable {
     let id, button, detail: String
 }
@@ -17,17 +37,22 @@ struct Reply: Decodable {
     var card: ActionCard?
     var requiresFacing: Bool?
     var appointment: String?
+    var face: Expression?
+    var listenSeconds: Int?
 }
 
 struct DeviceEvent: Encodable {
-    enum Kind: String, Encodable { case question, observation, delivered, interrupt, lost, approve, result }
+    enum Kind: String, Encodable { case question, observation, ready, delivered, interrupt, lost, approve, result }
     let session: UUID
     let visit, seq: Int
     let kind: Kind
     var receipt: String?
     var text: String?
     var image: Data?
-    var invited: Bool?
+    var microphone: Bool?
+    var tapped: Bool?
+    var expressions: Bool?
+    var speaker: Bool?
     var speak = false
     var signal: Signal?
     var facing: Bool?
@@ -77,14 +102,34 @@ struct Home: EventSink {
     let code: String
 
     enum Failure: LocalizedError {
-        case address, pairing, busy, failed
+        case address, pairing, busy, expired, timeout, failed
+
+        static func check(_ status: Int?) throws {
+            switch status {
+            case 200: return
+            case 403: throw Failure.pairing
+            case 409: throw Failure.expired
+            case 503: throw Failure.busy
+            case 504: throw Failure.timeout
+            default: throw Failure.failed
+            }
+        }
+
         var errorDescription: String? {
             switch self {
             case .address: return "Use the Mac name ending in .local or its local IP address."
             case .pairing: return "Check the pairing code in the Mac window."
             case .busy: return "Postie Home is busy. Try again in a moment."
-            case .failed: return "Check the Postie Home window on the Mac."
+            case .expired: return "That request is no longer current."
+            case .timeout: return "The model took too long to reply."
+            case .failed: return "Postie Home couldn’t finish this request."
             }
+        }
+
+        static func unreachable(_ error: Error) -> Bool {
+            guard let failure = error as? URLError else { return false }
+            return [.cannotConnectToHost, .cannotFindHost, .dnsLookupFailed, .notConnectedToInternet,
+                    .networkConnectionLost].contains(failure.code)
         }
     }
 
@@ -98,12 +143,8 @@ struct Home: EventSink {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let turn { request.httpBody = try JSONEncoder().encode(turn) }
         let (data, response) = try await URLSession.shared.data(for: request)
-        switch (response as? HTTPURLResponse)?.statusCode {
-        case 200: return data
-        case 403: throw Failure.pairing
-        case 503: throw Failure.busy
-        default: throw Failure.failed
-        }
+        try Failure.check((response as? HTTPURLResponse)?.statusCode)
+        return data
     }
 
     func connect() async throws -> String {

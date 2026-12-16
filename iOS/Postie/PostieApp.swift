@@ -48,7 +48,7 @@ struct Room: View {
                     reveal()
                 } label: {
                     Face(
-                        mood: bot.mood, talking: bot.phase == .speaking, listening: bot.phase == .listening,
+                        mood: bot.mood, expression: bot.expression, talking: bot.phase == .speaking, listening: bot.listening,
                         gaze: bot.gaze
                     )
                     .padding(.horizontal, wide ? 42 : 5)
@@ -63,7 +63,7 @@ struct Room: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Postie’s face")
-                .accessibilityValue(bot.mood.rawValue)
+                .accessibilityValue(bot.faceDescription)
                 .accessibilityIdentifier("face")
                 if show {
                     VStack {
@@ -133,6 +133,7 @@ struct Room: View {
             }
         }
         .onChange(of: scene) { _, phase in
+            bot.foreground = phase == .active
             if phase == .background {
                 restoreMic = restoreMic || (bot.live && bot.micEnabled)
                 restoreCamera = bot.live && bot.watching
@@ -379,7 +380,7 @@ struct Preferences: View {
                     Text("Conversation")
                 } footer: {
                     Text(
-                        "When connected, speak English at any time. Say “stop” or tap the face to interrupt. Mute to pause spoken offers."
+                        "Start with “Postie” or “Hey Postie”, or tap to talk. While Listening appears, follow up without the name. Say “stop” to interrupt. Mute to pause spoken offers."
                     )
                 }
                 Section("Desk mode") {

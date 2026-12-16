@@ -5,7 +5,11 @@ import SwiftUI
 final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     enum Phase { case idle, listening, thinking, speaking }
     @Published var phase = Phase.idle
-    @Published var mood = Mood.happy
+    @Published private(set) var expression: Expression?
+    @Published var mood = Mood.happy {
+        didSet { expression = nil }
+    }
+    var faceDescription: String { expression?.description ?? mood.rawValue }
     @Published var caption = "Hi, I’m Postie!"
     @Published var gaze: CGPoint?
     @Published var watching = false
@@ -13,6 +17,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
     @Published private(set) var voiceName: String?
     @Published private(set) var micEnabled = false
     @Published private(set) var micLevel: Int?
+    @Published private(set) var homeUnreachable = false
     @Published private(set) var action: ActionCard?
     private var micSession = UUID()
     private var segment = UUID()
@@ -25,7 +30,6 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
     @Published var model: String?
     @Published var notice: String?
     @Published var editing = false
-    var invited = false
     private var home: (any EventSink)?
     private let camera = Camera()
     private let microphone = Microphone()
@@ -42,6 +46,11 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
     #endif
     private var stream = EventStream()
     private var pendingDelivery: String?
+    private var pendingListenSeconds: Int?
+    private var listenTimer: Task<Void, Never>?
+    @Published private(set) var acceptingSpeech = false
+    var listening: Bool { phase == .listening || (phase == .idle && acceptingSpeech && micEnabled) }
+    private var tapped = false
     private var heard = ""
     private var visit = Visit()
     private var latest: Observation?
@@ -50,6 +59,8 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
     private var lastFrame: Double = 0
     private var turn = UUID()
     private var work: Task<Void, Never>?
+    private var availability: Task<Void, Never>?
+    var foreground = true
     private var watchdog: Task<Void, Never>?
     private var timer: Task<Void, Never>?
     private var now: Double { ProcessInfo.processInfo.systemUptime }
@@ -60,9 +71,11 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         case .listening: return "Tap to finish"
         case .speaking: return "Tap to stop"
         case .idle:
+            if homeUnreachable { return "Postie Home is offline" }
             if micEnabled {
                 if micLevel == nil { return "Connecting microphone…" }
-                return gaze == nil ? "Listening" : "I see you · Listening"
+                if acceptingSpeech { return "Listening…" }
+                return "Say “Hey Postie”"
             }
             if watching { return gaze == nil ? "Looking for you · Mic off" : "I see you · Mic off" }
             return live ? "Tap the mic to talk" : "Tap my face to play"
@@ -83,6 +96,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
     }
 
     func configure(_ destination: (any EventSink)?, model: String?) {
+        closeInputWindow()
         setMic(false)
         stop()
         control(.lost)
@@ -91,10 +105,27 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         attention = AttentionEdges()
         latest = nil
         voiceName = nil
+        availability?.cancel()
         home = destination
+        homeUnreachable = false
+        if destination != nil {
+            availability = Task { [weak self] in
+                while !Task.isCancelled {
+                    do { try await Task.sleep(for: .seconds(5)) } catch { return }
+                    guard let self else { return }
+                    self.reportAvailability()
+                }
+            }
+        }
         self.model = model
-        caption = live ? "What can I help with?" : "Hi, I’m Postie!"
+        caption = live ? "Say “Postie” or “Hey Postie”" : "Hi, I’m Postie!"
         mood = .happy
+    }
+
+    // Report an idle output channel. Only Home knows what is due.
+    func reportAvailability() {
+        guard live, foreground, voice, !editing, phase == .idle, action == nil, work == nil else { return }
+        submit(stream.next(.ready))
     }
 
     func stop() {
@@ -112,6 +143,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
             releasePlayback()
         #endif
         pendingDelivery = nil
+        pendingListenSeconds = nil
         action = nil
         if phase == .speaking {
             echo.end(at: now)
@@ -122,6 +154,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
     }
 
     func interrupt() {
+        closeInputWindow()
         stop()
         resetInput()
         control(.interrupt)
@@ -241,12 +274,12 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         observation.signal = signal
         observation.facing = sample.facing
         observation.image = signal == .sample ? nil : sample.photo
-        observation.invited = invited
         observation.absence = visit.absence
         submit(observation)
     }
 
     private func depart() {
+        closeInputWindow()
         let speakingToUs = phase == .listening
         control(.lost)
         action = nil
@@ -267,6 +300,8 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         case .idle:
             guard live else { return nextFace() }
             if !micEnabled { setMic(true) }
+            resetInput()
+            openInputWindow(seconds: 12, tapped: true)
             caption = "Listening…"
             mood = .curious
         }
@@ -279,6 +314,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         micSession = UUID()
         let id = micSession
         if !enabled {
+            closeInputWindow()
             microphone.stop()
             if phase == .listening { interrupt() }
             return
@@ -320,32 +356,70 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         if micEnabled { microphone.newUtterance(receiver()) }
     }
 
+    private func closeInputWindow() {
+        listenTimer?.cancel()
+        acceptingSpeech = false
+        tapped = false
+    }
+
+    private func openInputWindow(seconds: Int, tapped: Bool = false) {
+        closeInputWindow()
+        guard seconds > 0 else { return }
+        acceptingSpeech = true
+        self.tapped = tapped
+        listenTimer = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(seconds)) } catch { return }
+            guard let self else { return }
+            closeInputWindow()
+            if phase == .idle && caption == "Listening…" {
+                caption = "Say “Postie” or “Hey Postie”"
+            }
+        }
+    }
+
+    private func ignorePartial(done: Bool) {
+        // Recognition is cumulative. Start a new utterance after a pause,
+        // without closing the audio tap or interrupting playback.
+        rejectTimer?.cancel()
+        guard !done else { return }
+        rejectTimer = Task {
+            do { try await Task.sleep(for: .milliseconds(850)) } catch { return }
+            resetInput()
+        }
+    }
+
     func receive(_ text: String?, done: Bool) {
         guard !editing else { return }
         if let text, !text.isEmpty {
             let line = echo.input(text, at: now).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !line.isEmpty else { return }
             let command = line.lowercased().split(whereSeparator: { !$0.isLetter }).joined(separator: " ")
-            if ["stop", "postie stop", "cancel", "never mind", "pause"].contains(command) {
+            if ["stop", "postie stop", "hey postie stop", "cancel", "never mind", "pause"].contains(command) {
+                if phase == .idle && work == nil && action == nil && !acceptingSpeech {
+                    resetInput()
+                    return
+                }
                 interrupt()
                 return
             }
             if phase != .listening {
+                guard acceptingSpeech || startsWithWakePhrase(line) else {
+                    return ignorePartial(done: done)
+                }
                 guard playbackGuard.accept(line, at: now) else {
                     #if os(macOS)
                         NSLog("Postie suppressed a repeated playback overlap")
                     #endif
-                    rejectTimer?.cancel()
-                    rejectTimer = Task {
-                        do { try await Task.sleep(for: .milliseconds(850)) } catch { return }
-                        resetInput()
-                    }
-                    return
+                    return ignorePartial(done: done)
                 }
                 rejectTimer?.cancel()
+                listenTimer?.cancel()
                 // Yield to a real utterance even during inference or playback.
+                let preempt = phase != .idle || work != nil || action != nil
                 stop()
-                control(.interrupt)
+                // An interrupt closes Home's follow-up window. The question
+                // itself supersedes an outstanding readiness poll or card.
+                if preempt && !acceptingSpeech { control(.interrupt) }
                 phase = .listening
                 mood = .curious
             }
@@ -366,7 +440,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         guard !heard.isEmpty else { return }
         let question = heard
         resetInput()
-        ask(question)
+        ask(question, fromMicrophone: true)
     }
 
     private func control(_ kind: DeviceEvent.Kind) {
@@ -384,11 +458,17 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         submit(event)
     }
 
-    func ask(_ raw: String) {
+    func ask(_ raw: String, fromMicrophone: Bool = false) {
         let question = String(raw.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1500))
         guard !question.isEmpty, live else { return }
         var event = stream.next(.question)
         event.text = question
+        if fromMicrophone {
+            event.microphone = true
+            if tapped { event.tapped = true }
+            event.facing = latest?.facing
+        }
+        closeInputWindow()
         event.image = latest.flatMap { now - $0.time < 1.5 ? $0.photo : nil }
         submit(event)
     }
@@ -398,17 +478,27 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         stop()
         let id = turn
         let observation = input.kind == .observation
+        let ready = input.kind == .ready
         let oldCaption = caption
         let oldMood = mood
+        let oldFace = expression
+        func restorePresentation() {
+            phase = .idle
+            caption = oldCaption
+            mood = oldMood
+            expression = oldFace
+        }
         var event = input
+        if observation || input.kind == .question { event.expressions = true }
+        event.speaker = true
         event.actions = DeviceOperation.allCases
         event.agenda = port.snapshot(refresh: false)
         event.speak = voice
         if observation && input.signal != .sample { playbackGuard = PlaybackGuard() }
-        if input.signal != .sample {
+        if !ready && input.signal != .sample {
             phase = .thinking
             mood = .curious
-            caption = input.text ?? "…"
+            if !observation { caption = input.text ?? "…" }
         }
         work = Task { [self] in
             defer { if id == turn { work = nil } }
@@ -416,6 +506,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
             do {
                 var output = try await home.send(event)
                 guard id == turn else { return }
+                homeUnreachable = false
                 if let command = output.command {
                     guard event.kind == .approve else { throw Home.Failure.failed }
                     issued = true
@@ -426,16 +517,14 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
                     result.outcome = outcome
                     result.record = record
                     result.agenda = port.snapshot(refresh: false)
+                    result.speaker = true
                     result.actions = DeviceOperation.allCases
                     result.speak = voice
                     output = try await home.send(result)
                     guard id == turn else { return }
                 }
                 guard let reply = output.reply else {
-                    phase = .idle
-                    caption = oldCaption
-                    mood = oldMood
-                    return
+                    return restorePresentation()
                 }
                 var audio: AVAudioPlayer?
                 if voice, let data = reply.audio, !reply.speech.isEmpty {
@@ -447,6 +536,7 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
                         audio = try? AVAudioPlayer(data: data)
                     #endif
                 }
+                if ready && (!foreground || !voice || editing || phase != .idle) { return interrupt() }
                 if observation {
                     guard visit.present, let latest, latest.gaze != nil, now - latest.time < 1.5,
                         voice, !editing, reply.requiresFacing != true || latest.facing
@@ -455,18 +545,47 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
                         return interrupt()
                     }
                 }
+                if reply.speech.isEmpty && (observation || reply.face == nil) {
+                    if let seconds = reply.listenSeconds {
+                        openInputWindow(seconds: seconds)
+                        phase = .idle
+                        caption = "Listening…"
+                        mood = .curious
+                        return
+                    }
+                    phase = .idle
+                    caption = observation ? "" : "I’m here."
+                    mood = observation ? oldMood : .gentle
+                    if observation { expression = oldFace }
+                    return
+                }
                 action = reply.card
+                closeInputWindow()
                 phase = .idle
                 mood = reply.mood
+                expression = reply.face
                 caption = reply.speech
-                guard !reply.speech.isEmpty else { return }
                 pendingDelivery = reply.delivery
-                if voice { say(reply, audio: audio) } else { delivered() }
+                pendingListenSeconds = reply.listenSeconds
+                if voice && !reply.speech.isEmpty { say(reply, audio: audio) } else { delivered() }
             } catch {
                 guard id == turn else { return }
+                homeUnreachable = Home.Failure.unreachable(error)
+                // A missed opportunity is not an interruption by the user.
+                // Preserve the last display and the current microphone stream.
+                if ready || observation { return restorePresentation() }
                 interrupt()
-                caption = issued ? "Connection lost. Check the app before retrying." : "I couldn’t reach Postie Home."
-                if !observation { notice = error.localizedDescription }
+                if issued {
+                    caption = "I couldn’t verify the result. Check the app before retrying."
+                } else if homeUnreachable {
+                    caption = "I couldn’t reach Postie Home."
+                } else if let failure = error as? Home.Failure {
+                    caption = failure.localizedDescription
+                } else if (error as? URLError)?.code == .timedOut {
+                    caption = "I didn’t get a reply in time."
+                } else {
+                    caption = "I couldn’t read the reply from Postie Home."
+                }
             }
         }
     }
@@ -503,6 +622,11 @@ final class Companion: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, 
         guard let pendingDelivery else { return }
         stream.receipt = pendingDelivery
         self.pendingDelivery = nil
+        closeInputWindow()
+        if let seconds = pendingListenSeconds {
+            openInputWindow(seconds: seconds)
+        }
+        pendingListenSeconds = nil
         control(.delivered)
     }
 

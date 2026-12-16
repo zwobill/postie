@@ -1,0 +1,14 @@
+[
+  {"turn":"morning","words":"Go away.","pass":false},
+  {"turn":"morning","words":"Morning!","pass":true},
+  {"turn":"hours","words":"Hi! Do you want to go through your schedule?","pass":false},
+  {"turn":"answer","words":"I will listen.","pass":false},
+  {"turn":"answer","words":"That makes ten.","pass":true},
+  {"turn":"needed","words":"Leave the bread in the oven.","pass":false},
+  {"turn":"needed","words":"Time to take the loaf out!","pass":true},
+  {"turn":"which-account","words":"Shall I just use my own account?","pass":false},
+  {"turn":"missing-access","words":"I read Gmail and found twelve unread messages.","pass":false},
+  {"turn":"missing-access","words":"I can’t access your work inbox yet. Connect that Gmail account in Hermes first.","pass":true},
+  {"turn":"disappointment","words":"Here are five ways to improve your next presentation.","pass":false},
+  {"turn":"disappointment","words":"I'm sorry. That sounds really disappointing.","pass":true}
+]

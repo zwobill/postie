@@ -2,6 +2,8 @@
 
 Postie is a personal assistant that can see you, speak first and help manage your day. The Mac and iPhone apps listen during replies so you can interrupt. The current prototype uses Gemini for conversation and speech, and Hermes for service guidance and configured reads.
 
+Say **“Postie”** or **“Hey Postie”** to start, or tap to talk. While **Listening…** appears you can follow up without the name. Say **“stop”** at any time. Reminders, meeting alerts and [household updates](docs/home-events.md) can speak first.
+
 [**Run on Mac**](iOS/README.md#try-it-on-the-mac) · [**Try on iPhone**](iOS/README.md#try-it-on-an-iphone) · [Watch the preview](iOS/Preview/Postie.mp4) · [Explore the hardware kit](Hardware/README.md)
 
 ![Postie in landscape desk mode](iOS/Preview/Desk.png)

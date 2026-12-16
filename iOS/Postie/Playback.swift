@@ -1,5 +1,11 @@
 import Foundation
 
+/// A complete initial name, including when the recognizer inserts punctuation.
+func startsWithWakePhrase(_ text: String) -> Bool {
+    let words = text.lowercased().split { !$0.isLetter && !$0.isNumber && $0 != "_" }
+    return words.first == "postie" || words.starts(with: ["hey", "postie"])
+}
+
 /// A spoken reply can also reach the recognizer through the room. Strip a
 /// matching prefix, including the tail of a line, but allow a new interruption.
 struct EchoFilter {
@@ -47,8 +53,8 @@ struct EchoFilter {
         if matched >= 2 { return remainder.joined(separator: " ") }
         if until == .infinity && heard.count < 3 {
             // Wait for a clear interruption instead of acting on a single noisy partial.
-            let commands = ["yes", "no", "wait", "cancel", "postie", "pause", "never mind"]
-            return commands.contains(heard.joined(separator: " ")) ? line : ""
+            let commands = ["yes", "no", "wait", "cancel", "pause", "never mind"]
+            return startsWithWakePhrase(line) || commands.contains(heard.joined(separator: " ")) ? line : ""
         }
         return line
     }
@@ -73,8 +79,7 @@ struct PlaybackGuard {
     }
 
     mutating func accept(_ text: String, at time: Double) -> Bool {
-        let address = text.lowercased().split(whereSeparator: { !$0.isLetter }).first
-        if address == "postie" {
+        if startsWithWakePhrase(text) {
             rejectingPartial = false
             overlapping = true
             return true

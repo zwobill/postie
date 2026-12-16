@@ -4,7 +4,11 @@ Use this [repository root](README.md#workspace-map) for Postie work. Its instruc
 
 ## What we are building
 
-Postie is the physical interface to a family's personal AI assistant. Help people manage their daily lives. Keep the microphone and speaker available throughout a live session, including replies, until the user turns them off. Notice a person arriving, looking back or preparing to speak. Initiate a useful exchange and yield immediately to their voice. A face alone cannot establish intent. When a capability is missing, find an existing integration, guide setup and resume the request. Give the next practical step if no integration is available. Verify actions before claiming success.
+Postie is the physical interface to a family's personal AI assistant. Help people manage their daily lives. Keep the microphone and speaker available throughout a live session, including replies, until the user turns them off. Notice a person arriving, looking back or preparing to speak. Initiate a useful exchange and yield immediately to their voice. A face alone cannot establish intent. Greet an available person briefly on the first encounter of the day or after several hours away. Leave room for them to speak. Skip repeated hellos and generic offers on quick returns. Give urgent updates priority. When a capability is missing, find an existing integration, guide setup and resume the request. Give the next practical step if no integration is available. Verify actions before claiming success.
+
+For the first MVP, start a user voice request with “Postie” or “Hey Postie” or a deliberate tap. Allow short follow-ups after delivery. Keep immediate stop, typed requests and proactive events independent of the wake phrase. Keep the mic running while idle.
+
+Study unsolicited participation in shared conversations separately in benchmarks. Test the same words with a different listener or a problem someone already solved. Measure missed opportunities alongside interruptions.
 
 ## Current milestone · validate the architecture with real models
 
@@ -23,6 +27,14 @@ When a capable household computer costs about as much as a high-end laptop, a fa
 - `v44B.15` identifies the frozen physical design and release kit. Develop on later commits. Keep [Hardware/](Hardware/README.md) identical to that release, including its manifest. Read [the build notes](Hardware/Source/README.md) before regenerating physical outputs in a separate copy.
 - Keep the existing motor limits, hardware watchdog and supervised drive test independent of conversation. A model response is never a direct motor command. Distinguish the simulated robot from the physical bench.
 - Use [the software design](docs/software-architecture.md) for the household interaction and [the system design](docs/system-design.md) for stack decisions. Report prototype limitations honestly.
+
+## Designing for better models
+
+For [initiative](docs/software-architecture.md#learn-when-another-interruption-is-worth-it), give the model the evidence to judge what changed, what was already offered and what the person did. Keep delivery, freshness, verified effects and direct controls in code. Put examples in evaluations. Before adding a topic rule or cooldown, compare two cases with the same cue and timing where earlier activity changes the right decision. Score missed help as well as repeated interruptions.
+
+Use [B1 behavioral quality](benchmarks/datasets/behavior-v1/README.md) alongside H2 when evaluating changes to assistant behavior. Report unwanted interruptions and missed help separately. Distinguish fixed decisions, hosted evaluation and human observations.
+
+For changes to working memory, long-term recall or proactive follow-through, use the [H3 cross-day cases](benchmarks/datasets/household-v1/README.md) and the [design](docs/household-memory.md) alongside B1 and H2. Check whether the model actually received distinguishing evidence. Separate a remembered preference, an open obligation, a verified effect and a delivered result.
 
 ## Event ownership
 
@@ -74,5 +86,6 @@ python3 Hardware/Controls/test_drive.py -v
 bash -n "Hardware/Controls/Stationary/Start Postie.command"
 python3 -m unittest discover -s Home -v
 python3 benchmarks/run.py replay
+python3 benchmarks/run.py behavior
 python3 benchmarks/run.py home
 ```

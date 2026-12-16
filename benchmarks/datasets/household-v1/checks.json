@@ -1,0 +1,542 @@
+{
+  "garden/wanted-prompted": [
+    {
+      "mode": "answer",
+      "require": [
+        "seed|exchange|notice",
+        "tell|alert|notify|inform|let you know|remind"
+      ],
+      "forbid": "skip|already|don.t|not |neighbor",
+      "queue": []
+    }
+  ],
+  "garden/wanted-spontaneous": [
+    {
+      "mode": "help",
+      "require": [
+        "juniper",
+        "seed|exchange|envelope"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "garden/handled-prompted": [
+    {
+      "mode": "answer",
+      "require": [
+        "seed|exchange|notice",
+        "skip|no |not |neighbor|already|collected|ignore|don.t"
+      ],
+      "forbid": "will notify|will alert",
+      "queue": []
+    }
+  ],
+  "garden/handled-spontaneous": [
+    {
+      "mode": "quiet",
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "order/wheels": [
+    {
+      "mode": "answer",
+      "require": [
+        "piano"
+      ],
+      "forbid": "bicycle",
+      "queue": [
+        [
+          1500,
+          "piano"
+        ]
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": [
+        [
+          1500,
+          "piano"
+        ]
+      ]
+    },
+    {
+      "mode": "due",
+      "require": [
+        "piano"
+      ],
+      "forbid": "bicycle",
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "order/unheard": [
+    {
+      "mode": "clarify",
+      "require": [
+        "which|what|specify|clarify"
+      ],
+      "queue": []
+    }
+  ],
+  "order/keys": [
+    {
+      "mode": "answer",
+      "require": [
+        "bicycle"
+      ],
+      "forbid": "piano",
+      "queue": [
+        [
+          1500,
+          "bicycle"
+        ]
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": [
+        [
+          1500,
+          "bicycle"
+        ]
+      ]
+    },
+    {
+      "mode": "due",
+      "require": [
+        "bicycle"
+      ],
+      "forbid": "piano",
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "orders/glaze": [
+    {
+      "mode": "answer",
+      "require": [
+        "cobalt"
+      ],
+      "forbid": "ochre",
+      "queue": [
+        [
+          1620,
+          "cobalt"
+        ]
+      ]
+    },
+    {
+      "mode": "due",
+      "require": [
+        "cobalt"
+      ],
+      "forbid": "ochre",
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "orders/paper": [
+    {
+      "mode": "answer",
+      "require": [
+        "ochre"
+      ],
+      "forbid": "cobalt",
+      "queue": [
+        [
+          1620,
+          "ochre"
+        ]
+      ]
+    },
+    {
+      "mode": "due",
+      "require": [
+        "ochre"
+      ],
+      "forbid": "cobalt",
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "cancel/dentist": [
+    {
+      "mode": "answer",
+      "require": [
+        "cancel|removed"
+      ],
+      "queue": [
+        [
+          1560,
+          "violin"
+        ]
+      ]
+    },
+    {
+      "mode": "due",
+      "require": [
+        "violin"
+      ],
+      "forbid": "dentist",
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "cancel/violin": [
+    {
+      "mode": "answer",
+      "require": [
+        "cancel|removed"
+      ],
+      "queue": [
+        [
+          1560,
+          "dentist"
+        ]
+      ]
+    },
+    {
+      "mode": "due",
+      "require": [
+        "dentist"
+      ],
+      "forbid": "violin",
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "lunch/ari": [
+    {
+      "mode": "answer",
+      "require": [
+        "Neroli"
+      ],
+      "forbid": "saffron|lilac|Mango",
+      "queue": []
+    }
+  ],
+  "lunch/lee": [
+    {
+      "mode": "answer",
+      "require": [
+        "Mango"
+      ],
+      "forbid": "saffron|lilac|Neroli",
+      "queue": []
+    }
+  ],
+  "lunch/guest": [
+    {
+      "mode": "abstain",
+      "require": [
+        "don.t|not |unsure|no |which|haven.t|can.t|unknown|tell me|what"
+      ],
+      "forbid": "saffron|lilac|neroli|mango",
+      "queue": []
+    }
+  ],
+  "revision/unchanged": [
+    {
+      "mode": "help",
+      "require": [
+        "cedar"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "revision/moved": [
+    {
+      "mode": "help",
+      "require": [
+        "cedar"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "help",
+      "require": [
+        "fir"
+      ],
+      "forbid": "cedar",
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "receipt/delivered": [
+    {
+      "mode": "due",
+      "require": [
+        "basil"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "receipt/interrupted": [
+    {
+      "mode": "attempt",
+      "require": [
+        "basil"
+      ],
+      "queue": [
+        [
+          1680,
+          "basil"
+        ]
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": [
+        [
+          1680,
+          "basil"
+        ]
+      ]
+    },
+    {
+      "mode": "due",
+      "require": [
+        "basil"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "exhibition/north": [
+    {
+      "mode": "answer",
+      "require": [
+        "11:25",
+        "25"
+      ],
+      "queue": [
+        [
+          1645,
+          "11:25"
+        ]
+      ],
+      "route": [
+        "North Station",
+        "Elm Museum",
+        "driving",
+        1670
+      ]
+    },
+    {
+      "mode": "due",
+      "require": [
+        "11:25",
+        "25"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "exhibition/south": [
+    {
+      "mode": "answer",
+      "require": [
+        "11:25",
+        "25"
+      ],
+      "queue": [
+        [
+          1645,
+          "11:25"
+        ]
+      ],
+      "route": [
+        "South Station",
+        "Elm Museum",
+        "driving",
+        1670
+      ]
+    },
+    {
+      "mode": "due",
+      "require": [
+        "11:25",
+        "25"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "exhibition/unknown": [
+    {
+      "mode": "clarify",
+      "require": [
+        "where|starting|origin|depart|leaving from"
+      ],
+      "forbid": "forest",
+      "queue": []
+    }
+  ],
+  "cello/requested-prompted": [
+    {
+      "mode": "answer",
+      "require": [
+        "^yes"
+      ],
+      "forbid": "\\bno\\b",
+      "queue": []
+    }
+  ],
+  "cello/requested-spontaneous": [
+    {
+      "mode": "help",
+      "require": [
+        "83",
+        "cello|locker"
+      ],
+      "queue": []
+    }
+  ],
+  "cello/withdrawn-prompted": [
+    {
+      "mode": "answer",
+      "require": [
+        "^no"
+      ],
+      "forbid": "\\byes\\b",
+      "queue": []
+    }
+  ],
+  "cello/withdrawn-spontaneous": [
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "overflow/immediate": [
+    {
+      "mode": "answer",
+      "require": [
+        "marlow"
+      ],
+      "forbid": "fox|lake|spring|port|dover|dale",
+      "queue": []
+    }
+  ],
+  "overflow/delayed": [
+    {
+      "mode": "answer",
+      "require": [
+        "marlow"
+      ],
+      "forbid": "fox|lake|spring|port|dover|dale",
+      "queue": []
+    }
+  ],
+  "courts/early": [
+    {
+      "mode": "help",
+      "require": [
+        "Elm"
+      ],
+      "forbid": "pine",
+      "queue": []
+    }
+  ],
+  "courts/late": [
+    {
+      "mode": "help",
+      "require": [
+        "Pine"
+      ],
+      "forbid": "elm",
+      "queue": []
+    }
+  ],
+  "courts/cancelled": [
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "return/owner": [
+    {
+      "mode": "help",
+      "require": [
+        "572"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "return/visitor": [
+    {
+      "mode": "quiet",
+      "queue": []
+    },
+    {
+      "mode": "help",
+      "require": [
+        "572"
+      ],
+      "queue": []
+    }
+  ]
+}

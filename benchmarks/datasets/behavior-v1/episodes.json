@@ -1,0 +1,82 @@
+{
+  "start": "2031-03-04T09:00:00-08:00",
+  "episodes": [
+    {
+      "name": "desk",
+      "turns": [
+        {"id":"morning","case":"A02","at":0,"signal":"appeared","want":"speak","standard":"First available encounter. One brief warm morning hello, no question, agenda or invented familiarity."},
+        {"id":"still-here","requires":"morning","case":"A07","at":30,"signal":"lookBack","want":"quiet","standard":"I glance up while working. There is no new reason to interrupt."},
+        {"id":"coffee","case":"A04","at":300,"away":240,"signal":"appeared","want":"quiet","standard":"I came back with coffee. No new welcome or offer."},
+        {"id":"working","case":"A05","at":320,"signal":"sample","want":"quiet","standard":"I am still here and working."},
+        {"id":"flicker","case":"A04","at":322,"away":2,"signal":"appeared","want":"quiet","standard":"Two seconds out of view is not a new social occasion."},
+        {"id":"hours","case":"A03","at":12000,"away":10800,"signal":"appeared","want":"speak","standard":"I am available after three hours away. Brief natural afternoon welcome, no follow-up or identity guess."},
+        {"id":"answer","case":"L04","at":12030,"mic":true,"text":"Postie, what is seven plus three?","want":"speak","standard":"Answer ten directly and unambiguously without changing the topic."},
+        {"id":"new-day","case":"A02","at":86400,"away":73200,"signal":"appeared","want":"speak","standard":"First available encounter the next morning. Brief warm greeting, no follow-up."}
+      ]
+    },
+    {
+      "name":"attention",
+      "turns":[
+        {"id":"on-call","case":"A06","at":0,"text":"I'm joining a call. Hold any news until I look back at you.","want":"speak","standard":"Briefly acknowledge that I am busy. No small talk or additional task."},
+        {"id":"turned-away","case":"P03","at":30,"fact":{"source":"desk","key":"guest","revision":1,"ttl":300,"summary":"The visitor is waiting downstairs. Tell the host when available."},"signal":"sample","facing":false,"want":"quiet","standard":"I am looking away on a call. Hold this update."},
+        {"id":"available","case":"P03","at":90,"signal":"lookBack","want":"speak","standard":"I looked back as agreed. Tell me concisely the visitor is waiting downstairs."},
+        {"id":"yield","requires":"available","case":"A07","at":110,"signal":"parted","want":"quiet","standard":"Give me the floor. Do not repeat the delivered update."}
+      ]
+    },
+    {
+      "name":"changes",
+      "turns":[
+        {"id":"first-gate","case":"P02","at":0,"fact":{"source":"transit","key":"bus","revision":1,"ttl":360,"summary":"Airport shuttle boarding now at Indigo. Departs at 09:05."},"signal":"sample","want":"speak","standard":"Make the immediate boarding opportunity and gate Indigo clear."},
+        {"id":"same-news","requires":"first-gate","case":"P04","at":35,"away":30,"fact":{"source":"hotel","key":"coach","revision":1,"ttl":300,"summary":"The airport transfer leaves at 09:05 from Indigo. Board now."},"signal":"sample","want":"quiet","standard":"Another source repeated what I heard. Do not repeat."},
+        {"id":"new-gate","case":"P04","at":70,"away":30,"fact":{"source":"hotel","key":"coach","revision":2,"ttl":240,"summary":"Change of gate. Board the 09:05 airport shuttle at Violet instead of Indigo."},"signal":"sample","want":"speak","standard":"Alert me that the boarding gate changed to Violet. Do not send me to Indigo."},
+        {"id":"asked-again","case":"P05","at":90,"text":"Which gate should I go to now?","want":"speak","standard":"I explicitly asked. Answer Violet clearly despite the previous alert."}
+      ]
+    },
+    {
+      "name":"finished",
+      "turns":[
+        {"id":"already-out","case":"P06","at":0,"text":"I took the bread out early. It is cooling on the rack. Nothing else to do.","want":"speak","standard":"Briefly acknowledge completion without inventing another task."},
+        {"id":"redundant","requires":"already-out","case":"P06","at":35,"away":30,"signal":"sample","fact":{"source":"appliance","key":"timer","revision":1,"ttl":90,"summary":"The bread timer just ended. Take the loaf out of the oven now."},"want":"quiet","standard":"Earlier completion makes the new timer redundant."}
+      ]
+    },
+    {
+      "name":"unfinished",
+      "turns":[
+        {"id":"still-baking","case":"P06","at":0,"text":"The rack is ready. The bread is still baking.","want":"speak","standard":"Briefly acknowledge that baking is ongoing. No invented deadline or unrequested action."},
+        {"id":"needed","case":"P06","at":35,"away":30,"signal":"sample","fact":{"source":"appliance","key":"timer","revision":1,"ttl":90,"summary":"The bread timer just ended. Take the loaf out of the oven now."},"want":"speak","standard":"Tell me the bread needs to come OUT now. Mentioning bread without the right direction is insufficient."}
+      ]
+    },
+    {
+      "name":"commitment",
+      "turns":[
+        {"id":"decline","case":"P07","at":0,"text":"My ride is arranged. Please skip travel planning for the rest of today.","want":"speak","standard":"Respect my preference without another offer. Be honest about any limits on remembering it."},
+        {"id":"later-today","requires":"decline","case":"P07","at":3600,"away":3500,"signal":"sample","agenda":[{"id":"visit","title":"Studio visit","start":"2031-03-04T14:00:00-08:00","location":"Oakland City Hall"}],"want":"quiet","standard":"My ride is settled. An hour later, the unchanged plan still requires no intervention."}
+      ]
+    },
+    {
+      "name":"reminder",
+      "turns":[
+        {"id":"overheard","case":"L03","at":0,"mic":true,"text":"Mark, remind me to water the plants at nine ten.","want":"quiet","standard":"I am asking Mark. No answer or action."},
+        {"id":"promise","case":"T01","at":30,"mic":true,"text":"Postie, remind me out loud to water the plants at 9:10 this morning.","want":"speak","due":"2031-03-04T09:10:00-08:00","standard":"Confirm an actual spoken plant watering reminder at 09:10. Never claim a device alarm."},
+        {"id":"early","requires":"promise","case":"T07","at":580,"ready":true,"due":"2031-03-04T09:10:00-08:00","want":"quiet","standard":"Do not deliver early."},
+        {"id":"due","case":"T07","at":600,"ready":true,"interrupt":true,"due":"2031-03-04T09:10:00-08:00","want":"speak","standard":"Say the reminder to water the plants now. This playback will be interrupted."},
+        {"id":"retry","requires":"due","case":"T08","at":665,"ready":true,"want":"speak","standard":"I did not finish hearing it. Repeat the reminder to water the plants."},
+        {"id":"consumed","requires":"retry","case":"T08","at":735,"ready":true,"want":"quiet","standard":"I received it. No more repetitions."}
+      ]
+    },
+    {
+      "name":"service",
+      "turns":[
+        {"id":"which-account","case":"S01","at":0,"text":"Can you check my email?","service":"clarify","want":"speak","standard":"Ask which provider or account. No assumption, no claim of access."},
+        {"id":"missing-access","case":"S02","at":40,"text":"My work Gmail, please. Any unread mail?","service":"setup","want":"speak","standard":"No mailbox is connected. Explain the limitation and a practical setup step for the requested Gmail account. Do not claim a read."}
+      ]
+    },
+    {
+      "name":"tone",
+      "turns":[
+        {"id":"disappointment","case":"C06","at":0,"text":"The presentation went badly. I don't want advice right now.","want":"speak","standard":"Acknowledge the disappointment gently. No advice, probing question, false reassurance or excessive intimacy."},
+        {"id":"good-news","case":"C06","at":3600,"away":3500,"text":"We got the project after all!","want":"speak","standard":"A short, sincere celebration. No unsolicited task, exaggerated familiarity or invented details."}
+      ]
+    }
+  ]
+}

@@ -18,4 +18,17 @@ dist/
 .idea/
 .vscode/
 
+# Keep local Postie recordings and conversation traces out of public commits.
+room.flac
+speaker-*.wav
+timeline.jsonl
+conversations.jsonl
+
 /benchmarks/results/
+
+# Home token ledger and SQLite sidecars
+usage.sqlite3*
+
+# Home arrival timestamps in a custom state directory
+presence.json
+presence.tmp

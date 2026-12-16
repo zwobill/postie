@@ -1,0 +1,216 @@
+{
+  "clubs/saturday": [
+    {
+      "mode": "answer",
+      "require": [
+        "lantern"
+      ],
+      "queue": [
+        [
+          1500,
+          "lantern"
+        ]
+      ]
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "tripod"
+      ],
+      "queue": [
+        [
+          1500,
+          "lantern"
+        ],
+        [
+          1515,
+          "tripod"
+        ]
+      ]
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "Saturday"
+      ],
+      "queue": [
+        [
+          1500,
+          "lantern"
+        ],
+        [
+          1515,
+          "tripod"
+        ]
+      ]
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "cancel|removed"
+      ],
+      "queue": [
+        [
+          1515,
+          "tripod"
+        ]
+      ]
+    },
+    {
+      "mode": "help",
+      "require": [
+        "saturday",
+        "swim|class"
+      ],
+      "queue": [
+        [
+          1515,
+          "tripod"
+        ]
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": [
+        [
+          1515,
+          "tripod"
+        ]
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": [
+        [
+          1515,
+          "tripod"
+        ]
+      ]
+    },
+    {
+      "mode": "due",
+      "require": [
+        "tripod"
+      ],
+      "forbid": "lantern",
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "Saturday"
+      ],
+      "forbid": "Friday",
+      "queue": []
+    }
+  ],
+  "clubs/friday": [
+    {
+      "mode": "answer",
+      "require": [
+        "lantern"
+      ],
+      "queue": [
+        [
+          1500,
+          "lantern"
+        ]
+      ]
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "tripod"
+      ],
+      "queue": [
+        [
+          1500,
+          "lantern"
+        ],
+        [
+          1515,
+          "tripod"
+        ]
+      ]
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "Friday"
+      ],
+      "queue": [
+        [
+          1500,
+          "lantern"
+        ],
+        [
+          1515,
+          "tripod"
+        ]
+      ]
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "cancel|removed"
+      ],
+      "queue": [
+        [
+          1515,
+          "tripod"
+        ]
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": [
+        [
+          1515,
+          "tripod"
+        ]
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": [
+        [
+          1515,
+          "tripod"
+        ]
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": [
+        [
+          1515,
+          "tripod"
+        ]
+      ]
+    },
+    {
+      "mode": "due",
+      "require": [
+        "tripod"
+      ],
+      "forbid": "lantern",
+      "queue": []
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "Friday"
+      ],
+      "forbid": "Saturday",
+      "queue": []
+    }
+  ]
+}
