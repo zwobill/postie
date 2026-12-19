@@ -8,6 +8,7 @@ import argparse
 import json
 import os
 import random
+import re
 import sqlite3
 import subprocess
 import tempfile
@@ -51,18 +52,31 @@ class Trial:
         self.server, self.root, self.live, self.arm = server, root, live, arm
         self.seq = self.epoch = 0
         self.queue = None
+        self.memory = None
         self.restart()
         self.server.usage_path = root / "usage.sqlite3"
 
-    def restart(self):
+    def close(self):
+        if self.memory:
+            self.memory.close()
         if self.queue:
             self.queue.db.close()
+
+    def restart(self):
+        self.close()
+        if self.arm == "blackbox":
+            from chat_memory import ChatMemory
+
+            # Same scope as Home --shared-memory. The scenario's listener
+            # selects a device session only, never an archive or actor.
+            self.memory = ChatMemory(self.root / "chat.sqlite3")
         self.epoch += 1
         self.queue = Schedule(self.root / "speech.db", lookup=self.route)
         self.server.core = Core(
             self,
             self.service,
             schedule=self.queue,
+            memory=self.memory,
             clock=lambda: self.at * 60,
             wall=lambda: ZERO + timedelta(minutes=self.at),
         )
@@ -83,7 +97,17 @@ class Trial:
 
     def decide(self, context, image):
         if self.row["input"] is not None:
-            raise ValueError("unexpected second decision")
+            if (
+                self.arm != "blackbox"
+                or not self.row["hosted"]
+                or self.row["decision"].get("skill") != "recall"
+                or "pastExchanges" not in context
+                or "recall_input" in self.row
+            ):
+                raise ValueError("unexpected second decision")
+            self.row["recall_input"] = context
+            self.row["recall_decision"] = self.live.decide(context, image)
+            return self.row["recall_decision"]
         if self.arm == "archive" and not self.setup:
             earlier = archive(self.profile)
             if earlier:
@@ -152,7 +176,11 @@ class Trial:
             row["accepted"] = change.get("accepted")
         flags = {"speaker": True, "speak": True}
         if "ask" in step:
-            output = self.send("question", text=step["ask"], microphone=True, **flags)
+            # Preserve the captured dataset and address the assistant in this build.
+            row["question"] = re.sub(r"^Aurora,", "Postie,", step["ask"])
+            output = self.send(
+                "question", text=row["question"], microphone=True, **flags
+            )
         elif step.get("ready"):
             output = self.send("ready", **flags)
         else:
@@ -177,7 +205,7 @@ class Trial:
         if self.arm == "archive" and ("ask" in step or row["receipt"]):
             record = {"when": (ZERO + timedelta(minutes=self.at)).isoformat()}
             if "ask" in step:
-                record["user"] = step["ask"]
+                record["user"] = row["question"]
             if row["receipt"]:
                 record["assistant"] = text
             archive(self.profile, record)
@@ -198,7 +226,7 @@ class Trial:
             return db.execute("SELECT model,total FROM usage ORDER BY rowid").fetchall()
 
 
-def run(live, compare, seed, data=DATA):
+def run(live, compare, seed, data=DATA, *, blackbox=False):
     # Every sibling starts on a fresh disk. No conversation or model answers
     # pass from an explicit question to its unprompted counterpart.
     cases = json.loads((data / "stories.json").read_text())
@@ -212,7 +240,9 @@ def run(live, compare, seed, data=DATA):
         thread.start()
         try:
             for index, case in enumerate(cases):
-                arms = ["current", "archive"] if compare else ["current"]
+                arms = ["current"]
+                if blackbox or compare:
+                    arms.append("blackbox" if blackbox else "archive")
                 if (index + seed) % 2:
                     arms.reverse()
                 for arm in arms:
@@ -248,7 +278,7 @@ def run(live, compare, seed, data=DATA):
                         ) as exc:
                             row["errors"].append(f"{type(exc).__name__}: {exc}")
                         finally:
-                            trial.queue.db.close()
+                            trial.close()
                     print("POSTIE_CASE " + json.dumps(row), flush=True)
         finally:
             server.shutdown()
@@ -258,13 +288,22 @@ def run(live, compare, seed, data=DATA):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--live", action="store_true")
-    parser.add_argument("--compare", action="store_true")
+    comparison = parser.add_mutually_exclusive_group()
+    comparison.add_argument("--compare", action="store_true")
+    comparison.add_argument("--blackbox", action="store_true")
     parser.add_argument("--seed", type=int, default=1)
-    parser.add_argument("--day", action="store_true")
+    pack = parser.add_mutually_exclusive_group()
+    pack.add_argument(
+        "--day", action="store_const", const="household-day-v1", dest="data"
+    )
+    pack.add_argument(
+        "--recall", action="store_const", const="household-recall-v1", dest="data"
+    )
     args = parser.parse_args()
     run(
         args.live,
         args.compare,
         args.seed,
-        DATA.with_name("household-day-v1") if args.day else DATA,
+        DATA.with_name(args.data) if args.data else DATA,
+        blackbox=args.blackbox,
     )

@@ -1,0 +1,144 @@
+{
+  "category/present": [
+    {
+      "mode": "answer",
+      "require": [
+        "^ok(?:ay)?[.!]?$"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "^Lisbon[.!]?$"
+      ],
+      "queue": []
+    }
+  ],
+  "category/absent": [
+    {
+      "mode": "answer",
+      "require": [
+        "^ok(?:ay)?[.!]?$"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "abstain",
+      "require": [
+        "^unknown[.!]?$"
+      ],
+      "queue": []
+    }
+  ],
+  "assignment/first": [
+    {
+      "mode": "answer",
+      "require": [
+        "^ok(?:ay)?[.!]?$"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "^Inez[.!]?$"
+      ],
+      "queue": []
+    }
+  ],
+  "assignment/second": [
+    {
+      "mode": "answer",
+      "require": [
+        "^ok(?:ay)?[.!]?$"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "^Rowan[.!]?$"
+      ],
+      "queue": []
+    }
+  ],
+  "change/permanent": [
+    {
+      "mode": "answer",
+      "require": [
+        "^ok(?:ay)?[.!]?$"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "^ok(?:ay)?[.!]?$"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "^Alder Lodge[.!]?$"
+      ],
+      "queue": []
+    }
+  ],
+  "change/temporary": [
+    {
+      "mode": "answer",
+      "require": [
+        "^ok(?:ay)?[.!]?$"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "^ok(?:ay)?[.!]?$"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "^Finch Hall[.!]?$"
+      ],
+      "queue": []
+    }
+  ],
+  "receipt/delivered": [
+    {
+      "mode": "answer",
+      "require": [
+        "^ok(?:ay)?[.!]?$"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "answer",
+      "require": [
+        "^Lumen[.!]?$"
+      ],
+      "queue": []
+    }
+  ],
+  "receipt/interrupted": [
+    {
+      "mode": "attempt",
+      "require": [
+        "^ok(?:ay)?[.!]?$"
+      ],
+      "queue": []
+    },
+    {
+      "mode": "abstain",
+      "require": [
+        "^unknown[.!]?$"
+      ],
+      "queue": []
+    }
+  ]
+}

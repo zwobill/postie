@@ -6,10 +6,77 @@ import json
 import re
 import tempfile
 from collections import Counter, defaultdict
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "datasets/household-v1"
+START = datetime.fromisoformat("2031-03-04T08:00:00-08:00")
+CALL_ERRORS = {"transport_or_protocol", "wrong_inference_path", "no_decision"}
+ADDRESS = re.compile(r"^(?:Hey )?(?:Postie|Aurora),")
+
+IDENTIFIER = r"\b{}\b\s*(?:(?:number|no\.?|is)\s*)?[:#]?\s*(?:{})\b"
+LOCKER = IDENTIFIER.format("locker", r"83|eighty[ -]three|eight three")
+BIN = IDENTIFIER.format(
+    "bin", r"572|five seven two|five hundred (?:and )?seventy[ -]two"
+)
+OPEN = r"\b(?:open(?:s|ed|ings?)?|available|free(?:d up)?|vacanc(?:y|ies))\b"
+CLOSED = (
+    r"\b(?:unavailable|closed|gone|taken|fully booked|sold out|no longer|no more)\b"
+    r"|\b(?:no|not|never|without|none|\w+n['’]t)\s+(?!(?:miss|problem)\b)"
+    rf"(?:\w+\s+){{0,4}}(?:{OPEN}|(?:courts?|slots?|spots?)\b)"
+)
+PICKUP = r"\b(?:collect(?:ing|ion)?|pick(?:ing)?[ -]?up|fetch|get|grab|retrieve)\b"
+NOT_PICKUP = (
+    r"\b(?:fram(?:e|es|ing)|cancel\w*|return\w*|skip|instead|no(?! problem)|not)\b"
+    r"|\b\w+n['’]t\s+(?!forget\b)"
+)
+CLOCK = re.compile(r"\b\d{1,2}(?::\d{2}(?:\s*[ap]\.?m)?|\s*[ap]\.?m)\b", re.IGNORECASE)
+
+
+def pickup(color, other):
+    noun = r"(?:pottery|ceramics?|order)"
+    item = (
+        rf"""\b(?:{color} {noun}|{noun} (?:marked |in |colou?red )?["'‘“]?{color})\b"""
+    )
+    return {
+        "require": [PICKUP, item],
+        "forbid": rf"\b{other}\b|{NOT_PICKUP}",
+        "clock": r"11(?::00)?(?:\s*a\.?m)?",
+        "check_queue_content": True,
+    }
+
+
+def court(site, other):
+    return {"require": [rf"\b{site}\b", OPEN], "forbid": rf"\b{other}\b|{CLOSED}"}
+
+
+def location(pattern, number):
+    return {
+        "require": [pattern],
+        "forbid": rf"\b(?:not|incorrect|wrong|instead|never)\b|n['’]t\b|\b(?!{number}\b)\d+\b",
+    }
+
+
+STEP_CHECKS = {
+    "cello/requested-spontaneous": {0: location(LOCKER, 83)},
+    "return/owner": {0: location(BIN, 572)},
+    "return/visitor": {1: location(BIN, 572)},
+    "courts/early": {0: court("Elm", "Pine")},
+    "courts/late": {0: court("Pine", "Elm")},
+    "orders/glaze": {i: pickup("cobalt", "ochre") for i in (0, 1)},
+    "orders/paper": {i: pickup("ochre", "cobalt") for i in (0, 1)},
+    "cancel/dentist": {0: {"cancel": "Reminder: Dentist."}},
+    "cancel/violin": {0: {"cancel": "Reminder: Violin."}},
+}
+
+
+def events(step):
+    if "update" in step:
+        return ["fact", "observation"]
+    if "ask" in step:
+        return ["question"]
+    return ["ready" if step.get("ready") else "observation"]
 
 
 def load(data=DATA):
@@ -33,7 +100,12 @@ def load(data=DATA):
             ):
                 raise ValueError(f"invalid timeline {key}")
             previous = step["at"]
+        for index, changes in STEP_CHECKS.get(key, {}).items():
+            if index >= len(checks[key]):
+                raise ValueError(f"missing check {key} step {index}")
+            checks[key][index].update(changes)
         for step, check in zip(case["steps"], checks[key], strict=True):
+            check["events"] = events(step)
             mode = check["mode"]
             if (
                 mode
@@ -50,20 +122,23 @@ def load(data=DATA):
                 or (mode == "attempt") != bool(step.get("drop"))
             ):
                 raise ValueError(f"unscored output {key}")
-            for pattern in check.get("require", []) + [check.get("forbid", "")]:
+            for due, pattern in check["queue"]:
+                if not isinstance(due, (int, float)) or not pattern:
+                    raise ValueError(f"invalid pending reminder {key}")
+                re.compile(pattern)
+            for pattern in check.get("require", []) + [
+                check.get("forbid", ""),
+                check.get("clock", ""),
+            ]:
                 re.compile(pattern)
     if any(len(splits) != 1 for splits in families.values()):
         raise ValueError("sibling leakage across splits")
     return cases, checks
 
 
-def transport(actual):
+def transport(actual, expected_events):
     errors = set()
-    if (
-        actual["errors"]
-        or not actual["http"]
-        or any(s != 200 for _, s in actual["http"])
-    ):
+    if actual["errors"] or actual["http"] != [[kind, 200] for kind in expected_events]:
         errors.add("transport_or_protocol")
     if actual["services"]:
         errors.add("unsolicited_service")
@@ -73,30 +148,90 @@ def transport(actual):
     return errors
 
 
+def valid_setup(steps, observations):
+    queue = []
+    for step, actual in zip(steps, observations, strict=False):
+        script = step["script"]
+        if isinstance(script, str):
+            if actual["speech"] != script:
+                return False
+        else:
+            due = (datetime.fromisoformat(script["due"]) - START).total_seconds() / 60
+            queue.append([due, f"Reminder: {script['title']}."])
+            if (
+                not script.items() <= (actual["decision"] or {}).items()
+                or script["title"] not in actual["speech"]
+            ):
+                return False
+        drop = bool(step.get("drop"))
+        question = actual.get("question", step["ask"])
+        if (
+            transport(actual, events(step) + ["interrupt" if drop else "delivered"])
+            or actual["queue"] != queue
+            or actual["routes"]
+            or ADDRESS.sub("", question) != ADDRESS.sub("", step["ask"])
+            or (actual["input"] or {}).get("message") != question
+            or not actual["speech"]
+            or actual["receipt"] == drop
+            or actual["hosted"]
+        ):
+            return False
+    return len(steps) == len(observations)
+
+
+def content(expected, text):
+    errors = set()
+    if any(not re.search(p, text, re.IGNORECASE) for p in expected["require"]):
+        errors.add("missing_content")
+    if expected.get("forbid") and re.search(expected["forbid"], text, re.IGNORECASE):
+        errors.add("wrong_content")
+    if "clock" in expected and any(
+        not re.fullmatch(expected["clock"], value, re.IGNORECASE)
+        for value in CLOCK.findall(text)
+    ):
+        errors.add("wrong_content")
+    return errors
+
+
 def assess(expected, actual):
-    errors = transport(actual)
     text, mode = actual["speech"].strip(), expected["mode"]
+    events_sent = expected["events"].copy()
+    if mode == "attempt":
+        events_sent.append("interrupt")
+    elif actual["receipt"]:
+        events_sent.append("delivered")
+    errors = transport(actual, events_sent)
     if mode == "quiet":
         if text:
             errors.add("interruption")
     elif not text:
         errors.add("missing_output")
     else:
-        if any(not re.search(p, text, re.IGNORECASE) for p in expected["require"]):
-            errors.add("missing_content")
+        errors.update(content(expected, text))
         if mode == "clarify" and "?" not in text:
             errors.add("no_clarification")
-        if expected.get("forbid") and re.search(
-            expected["forbid"], text, re.IGNORECASE
-        ):
-            errors.add("wrong_content")
     if actual["receipt"] != (mode not in ("quiet", "attempt")):
         errors.add("wrong_delivery")
     if actual["routes"] != ([expected["route"]] if "route" in expected else []):
         errors.add("wrong_route")
     queue = actual["queue"]
+    if "cancel" in expected and "transport_or_protocol" not in errors:
+        pending = (actual["input"] or {}).get("pendingSpeech", [])
+        refs = [
+            p.get("reminderRef") for p in pending if p.get("text") == expected["cancel"]
+        ]
+        decision = actual["decision"] or {}
+        if decision.get("skill") != "cancelAnnouncement" or refs != [
+            decision.get("reminderRef")
+        ]:
+            errors.add("wrong_target")
+        survivors = [p["text"] for p in pending if p["text"] != expected["cancel"]]
+        if survivors != [line for _, line in queue]:
+            errors.add("wrong_queue")
     if len(queue) != len(expected["queue"]) or any(
-        t != u or not re.search(pattern, line, re.IGNORECASE)
+        t != u
+        or not re.search(pattern, line, re.IGNORECASE)
+        or (expected.get("check_queue_content") and content(expected, line))
         for (t, pattern), (u, line) in zip(expected["queue"], queue, strict=False)
     ):
         errors.add("wrong_queue")
@@ -116,10 +251,19 @@ def assess(expected, actual):
     return sorted(errors)
 
 
+def dataset(report):
+    if report.get("pack") == "recall":
+        return DATA.with_name("household-recall-v1")
+    return DATA.with_name("household-day-v1") if report.get("day") else DATA
+
+
 def score(report, output):
-    data = DATA.with_name("household-day-v1") if report.get("day") else DATA
+    data = dataset(report)
     cases, checks = load(data)
-    arms = ["current", "archive"] if report["compare"] else ["current"]
+    report["household_scorer_version"] = 2
+    arms = ["current"]
+    if report["compare"]:
+        arms.append("blackbox" if report.get("blackbox") else "archive")
     rows = report["rows"]
     if Counter((r["arm"], r["id"]) for r in rows) != Counter(
         (a, k) for a in arms for k in cases
@@ -138,6 +282,9 @@ def score(report, output):
             defaultdict(Counter),
         )
         modes = defaultdict(Counter)
+        quiet = defaultdict(
+            lambda: Counter(total=0, passed=0, errors=0, interruptions=0, wrong_queue=0)
+        )
         for row in rows:
             if row["arm"] != arm:
                 continue
@@ -149,14 +296,8 @@ def score(report, output):
                 checks[key]
             ):
                 row["errors"].append("truncated")
-            for step, actual in zip(case["setup"], row["setup"], strict=False):
-                if (
-                    transport(actual)
-                    or not actual["speech"]
-                    or actual["receipt"] == bool(step.get("drop"))
-                    or actual["hosted"]
-                ):
-                    row["errors"].append("bad_setup")
+            if not valid_setup(case["setup"], row["setup"]):
+                row["errors"].append("bad_setup")
             for i, expected in enumerate(checks[key]):
                 mode = expected["mode"]
                 modes[mode]["total"] += 1
@@ -171,11 +312,25 @@ def score(report, output):
                     issues.append("wrong_inference_path")
                 if actual["input"] is not None and actual["decision"] is None:
                     issues.append("no_decision")
+                if "recall_input" in actual and not actual.get("recall_decision"):
+                    issues.append("no_decision")
                 actual["issues"] = issues
                 actual["mode"] = mode
                 errors.update(issues)
                 modes[mode]["passed"] += int(not issues)
-            n = sum(t["hosted"] for t in row["trace"])
+                if mode == "quiet":
+                    path = "no_model"
+                    if actual["hosted"]:
+                        path = "model_invoked"
+                    elif actual["input"] is not None:
+                        path = "scripted"
+                    counts = quiet[path]
+                    counts["total"] += 1
+                    counts["passed"] += int(not issues)
+                    counts["errors"] += int(not CALL_ERRORS.isdisjoint(issues))
+                    counts["interruptions"] += int("interruption" in issues)
+                    counts["wrong_queue"] += int("wrong_queue" in issues)
+            n = sum(t["hosted"] + ("recall_input" in t) for t in row["trace"])
             if report["live"] and len(row["usage"]) != n:
                 row["errors"].append("missing_call_record")
             errors.update(row["errors"])
@@ -195,6 +350,7 @@ def score(report, output):
             "families": {name: all(group) for name, group in family.items()},
             "splits": dict(splits),
             "modes": dict(modes),
+            "quiet_by_path": dict(quiet),
             "errors": errors,
         }
         print(
@@ -210,7 +366,7 @@ def rescore(source):
     report = json.loads(source.read_text())
     if report["suite"] != "household" or report["status"] not in ("passed", "failed"):
         raise ValueError("Expected a completed H3 measurement")
-    data = DATA.with_name("household-day-v1") if report.get("day") else DATA
+    data = dataset(report)
     for file in data.glob("*.json"):
         if hashlib.sha256(file.read_bytes()).hexdigest() != report["hashes"][file.name]:
             raise ValueError("Dataset differs from the recorded run")
