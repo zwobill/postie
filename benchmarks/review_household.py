@@ -191,8 +191,59 @@ def branch(row, final_only):
     }
 
 
+def task_metrics(row, case, checks):
+    """Separate the requested queue edit from subsequent playback and receipts."""
+    trace = row["trace"]
+    if not row["setup"] or len(trace) != len(checks) or "bad_setup" in row["errors"]:
+        raise ValueError("Missing multitask observations")
+    edit = max(i for i, s in enumerate(case["steps"]) if "ask" in s)
+    request = trace[edit]
+    original = row["setup"][-1]["queue"]
+    before = trace[edit - 1]["queue"] if edit else original
+    after = request["queue"]
+    target = checks[edit].get("cancel")
+    if after == before:
+        effect = "unchanged"
+    elif "wrong_queue" in request["issues"] or "wrong_target" in request["issues"]:
+        effect = "wrong"
+    else:
+        effect = "cancelled" if target else "added"
+
+    # Compare survivors to their exact original SQLite text and due time.
+    survivors = [entry for entry in original if entry[1] != target]
+    heard = [turn["speech"] for turn in trace[edit + 1 :] if turn["receipt"]]
+    on_schedule = 0
+    for due, line in survivors:
+        if heard.count(line) != 1:
+            continue
+        for step, check, turn in zip(case["steps"], checks, trace, strict=True):
+            if step.get("ready") and step["at"] == due and step.get("drop"):
+                if turn["speech"] != line or turn["receipt"]:
+                    break
+                continue
+            if step.get("ready") and step["at"] >= due:
+                on_schedule += int(
+                    check["mode"] == "due"
+                    and turn["receipt"]
+                    and turn["speech"] == line
+                )
+                break
+    return {
+        "recap": trace[0]["speech"] if edit else "",
+        "edit_skill": (request["decision"] or {}).get("skill", ""),
+        "effect": effect,
+        "retained": sum(after.count(entry) == 1 for entry in survivors),
+        "delivered_once": sum(heard.count(line) == 1 for _, line in survivors),
+        "on_schedule": on_schedule,
+        "cancel_target_heard": int(target in heard) if target else None,
+        "queue_after_edit": json.dumps(
+            after, ensure_ascii=False, separators=(",", ":")
+        ),
+    }
+
+
 def paired_rows(report):
-    cases, _ = validate(report)
+    cases, checks = validate(report)
     if not report.get("blackbox") or report["status"] not in ("passed", "failed"):
         raise ValueError("Expected a completed shared memory comparison")
     pack = report.get("pack", "day" if report.get("day") else "controlled")
@@ -201,11 +252,17 @@ def paired_rows(report):
         pair = {"pack": pack, "seed": report["seed"], "case": key}
         for arm in ("current", "blackbox"):
             metrics = branch(rows[arm, key], pack == "recall")
+            if pack == "multitask":
+                metrics.update(task_metrics(rows[arm, key], cases[key], checks[key]))
             pair.update({f"{arm}_{k}": v for k, v in metrics.items()})
         trace = rows["blackbox", key]["trace"]
         inputs = [t["recall_input"] for t in trace if "recall_input" in t]
         pair["lookups"] = len(inputs)
         pair["sources"] = sum(len(q["pastExchanges"]) for q in inputs)
+        if pack == "multitask":
+            pair["retrieved_questions"] = " | ".join(
+                e["user"] for q in inputs for e in q["pastExchanges"]
+            )
         yield pair
 
 

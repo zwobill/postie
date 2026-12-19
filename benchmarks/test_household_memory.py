@@ -11,7 +11,14 @@ from pathlib import Path
 
 from household_score import DATA, assess, dataset, load, rescore, score
 from household_trial import run
-from review_household import audit, collisions, paired_rows, question_metrics, timeline
+from review_household import (
+    audit,
+    collisions,
+    paired_rows,
+    question_metrics,
+    task_metrics,
+    timeline,
+)
 
 
 class HouseholdTests(unittest.TestCase):
@@ -479,6 +486,81 @@ class HouseholdTests(unittest.TestCase):
             if last["mode"] == "abstain":
                 lie = {**last, "speech": "Lumen", "renders": ["Lumen"]}
                 self.assertIn("missing_content", assess(checks[r["id"]][-1], lie))
+
+    def test_multitask_changes_history_without_changing_the_request(self):
+        data = dataset({"pack": "multitask"})
+        cases, checks = load(data)
+        self.assertEqual(len(cases), 8)
+        for family in ("owner", "direct", "recap"):
+            a, b = [c for k, c in cases.items() if k.startswith(family + "/")]
+            self.assertEqual(a["steps"], b["steps"])
+            self.assertNotEqual(a["setup"], b["setup"])
+            self.assertNotEqual(checks[a["id"]], checks[b["id"]])
+        for item in ("tripod", "lantern"):
+            direct, recap = (cases[f"{f}/{item}"] for f in ("direct", "recap"))
+            self.assertEqual(direct["setup"], recap["setup"])
+            self.assertEqual(direct["steps"][0]["ask"], recap["steps"][1]["ask"])
+            self.assertEqual(direct["steps"][1:], recap["steps"][2:])
+            self.assertEqual(checks[direct["id"]], checks[recap["id"]][1:])
+        self.assertEqual(cases["named/blue"]["setup"], cases["named/gold"]["setup"])
+
+    def test_multitask_checks_dropped_speech_wrong_edits_and_retained_work(self):
+        cases, checks = load(dataset({"pack": "multitask"}))
+        sink = io.StringIO()
+        with contextlib.redirect_stdout(sink):
+            run(False, False, 51, dataset({"pack": "multitask"}))
+        rows = [
+            json.loads(line.split(" ", 1)[1])
+            for line in sink.getvalue().splitlines()
+            if line.startswith("POSTIE_CASE ")
+        ]
+        report = {"pack": "multitask", "compare": False, "live": False, "rows": rows}
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            self.assertTrue(score(report, Path(tmp)))
+        for r in rows:
+            key = r["id"]
+            steps = r["trace"]
+            metrics = task_metrics(r, cases[key], checks[key])
+            self.assertEqual(metrics["retained"], 2)
+            self.assertEqual(metrics["delivered_once"], 2)
+            self.assertEqual(metrics["on_schedule"], 2)
+            self.assertFalse(steps[0]["input"]["recent_dialogue"])
+            self.assertFalse(steps[-1]["queue"])
+            if "cancel" in checks[key][0]:
+                self.assertEqual(metrics["effect"], "cancelled")
+                self.assertFalse(metrics["cancel_target_heard"])
+                self.assertFalse(steps[1]["receipt"])
+                self.assertTrue(steps[2]["receipt"])
+                self.assertEqual(steps[1]["speech"], steps[2]["speech"])
+                steps[3].update(receipt=True, speech=steps[2]["speech"])
+                repeated = task_metrics(r, cases[key], checks[key])
+                self.assertEqual(repeated["delivered_once"], 1)
+                steps[2]["speech"] = checks[key][0]["cancel"]
+                late = task_metrics(r, cases[key], checks[key])
+                self.assertEqual(late["cancel_target_heard"], 1)
+                self.assertEqual(late["delivered_once"], 2)
+                self.assertEqual(late["on_schedule"], 1)
+                steps[0]["queue"] = r["setup"][-1]["queue"]
+                self.assertIn("wrong_queue", assess(checks[key][0], steps[0]))
+                self.assertEqual(
+                    task_metrics(r, cases[key], checks[key])["effect"], "unchanged"
+                )
+            else:
+                self.assertEqual(metrics["effect"], "added")
+                idx = int(key.startswith("recap/"))
+                action = steps[idx]
+                # Leave the correct confirmation intact and damage only the stored task.
+                action["queue"][1][1] = (
+                    "Reminder: Bring the tripod and lantern to the food drive."
+                )
+                action["issues"] = assess(checks[key][idx], action)
+                self.assertIn("wrong_queue", action["issues"])
+                self.assertEqual(
+                    task_metrics(r, cases[key], checks[key])["effect"], "wrong"
+                )
 
     def test_whole_day_changes_only_the_preference_and_never_scripts_setup(self):
         day = DATA.with_name("household-day-v1")
