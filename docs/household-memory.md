@@ -21,6 +21,8 @@ This is shared conversational evidence. Personal profiles, automatic deletion on
 
 **[Five paired runs with the shared archive](../benchmarks/evidence/chat-memory-v1.md)** supersede the selected probes below for judging this option. On eight short conversations repeated five times, correct answers after restart rose from 10/40 to 39/40. Median response time rose from 2.15 to 5.04 seconds. Replaying the same searches without typed mentions lost four Lisbon matches. Controlled H3 rose from 80/160 to 86/160 with unchanged counts of wrong queue states, missed help and unwanted interruptions. All five guests received someone else's lunch preference. Keep shared recall optional.
 
+The [multitasking study](../benchmarks/evidence/multitask-v1.md) checks whether a remembered assignment becomes a scheduled reminder while other deadlines remain in force. It reports one-request actions separately from those preceded by a user-requested recap.
+
 The [verification recipe](../.agents/skills/verify-postie/features/topics.md#recall-shared-chat) uses Blackbox `de8a89f`, Google Vertex AI with Gemini 4 Hydrogen, synthetic input and isolated Home state. Measurements include both model calls on a lookup. The first hosted schema attempt failed three times with HTTP 400 because an enum contained an empty string. The working schema uses `any`. An initial lookup also returned an unrelated orchestra trip. Type-only search now runs when word search has no hits.
 
 | Check | Observation |

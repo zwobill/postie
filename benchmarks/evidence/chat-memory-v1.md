@@ -4,6 +4,8 @@
 
 **Keep shared memory optional.** When asked directly after restart, Postie recovered 29 of 30 known facts that it otherwise missed. The cost was a second model call and roughly three extra seconds on the chat probes. Shared memory also gave a guest someone else's personal preference five times out of five. We saw no improvement in proactive help or task execution on controlled H3.
 
+For the subsequent [multitasking study](multitask-v1.md), we separated a one-request action from a second request made after a recap.
+
 We ran the same 42 scenarios five times each with memory off and on. A repeated story is one test of consistency. The workloads answer different questions and have very different numbers of cases.
 
 | Outcome | Default Home | Shared Blackbox |

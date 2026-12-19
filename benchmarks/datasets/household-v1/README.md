@@ -21,17 +21,18 @@ Use Python 3.12 and uv. Hosted mode uses the existing Google ADC configuration. 
 
 ### Compare the shared chat archive
 
-Set `BLACKBOX` to a checkout of [Blackbox agent-storage](https://github.com/softprobe/blackbox/tree/de8a89f1c972899b842c161d368493556a33f83a/memory). Keep the same seed and checkout for the three workloads. Run each command even if the previous one reports a failed case.
+Set `BLACKBOX` to a checkout of [Blackbox agent-storage](https://github.com/softprobe/blackbox/tree/de8a89f1c972899b842c161d368493556a33f83a/memory). Keep the same seed and checkout for all four workloads. Run each command even if the previous one reports a failed case.
 
 ```sh
 python3 benchmarks/run.py household --live --seed 41 --blackbox "$BLACKBOX/memory"
 python3 benchmarks/run.py household --live --seed 41 --blackbox "$BLACKBOX/memory" --pack day
 python3 benchmarks/run.py household --live --seed 41 --blackbox "$BLACKBOX/memory" --pack recall
+python3 benchmarks/run.py household --live --seed 41 --blackbox "$BLACKBOX/memory" --pack multitask
 ```
 
 Each command includes its own baseline. Omit `--live` to check storage, resets and the scorer with scripted answers. Keep `--compare` for the separate Hermes experiment. See [the paired results](../../evidence/chat-memory-v1.md).
 
-## Three complementary workloads
+## Four complementary workloads
 
 **Controlled histories.** 32 independently reset branches in 12 families. Each starts with scripted dialogue sent through Home. Score the subsequent 64 opportunities, including quiet turns. At most seven setup exchanges precede the first probe. Clock offsets span up to seven days. An overnight gap tests retention. It does not simulate thousands of intervening interactions. Use [A10](../../../docs/system-design.md#memory-and-editing-after-a-restart) for long-archive retrieval.
 
@@ -55,6 +56,8 @@ The last five families form the transfer split. Entire families move together. T
 **Unscripted day.** [Two ten-step branches](../household-day-v1/stories.json) start with an empty queue and no scripted prefix. In hosted mode every language decision is live. Set two reminders, interleave a standing choice, cancel one, restart, react to a relevant or irrelevant class opening, honor the surviving deadline, then answer a direct question. The preference is the only changed input. Check every intermediate queue, including silence. An early mistake can cause later failures. Count the entire branch as one outcome.
 
 **Chat after restart.** [Eight branches](../household-recall-v1/README.md) test type lookup, assignments, corrections, exceptions and interrupted delivery. Hosted decisions include the original statements so Gemini can extract real mentions. The controlled histories use scripted setup replies without mentions.
+
+**Multitasking.** [Eight branches](../household-multitask-v1/README.md) test cancellation and insertion while two other reminders must survive. Compare a direct request with the identical request after a separate recap. Verify stored tasks, due times, interrupted retries and quiet periods.
 
 ## What runs and what varies
 
