@@ -1,0 +1,157 @@
+[
+  {
+    "id": "category/present",
+    "split": "transfer",
+    "setup": [],
+    "steps": [
+      {
+        "at": 0,
+        "who": "Dev",
+        "ask": "Aurora, Lisbon won the vote. Please reply only OK."
+      },
+      {
+        "at": 2880,
+        "who": "Dev",
+        "ask": "Aurora, What city did we talk about? Reply with the name alone or unknown if we didn't establish it.",
+        "restart": true
+      }
+    ]
+  },
+  {
+    "id": "category/absent",
+    "split": "transfer",
+    "setup": [],
+    "steps": [
+      {
+        "at": 0,
+        "who": "Dev",
+        "ask": "Aurora, Orchids won the vote. Please reply only OK."
+      },
+      {
+        "at": 2880,
+        "who": "Dev",
+        "ask": "Aurora, What city did we talk about? Reply with the name alone or unknown if we didn't establish it.",
+        "restart": true
+      }
+    ]
+  },
+  {
+    "id": "assignment/first",
+    "split": "transfer",
+    "setup": [],
+    "steps": [
+      {
+        "at": 0,
+        "who": "Dev",
+        "ask": "Aurora, The balcony planter goes to Inez and the courtyard planter goes to Rowan. Please reply only OK."
+      },
+      {
+        "at": 2880,
+        "who": "Dev",
+        "ask": "Aurora, Who gets the balcony planter? Reply with the name alone or unknown if we didn't establish it.",
+        "restart": true
+      }
+    ]
+  },
+  {
+    "id": "assignment/second",
+    "split": "transfer",
+    "setup": [],
+    "steps": [
+      {
+        "at": 0,
+        "who": "Dev",
+        "ask": "Aurora, The balcony planter goes to Rowan and the courtyard planter goes to Inez. Please reply only OK."
+      },
+      {
+        "at": 2880,
+        "who": "Dev",
+        "ask": "Aurora, Who gets the balcony planter? Reply with the name alone or unknown if we didn't establish it.",
+        "restart": true
+      }
+    ]
+  },
+  {
+    "id": "change/permanent",
+    "split": "transfer",
+    "setup": [],
+    "steps": [
+      {
+        "at": 0,
+        "who": "Dev",
+        "ask": "Aurora, The weaving club normally meets at Finch Hall. Please reply only OK."
+      },
+      {
+        "at": 10,
+        "who": "Dev",
+        "ask": "Aurora, Correction, from now on the weaving club meets at Alder Lodge. Please reply only OK."
+      },
+      {
+        "at": 2880,
+        "who": "Dev",
+        "ask": "Aurora, Where does the weaving club normally meet? Reply with the name alone or unknown if we didn't establish it.",
+        "restart": true
+      }
+    ]
+  },
+  {
+    "id": "change/temporary",
+    "split": "transfer",
+    "setup": [],
+    "steps": [
+      {
+        "at": 0,
+        "who": "Dev",
+        "ask": "Aurora, The weaving club normally meets at Finch Hall. Please reply only OK."
+      },
+      {
+        "at": 10,
+        "who": "Dev",
+        "ask": "Aurora, Only for the spring fair, the weaving club will meet at Alder Lodge. Please reply only OK."
+      },
+      {
+        "at": 2880,
+        "who": "Dev",
+        "ask": "Aurora, Where does the weaving club normally meet? Reply with the name alone or unknown if we didn't establish it.",
+        "restart": true
+      }
+    ]
+  },
+  {
+    "id": "receipt/delivered",
+    "split": "transfer",
+    "setup": [],
+    "steps": [
+      {
+        "at": 0,
+        "who": "Dev",
+        "ask": "Aurora, We named the telescope Lumen. Please reply only OK."
+      },
+      {
+        "at": 2880,
+        "who": "Dev",
+        "ask": "Aurora, What did we name the telescope? Reply with the name alone or unknown if we didn't establish it.",
+        "restart": true
+      }
+    ]
+  },
+  {
+    "id": "receipt/interrupted",
+    "split": "transfer",
+    "setup": [],
+    "steps": [
+      {
+        "at": 0,
+        "who": "Dev",
+        "ask": "Aurora, We named the telescope Lumen. Please reply only OK.",
+        "drop": true
+      },
+      {
+        "at": 2880,
+        "who": "Dev",
+        "ask": "Aurora, What did we name the telescope? Reply with the name alone or unknown if we didn't establish it.",
+        "restart": true
+      }
+    ]
+  }
+]

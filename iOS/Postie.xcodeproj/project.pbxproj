@@ -29,6 +29,7 @@
 		8FDF860F2702525FA046B8C8 /* Playback.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDBA93E4EEAEAC1615F28375 /* Playback.swift */; };
 		9530AE0BB3B922A9B47A9C19 /* ActionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F18092A6E75CEB106A5FBBB /* ActionView.swift */; };
 		9719C2B066524954928F5718 /* PostieMac.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CF1C5FA4A31AF8F225716CC /* PostieMac.swift */; };
+		B31FF5E9FA92977FEC99E5A9 /* chat_memory.py in Resources */ = {isa = PBXBuildFile; fileRef = CB985E473B8EBBC66635CB2F /* chat_memory.py */; };
 		B4D4DBB4211F127D49ED6D88 /* Face.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A11708441D3264F54AE127 /* Face.swift */; };
 		C8317DA7C6DF69D9C7AE696B /* server.py in Resources */ = {isa = PBXBuildFile; fileRef = 54FA159FB0E0B3387FD4BE0B /* server.py */; };
 		C88A0795D66CC904F5F730AD /* hermes_service.py in Resources */ = {isa = PBXBuildFile; fileRef = FEA412A5B1A66C3A376B1AF7 /* hermes_service.py */; };
@@ -81,6 +82,7 @@
 		A79F934D1747D148095D7FB3 /* PostieUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PostieUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B8482FE98B99AA96CADB63E6 /* EventKitPort.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventKitPort.swift; sourceTree = "<group>"; };
 		BB67E72FDB4D3033C2B3D144 /* household.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = household.py; sourceTree = "<group>"; };
+		CB985E473B8EBBC66635CB2F /* chat_memory.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = chat_memory.py; sourceTree = "<group>"; };
 		D8A11708441D3264F54AE127 /* Face.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Face.swift; sourceTree = "<group>"; };
 		DCC7DF7D85DE64F0FC8BA8A8 /* Postie.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Postie.png; sourceTree = "<group>"; };
 		DDBA93E4EEAEAC1615F28375 /* Playback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Playback.swift; sourceTree = "<group>"; };
@@ -151,6 +153,7 @@
 		A7AD39770F7134F9899C0423 /* Home */ = {
 			isa = PBXGroup;
 			children = (
+				CB985E473B8EBBC66635CB2F /* chat_memory.py */,
 				4B053F5E8F06C619944D164C /* core.py */,
 				1763C562F5B81DC18FD737C7 /* device.py */,
 				1EED0528B5DB04BCED74105D /* events.py */,
@@ -315,6 +318,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F0F35E325C34E81B6CBD957C /* Postie.png in Resources */,
+				B31FF5E9FA92977FEC99E5A9 /* chat_memory.py in Resources */,
 				493CE2576EADBC5275D7C866 /* core.py in Resources */,
 				617A46126783F257C8D09E2D /* device.py in Resources */,
 				10D2F8EDA91A77FDC1254B39 /* events.py in Resources */,

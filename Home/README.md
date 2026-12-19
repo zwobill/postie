@@ -42,13 +42,27 @@ python3 -m interfaces.pi --host Mac.local --camera
 | `approve` | Exchanges a current card ID for a single command with a new ID and the original parameters. |
 | `result` | Matches the command ID. A reminder requires successful readback with a record ID. Calendar access resumes the original request using the returned appointments. Check uncertain writes before trying again. |
 
-A stale event returns HTTP 409. Two inference calls can run concurrently. Busy inference returns 503 while controls stay available. Home keeps up to eight delivered lines per visit in memory. Visits are separate across devices. A restart or 30 minutes of inactivity clears session context. Conversation handoff is manual. Timed speech has its own durable queue.
+A stale event returns HTTP 409. Two inference calls can run concurrently. Busy inference returns 503 while controls stay available. Home keeps up to eight delivered lines per visit in memory. Visits are separate across devices. A restart or 30 minutes of inactivity clears session context. [Shared chat recall](#shared-chat-recall) is optional. Timed speech has its own durable queue.
 
 ### When a turn fails
 
 A model deadline returns HTTP 504. A superseded request returns 409, a busy coordinator returns 503 and other processing failures return 502. Failed turns stay visible in the trace and usage report. A speech synthesis failure after a valid decision can still return the text for local playback.
 
 The Apple clients preserve the previous face and caption on failed background observations and speaker polls. They send no interruption or delivery receipt for a failed check. An explicit request can display an inline error. Only transport errors indicating a lost connection set the offline hint. The next successful exchange clears it. If a device command ran but the result could not be confirmed, check the device before retrying.
+
+## Shared chat recall
+
+With `--shared-memory`, **everyone using this Home can ask about previous conversations**. The server has one household archive. It cannot tell which person is speaking. Leave the flag off for separate visits without shared history. The flag does not change the phone protocol or require a separate Blackbox server.
+
+Use a checkout of [Blackbox agent-storage](https://github.com/softprobe/blackbox/tree/de8a89f1c972899b842c161d368493556a33f83a/memory) with Python 3.12 and the usual Google ADC. Set `BLACKBOX` to the checkout root. Start this server from the Postie root with port 8765 free. Add `--lan` to pair other devices.
+
+```sh
+uv run --no-project --python 3.12 --with "$BLACKBOX/memory" --script Home/server.py --shared-memory
+```
+
+Tell Postie a plan, switch topics and try asking about the plan after restarting with the same state directory. A direct exchange enters the archive only when the client acknowledges the answer. The model chooses when to search. A search adds one answer call. The answer cannot issue a command, change a reminder or call a service.
+
+Home stores the original words and the derived [Schema.org messages](https://schema.org/Message) in `chat.sqlite3` under `POSTIE_STATE_DIR` (default `~/.local/state/postie`). The archive starts empty. Disabling the flag leaves the file in place. Indexing runs in the background. A crash before the journal write can lose a just-acknowledged exchange. See [what ran and what can be missed](../docs/household-memory.md#shared-chat-recall) and the [verification recipe](../.agents/skills/verify-postie/features/topics.md#recall-shared-chat).
 
 ## Display expressions
 

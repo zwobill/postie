@@ -85,13 +85,19 @@ def commands(args, output):
             "uv",
             "run",
             "--no-project",
+            *(
+                ["--python", "3.12", "--with", str(args.blackbox)]
+                if args.blackbox
+                else []
+            ),
             "--script",
             "household_trial.py",
             "--seed",
             str(args.seed),
             *live,
             *(["--compare"] if args.compare else []),
-            *(["--day"] if args.pack else []),
+            *(["--blackbox"] if args.blackbox else []),
+            *([f"--{args.pack[0]}"] if args.pack else []),
         ]
     elif args.suite == "continuity":
         yield [
@@ -222,8 +228,28 @@ def execute(args, output):
             if not p.name.startswith("test_")
         }
     if args.suite == "household":
-        report["compare"] = args.compare
-        report["day"] = bool(args.pack)
+        report["scorer_version"] = 2
+        report["compare"] = bool(args.compare or args.blackbox)
+        if args.blackbox:
+            report["blackbox"] = {
+                "scope": "household",
+                "git": subprocess.run(
+                    ["git", "rev-parse", "HEAD"],
+                    cwd=args.blackbox,
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                ).stdout.strip(),
+                "sources": {
+                    str(p.relative_to(args.blackbox)): hashlib.sha256(
+                        p.read_bytes()
+                    ).hexdigest()
+                    for p in sorted((args.blackbox / "src/blackbox_memory").rglob("*"))
+                    if p.suffix in {".py", ".sql", ".yaml"}
+                },
+            }
+        report["day"] = args.pack == ["day"]
+        report["pack"] = args.pack[0] if args.pack else "controlled"
     if args.suite in ("history", "restart", "household"):
         report["seed"] = args.seed
     if args.live:
@@ -339,13 +365,20 @@ def main():
     parser.add_argument("suite", choices=["list", *SUITES])
     parser.add_argument("--live", action="store_true", help="allow hosted inference")
     parser.add_argument(
+        "--blackbox",
+        type=Path,
+        help="H3 paired Home --shared-memory trial, path to blackbox/memory",
+    )
+    parser.add_argument(
         "--compare",
         action="store_true",
         help="H3 paired scoped Hermes archive diagnostic",
     )
     parser.add_argument("--runtime", choices=("hermes", "hermes-inline", "freehand"))
     parser.add_argument(
-        "--pack", action="append", help="restrict topics or use household --pack day"
+        "--pack",
+        action="append",
+        help="restrict topics or select household day, recall or multitask",
     )
     parser.add_argument("--writer", choices=("hermes", "freehand"))
     parser.add_argument("--seed", type=int)
@@ -365,12 +398,20 @@ def main():
         )
     if a.compare and a.suite != "household":
         parser.error("--compare applies only to household")
+    if a.blackbox:
+        a.blackbox = a.blackbox.resolve()
+        if a.suite != "household" or a.compare:
+            parser.error("Use --blackbox with household alone, without --compare")
+        if not (a.blackbox / "src/blackbox_memory/messages.yaml").is_file():
+            parser.error("Expected the memory directory from Blackbox agent-storage")
     if (
         a.pack
         and a.suite != "topics"
-        and not (a.suite == "household" and a.pack == ["day"])
+        and not (
+            a.suite == "household" and a.pack in (["day"], ["recall"], ["multitask"])
+        )
     ):
-        parser.error("Use --pack with topics or household --pack day")
+        parser.error("Use --pack with topics or household (day, recall or multitask)")
     if a.runtime and (a.suite != "topics" or not a.live):
         parser.error("--runtime applies only to topics --live")
     if (

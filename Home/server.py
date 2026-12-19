@@ -157,6 +157,11 @@ def main():
         help="Serve paired phone, Mac and Pi interfaces on the local network",
     )
     parser.add_argument("--exit-on-eof", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--shared-memory",
+        action="store_true",
+        help="Remember delivered chats across all clients of this household (requires blackbox-memory)",
+    )
     args = parser.parse_args()
     host = "0.0.0.0" if args.lan else "127.0.0.1"
     with ThreadingHTTPServer((host, 8765), Handler) as server:
@@ -167,11 +172,26 @@ def main():
         state.mkdir(mode=0o700, parents=True, exist_ok=True)
         server.trace = os.environ.get("POSTIE_TRACE")
         server.usage_path = state / "usage.sqlite3"
+        memory = None
+        if args.shared_memory:
+            try:
+                from chat_memory import ChatMemory
+            except ModuleNotFoundError as exc:
+                parser.error(
+                    f"Missing {exc.name}. Run uv with --with /path/to/blackbox/memory "
+                    "from the agent-storage checkout."
+                )
+
+            memory = ChatMemory(state / "chat.sqlite3")
+            print(
+                "Chat recall enabled · shared by all clients of this Home", flush=True
+            )
         server.core = Core(
             brain,
             request_service,
             schedule=Schedule(state / "speech.sqlite3"),
             presence=Presence(state / "presence.json"),
+            memory=memory,
         )
         server.model = brain.model
         server.code = secrets.token_hex(4) if args.lan else ""
@@ -191,6 +211,9 @@ def main():
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            if memory:
+                memory.close()
 
 
 if __name__ == "__main__":

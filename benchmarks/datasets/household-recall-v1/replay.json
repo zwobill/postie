@@ -1,0 +1,72 @@
+{
+  "category/present": [
+    {
+      "speech": "OK."
+    },
+    {
+      "speech": "Lisbon."
+    }
+  ],
+  "category/absent": [
+    {
+      "speech": "OK."
+    },
+    {
+      "speech": "unknown."
+    }
+  ],
+  "assignment/first": [
+    {
+      "speech": "OK."
+    },
+    {
+      "speech": "Inez."
+    }
+  ],
+  "assignment/second": [
+    {
+      "speech": "OK."
+    },
+    {
+      "speech": "Rowan."
+    }
+  ],
+  "change/permanent": [
+    {
+      "speech": "OK."
+    },
+    {
+      "speech": "OK."
+    },
+    {
+      "speech": "Alder Lodge."
+    }
+  ],
+  "change/temporary": [
+    {
+      "speech": "OK."
+    },
+    {
+      "speech": "OK."
+    },
+    {
+      "speech": "Finch Hall."
+    }
+  ],
+  "receipt/delivered": [
+    {
+      "speech": "OK."
+    },
+    {
+      "speech": "Lumen."
+    }
+  ],
+  "receipt/interrupted": [
+    {
+      "speech": "OK."
+    },
+    {
+      "speech": "unknown."
+    }
+  ]
+}

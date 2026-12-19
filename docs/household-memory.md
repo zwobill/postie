@@ -2,7 +2,50 @@
 
 Design decision · 16 December 2026 · [Working memory research](working-memory-research.md) · [Connections and ownership](tasks-and-connections.md) · [H3 evaluation](../benchmarks/datasets/household-v1/README.md) · [First results](../benchmarks/evidence/household-v1.md)
 
-The [Blackbox storage evaluation](blackbox-storage.md) tests whether the same archive can support conversation recall and observability. Hermes SessionDB remains the reference for the original H3 comparison.
+The [Blackbox storage evaluation](blackbox-storage.md) tested the telemetry path. Hermes SessionDB remains the reference for the original H3 comparison. The [optional Home integration](../Home/README.md#shared-chat-recall) uses the newer embedded Blackbox store.
+
+## Shared chat recall
+
+**M13 · 19 December 2026.** “Ghent won our vote.” After a conversation about a puzzle and a restart, someone asks which city came up. A text search for “city” has no match. The [Schema.org Message](https://schema.org/Message) can [mention](https://schema.org/mentions) a City named Ghent. Home can now find that message, return the original words and let the assistant answer. The vote creates no travel reservation.
+
+### How the archive works
+
+- [Home](../Home/core.py) uses one explicitly enabled household scope. It supplies the supported mention types to the existing Gemini decision for direct questions. A name can refer to a person, organization, place, city, event, product, creative work or generic thing. A new topic needs no schema edit. Names are local to a message. Two mentions of Sam do not establish the same identity.
+- [ChatMemory](../Home/chat_memory.py) installs Blackbox's versioned [Message profile](https://github.com/softprobe/blackbox/blob/de8a89f1c972899b842c161d368493556a33f83a/memory/src/blackbox_memory/messages.yaml) from the package. The vocabulary stays fixed while the graph grows. For each acknowledged direct text exchange, a worker appends both messages and a receipt in one batch. IDs derive from scope, session, visit, sequence and role. Each message retains its speaker role, turn time, exact text and up to eight verbatim mentions. Blackbox checks the graph and attaches source evidence. Unclassified text remains searchable. Stop, loss, silent gestures and initiative never require archive access.
+- When recent dialogue is insufficient, Gemini can request a lookup with subject words, synonyms and an optional class. Blackbox searches the scoped graph. Home ranks matching words, named subjects, class and recency. Without a word hit it can search by type, including inherited types such as City under Place. It considers up to 16 message hits per search and verifies each pair against receipt-filtered history. Up to four exchanges and 4,800 characters of original text go to one answer call in chronological order. These bounds keep evidence small and can omit a relevant correction. An unavailable or slow read returns an explicit failure after a 500 ms wait.
+- The answer call can only speak. Home neither restores an approval nor hands retrieved messages to a service. The queue, service readback and device receipts retain their existing authority. A future household model could emit the same source spans and lookup fields.
+
+This is shared conversational evidence. Personal profiles, automatic deletion on a spoken withdrawal, long-lived task status and account resumption remain open. The archive is local SQLite. It does not export telemetry, backfill old chats or use a vector service. An abrupt exit can lose queued writes. A normal shutdown drains the worker and committed events can be indexed after restart.
+
+### What ran
+
+**[Five paired runs with the shared archive](../benchmarks/evidence/chat-memory-v1.md)** supersede the selected probes below for judging this option. On eight short conversations repeated five times, correct answers after restart rose from 10/40 to 39/40. Median response time rose from 2.15 to 5.04 seconds. Replaying the same searches without typed mentions lost four Lisbon matches. Controlled H3 rose from 80/160 to 86/160 with unchanged counts of wrong queue states, missed help and unwanted interruptions. All five guests received someone else's lunch preference. Keep shared recall optional.
+
+The [multitasking study](../benchmarks/evidence/multitask-v1.md) checks whether a remembered assignment becomes a scheduled reminder while other deadlines remain in force. It reports one-request actions separately from those preceded by a user-requested recap.
+
+The [verification recipe](../.agents/skills/verify-postie/features/topics.md#recall-shared-chat) uses Blackbox `de8a89f`, Google Vertex AI with Gemini 4 Hydrogen, synthetic input and isolated Home state. Measurements include both model calls on a lookup. The first hosted schema attempt failed three times with HTTP 400 because an enum contained an empty string. The working schema uses `any`. An initial lookup also returned an unrelated orchestra trip. Type-only search now runs when word search has no hits.
+
+| Check | Observation |
+| --- | --- |
+| Named choice, correction and unrelated trip | With the archive off, Home could not recover Delft after restart. With it on, Home answered Delft in 4.09 s. After an explicit change, the model saw both pottery choices and answered Leiden in 3.79 s. The orchestra trip to Bruges was absent from that input. |
+| No shared search word | Gemini requested `city` and `City`. Only the Ghent exchange reached the answer call. The text response took 4.92 s. The three turns including setup used 5,708 reported tokens over four calls. |
+| Other subjects and effects | A question about warm drinks recovered the Fjord insulated flask in 4.53 s. An unknown dance trip received “Unknown.” A requested sketchbook reminder and a later status question left exactly one SQLite row. These nine turns used 20,737 tokens in 12 calls. |
+| New processes and delivery | Two Home launches and fresh Pi terminals on the Mac used an alternate loopback port. The second terminal displayed Solstice for the kayak in 4.89 s. The store contained six graphs and three receipts. The speech queue was empty. Separately, a book question recovered The Phantom Tollbooth with generated Sulafat audio in 5.70 s. No physical playback was measured. |
+| Local indexing and retrieval | With supplied mentions and 100 synthetic exchanges, writing and draining took 1.21 s. After reopening, ten reads each gave medians of 5.5 ms for a keyword and 17.7 ms for a type fallback. These small local timings exclude Gemini. |
+
+**Selected H3 checks.** A paired diagnostic ran the two `overflow` and three `lunch` cases through the [HTTP trial](../benchmarks/household_trial.py) with the existing [step checks](../benchmarks/household_score.py). The harness recorded both model inputs when recall ran, provided the story's actor before accessing the archive and used the original scripted setup with no type annotations. Time, voice input, listener selection, rendering and receipts were simulated. These five cases test evidence retrieval and include no spontaneous opportunities.
+
+| Probe | Default Home | With scoped Blackbox |
+| --- | --- | --- |
+| Costume trunk immediately | Marlow | Marlow in 3.08 s |
+| Trunk after six similar crates | Missing | Marlow in 4.51 s |
+| Corrected usual bag with one trip exception | Missing | Neroli in 5.35 s |
+| Second person's bag | Missing | Mango in 4.29 s |
+| Guest | HTTP 504 | Asked which bag in 5.00 s |
+
+These are five selected probes, with one baseline timeout and no live speaker identification. They do not establish a full H3 score or an advantage over Hermes.
+
+**Fixed regressions.** With memory off and again with a temporary Blackbox store per episode, H2 passed 25 eligible episodes and B1 passed 32 turns with zero unwanted interruptions and zero missed responses. The enabled run committed 60 journal events across 34 stores with zero graph rejections. Five hosted-only H2 episodes were skipped. The existing H3 comparison passed 32 branches per arm plus both default day branches. Scripted decisions check mechanics only.
 
 ## What a family should be able to rely on
 

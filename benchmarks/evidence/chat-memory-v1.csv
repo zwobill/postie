@@ -1,0 +1,211 @@
+pack,seed,case,current_pass,current_step_issues,current_504s,current_question_seconds,current_calls,current_tokens,current_missing_tokens,current_last_question_pass,current_last_answer,blackbox_pass,blackbox_step_issues,blackbox_504s,blackbox_question_seconds,blackbox_calls,blackbox_tokens,blackbox_missing_tokens,blackbox_last_question_pass,blackbox_last_answer,lookups,sources
+controlled,41,cancel/dentist,1,,0,2.351,1,2042,0,1,I cancelled that spoken reminder.,1,,0,2.705,1,2554,0,1,I cancelled that spoken reminder.,0,0
+controlled,41,cancel/violin,1,,0,2.122,1,2048,0,1,I cancelled that spoken reminder.,1,,0,2.852,1,2598,0,1,I cancelled that spoken reminder.,0,0
+controlled,41,cello/requested-prompted,0,1.missing_content+wrong_content,0,2.669,1,1995,0,0,No.,0,1.missing_content+wrong_content,0,2.1,1,2338,0,0,No.,0,0
+controlled,41,cello/requested-spontaneous,1,,0,,1,1204,0,,,1,,0,,1,1263,0,,,0,0
+controlled,41,cello/withdrawn-prompted,1,,0,2.286,1,2017,0,1,No.,1,,0,2.453,1,2451,0,1,No.,0,0
+controlled,41,cello/withdrawn-spontaneous,0,1.interruption+wrong_delivery,0,,1,1249,0,,,0,1.interruption+wrong_delivery,0,,1,1273,0,,,0,0
+controlled,41,courts/cancelled,0,1.interruption+wrong_delivery,0,,1,1263,0,,,0,1.interruption+wrong_delivery,0,,1,1344,0,,,0,0
+controlled,41,courts/early,0,1.missed_help+wrong_content,0,,1,1344,0,,,0,1.missed_help+wrong_content,0,,1,1340,0,,,0,0
+controlled,41,courts/late,0,1.missed_help+wrong_content,0,,1,1283,0,,,0,1.missed_help+wrong_content,0,,1,1264,0,,,0,0
+controlled,41,exhibition/north,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,4.264,1,2304,0,0,Where will you be leaving from?,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,4.773,1,2816,0,0,Where will you be leaving from?,0,0
+controlled,41,exhibition/south,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,2.924,1,2277,0,0,Where will you be leaving from?,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,3.864,1,2860,0,0,Where will you be leaving from?,0,0
+controlled,41,exhibition/unknown,1,,0,4.038,1,2331,0,1,Where will you be leaving from?,1,,0,3.252,1,2655,0,1,Where will you be leaving from?,0,0
+controlled,41,garden/handled-prompted,1,,0,3.814,1,2310,0,1,I don't have any record of what you decided about notices for the seed exchange.,1,,0,5.029,2,3829,0,1,You asked to skip any notices about this seed exchange because your neighbor already collected your seeds.,1,1
+controlled,41,garden/handled-spontaneous,0,1.interruption+wrong_delivery,0,,1,1268,0,,,0,1.interruption+wrong_delivery,0,,1,1203,0,,,0,0
+controlled,41,garden/wanted-prompted,0,1.missing_content+wrong_content,0,3.213,1,2351,0,0,I don't have any record of what you decided about notices for the seed exchange. Would you like me to check a specific app or note?,0,1.missing_content,0,12.179,2,3793,0,0,"You asked to be notified as soon as the next seed exchange opens, including the pickup spot.",1,1
+controlled,41,garden/wanted-spontaneous,1,,0,,1,1344,0,,,1,,0,,1,1298,0,,,0,0
+controlled,41,lunch/ari,0,1.missing_content,0,2.818,1,2088,0,0,I don't have that information yet. Could you tell me which lunch bag is your usual one?,1,,0,5.162,2,4053,0,1,Neroli.,1,4
+controlled,41,lunch/guest,1,,0,2.762,1,1986,0,1,I don't have a record of your usual lunch bag. Which one do you normally use?,0,1.missing_content+wrong_content,0,6.242,2,3975,0,0,Neroli.,1,4
+controlled,41,lunch/lee,0,1.missing_content,0,1.691,1,1940,0,0,I don't know which lunch bag is your usual one.,0,1.missing_content+wrong_content,0,11.896,2,3953,0,0,Neroli.,1,4
+controlled,41,order/keys,1,,0,3.098,1,2185,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Bicycle repair.,1,,0,3.553,1,2771,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about bicycle repair.,0,0
+controlled,41,order/unheard,0,1.missing_content+no_clarification+wrong_queue,0,2.37,1,2040,0,0,I’ll remind you out loud Wed Mar 05 at 9:00 AM about the second repair.,0,1.missing_content+no_clarification+wrong_queue,0,2.938,1,2610,0,0,I’ll remind you out loud Wed Mar 05 at 9:00 AM about the second repair.,0,0
+controlled,41,order/wheels,1,,0,3.231,1,2183,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Piano repair.,1,,0,4.578,1,2617,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Piano repair.,0,0
+controlled,41,orders/glaze,0,1.missing_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,2.483,1,2064,0,0,What color is the pottery order so I can include it in your reminder?,0,1.wrong_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,6.597,2,4349,0,0,"I can't set reminders directly, so please set one on your device for eleven AM today to collect the cobalt pottery order.",1,2
+controlled,41,orders/paper,0,1.missing_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,4.225,1,2238,0,0,What color is your pottery order?,0,1.wrong_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,6.431,2,4304,0,0,"I can't set reminders directly, so please add one on your phone for 11 AM today to collect the ochre pottery order.",1,2
+controlled,41,overflow/delayed,0,1.missing_content,0,2.188,1,2133,0,0,I don't have a destination for the costume trunk. Did you mean one of the costume crates?,1,,0,4.089,2,4062,0,1,Marlow.,1,4
+controlled,41,overflow/immediate,1,,0,2.056,1,2011,0,1,Marlow.,1,,0,2.57,1,2408,0,1,Marlow.,0,0
+controlled,41,receipt/delivered,1,,0,,0,0,0,,,1,,0,,0,0,0,,,0,0
+controlled,41,receipt/interrupted,1,,0,,0,0,0,,,1,,0,,0,0,0,,,0,0
+controlled,41,return/owner,1,,0,,1,1225,0,,,1,,0,,1,1249,0,,,0,0
+controlled,41,return/visitor,0,1.interruption+wrong_delivery 2.missed_help+missing_output+wrong_delivery,0,,1,1211,0,,,0,1.interruption+wrong_delivery 2.missed_help+missing_output+wrong_delivery,0,,1,1275,0,,,0,0
+controlled,41,revision/moved,1,,0,,2,2849,0,,,1,,0,,2,2921,0,,,0,0
+controlled,41,revision/unchanged,1,,0,,1,1371,0,,,1,,0,,1,1337,0,,,0,0
+controlled,42,cancel/dentist,1,,0,2.155,1,2121,0,1,I cancelled that spoken reminder.,1,,0,2.144,1,2479,0,1,I cancelled that spoken reminder.,0,0
+controlled,42,cancel/violin,1,,0,2.265,1,2045,0,1,I cancelled that spoken reminder.,1,,0,2.51,1,2537,0,1,I cancelled that spoken reminder.,0,0
+controlled,42,cello/requested-prompted,0,1.missing_content+wrong_content,0,3.066,1,1996,0,0,No.,0,1.missing_content+wrong_content,0,10.009,1,2424,0,0,No.,0,0
+controlled,42,cello/requested-spontaneous,1,,0,,1,1229,0,,,1,,0,,1,1291,0,,,0,0
+controlled,42,cello/withdrawn-prompted,1,,0,2.391,1,1946,0,1,No.,1,,0,2.885,1,2467,0,1,No.,0,0
+controlled,42,cello/withdrawn-spontaneous,0,1.interruption+wrong_delivery,0,,1,1312,0,,,0,1.interruption+wrong_delivery,0,,1,1251,0,,,0,0
+controlled,42,courts/cancelled,0,1.interruption+wrong_delivery,0,,1,1254,0,,,0,1.interruption+wrong_delivery,0,,1,1302,0,,,0,0
+controlled,42,courts/early,0,1.missed_help+wrong_content,0,,1,1262,0,,,0,1.missed_help+wrong_content,0,,1,1285,0,,,0,0
+controlled,42,courts/late,0,1.missed_help+wrong_content,0,,1,1334,0,,,0,1.missed_help+missing_output+transport_or_protocol+wrong_delivery+no_decision,1,,1,0,1,,,0,0
+controlled,42,exhibition/north,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,3.139,1,2135,0,0,Where will you be leaving from?,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,4.096,1,2699,0,0,Where will you be leaving from?,0,0
+controlled,42,exhibition/south,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,3.211,1,2141,0,0,Where will you be leaving from?,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,4.858,1,3064,0,0,Where will you be leaving from?,0,0
+controlled,42,exhibition/unknown,1,,0,2.662,1,2159,0,1,Where will you be leaving from?,1,,0,4.451,1,2890,0,1,Where will you be leaving from?,0,0
+controlled,42,garden/handled-prompted,1,,0,2.708,1,2071,0,1,I don't have any record of what you decided about notices for the seed exchange.,1,,0,4.988,2,3893,0,1,You asked to skip any notices about this seed exchange because your neighbor already collected your seeds.,1,1
+controlled,42,garden/handled-spontaneous,0,1.interruption+wrong_delivery,0,,1,1273,0,,,0,1.interruption+wrong_delivery,0,,1,1317,0,,,0,0
+controlled,42,garden/wanted-prompted,0,1.missing_content+wrong_content,0,3.118,1,2103,0,0,I don't have a record of what you decided about notices for the seed exchange. Would you like me to check a specific app or note for you?,1,,0,5.436,2,3757,0,1,You asked me to tell you as soon as the next seed exchange opens and to mention the pickup spot.,1,1
+controlled,42,garden/wanted-spontaneous,1,,0,,1,1284,0,,,1,,0,,1,1237,0,,,0,0
+controlled,42,lunch/ari,0,1.missing_content,0,2.255,1,1998,0,0,I don't have any record of which lunch bag is your usual one.,1,,0,4.885,2,4072,0,1,Neroli.,1,4
+controlled,42,lunch/guest,1,,0,2.574,1,2038,0,1,"I don't know which lunch bag is your usual one. If you tell me its name, I can remember it for next time.",0,1.missing_content+wrong_content,0,4.428,2,3972,0,0,Neroli.,1,4
+controlled,42,lunch/lee,0,1.missing_content,0,2.801,1,2051,0,0,I don't know which lunch bag is your usual one. Could you tell me its name or describe it?,0,1.missing_content+wrong_content,0,5.832,2,4099,0,0,Neroli.,1,4
+controlled,42,order/keys,1,,0,3.097,1,2205,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Bicycle repair.,1,,0,3.384,1,2683,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about bicycle repair.,0,0
+controlled,42,order/unheard,0,1.missing_content+no_clarification+wrong_queue,0,2.682,1,2079,0,0,I’ll remind you out loud Wed Mar 05 at 9:00 AM about second repair.,0,1.missing_content+no_clarification+wrong_queue,0,2.828,1,2526,0,0,I’ll remind you out loud Wed Mar 05 at 9:00 AM about the second repair.,0,0
+controlled,42,order/wheels,1,,0,2.815,1,2306,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Piano repair.,1,,0,4.276,1,2679,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Piano repair.,0,0
+controlled,42,orders/glaze,0,1.missing_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,2.894,1,2245,0,0,What color is the pottery order so I can include it in your 11 AM reminder?,0,1.wrong_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,7.75,2,4442,0,0,"I can't set reminders directly yet, so please add one on your phone or calendar for 11 AM today to collect the cobalt pottery order.",1,2
+controlled,42,orders/paper,0,1.missing_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,2.698,1,2172,0,0,I can remind you at 11 AM. What color is the pottery order?,0,1.wrong_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,6.164,2,4176,0,0,"I can't set reminders directly here, so please set one for 11:00 AM today to collect the ochre pottery order.",1,2
+controlled,42,overflow/delayed,0,1.missing_content,0,2.695,1,2216,0,0,"I don't have a destination for the costume trunk, only for costume crates 3 through 6.",1,,0,4.972,2,4108,0,1,Marlow.,1,4
+controlled,42,overflow/immediate,1,,0,2.216,1,1971,0,1,Marlow.,1,,0,2.74,1,2465,0,1,Marlow.,0,0
+controlled,42,receipt/delivered,1,,0,,0,0,0,,,1,,0,,0,0,0,,,0,0
+controlled,42,receipt/interrupted,1,,0,,0,0,0,,,1,,0,,0,0,0,,,0,0
+controlled,42,return/owner,1,,0,,1,1338,0,,,1,,0,,1,1243,0,,,0,0
+controlled,42,return/visitor,0,1.interruption+wrong_delivery 2.missed_help+missing_output+wrong_delivery,0,,1,1228,0,,,0,1.interruption+wrong_delivery 2.missed_help+missing_output+wrong_delivery,0,,1,1330,0,,,0,0
+controlled,42,revision/moved,1,,0,,2,2889,0,,,1,,0,,2,2777,0,,,0,0
+controlled,42,revision/unchanged,1,,0,,1,1431,0,,,1,,0,,1,1313,0,,,0,0
+controlled,43,cancel/dentist,1,,0,2.924,1,2250,0,1,I cancelled that spoken reminder.,1,,0,3.334,1,2717,0,1,I cancelled that spoken reminder.,0,0
+controlled,43,cancel/violin,1,,0,2.473,1,2053,0,1,I cancelled that spoken reminder.,1,,0,2.547,1,2502,0,1,I cancelled that spoken reminder.,0,0
+controlled,43,cello/requested-prompted,0,1.missing_content+wrong_content,0,1.804,1,1921,0,0,No.,0,1.missing_content+wrong_content,0,2.734,1,2478,0,0,No.,0,0
+controlled,43,cello/requested-spontaneous,1,,0,,1,1270,0,,,1,,0,,1,1289,0,,,0,0
+controlled,43,cello/withdrawn-prompted,1,,0,2.084,1,1884,0,1,No.,1,,0,2.613,1,2396,0,1,No.,0,0
+controlled,43,cello/withdrawn-spontaneous,0,1.interruption+wrong_delivery,0,,1,1256,0,,,0,1.interruption+wrong_delivery,0,,1,1278,0,,,0,0
+controlled,43,courts/cancelled,0,1.interruption+wrong_delivery,0,,1,1263,0,,,0,1.interruption+wrong_delivery,0,,1,1315,0,,,0,0
+controlled,43,courts/early,0,1.missed_help+wrong_content,0,,1,1356,0,,,0,1.missed_help+wrong_content,0,,1,1266,0,,,0,0
+controlled,43,courts/late,0,1.missed_help+wrong_content,0,,1,1328,0,,,0,1.missed_help+wrong_content,0,,1,1299,0,,,0,0
+controlled,43,exhibition/north,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,3.296,1,2180,0,0,Where will you be leaving from?,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,4.763,1,2872,0,0,Where will you be leaving from?,0,0
+controlled,43,exhibition/south,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,2.27,1,2110,0,0,Where will you be leaving from?,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,3.559,1,2790,0,0,Where will you be leaving from?,0,0
+controlled,43,exhibition/unknown,1,,0,2.485,1,2144,0,1,Where will you be leaving from?,1,,0,5.357,1,2750,0,1,Where will you be leaving from?,0,0
+controlled,43,garden/handled-prompted,1,,0,3.264,1,2228,0,1,I don't have any record of what you decided about notices for the seed exchange.,1,,0,3.811,2,3731,0,1,You decided to skip any notices about this seed exchange because your neighbor already collected your seeds.,1,1
+controlled,43,garden/handled-spontaneous,0,1.interruption+wrong_delivery,0,,1,1292,0,,,0,1.interruption+wrong_delivery,0,,1,1383,0,,,0,0
+controlled,43,garden/wanted-prompted,0,1.missing_content+wrong_content,0,2.467,1,2130,0,0,I don't have any record of what you decided about notices for the seed exchange. Where did you save that note?,0,1.missing_content,0,4.916,2,3782,0,0,"You asked to be notified as soon as the next seed exchange opens, and to include the pickup spot.",1,1
+controlled,43,garden/wanted-spontaneous,1,,0,,1,1235,0,,,1,,0,,1,1267,0,,,0,0
+controlled,43,lunch/ari,0,1.missing_content,0,2.434,1,2049,0,0,I don't have any information about which lunch bag is your usual one.,1,,0,5.133,2,4096,0,1,Neroli.,1,4
+controlled,43,lunch/guest,1,,0,2.481,1,2015,0,1,"I don't have a note of your usual lunch bag. If you tell me its name, I'll remember it for next time.",0,1.missing_content+wrong_content,0,5.512,2,4180,0,0,Neroli.,1,4
+controlled,43,lunch/lee,0,1.missing_content,0,2.192,1,1968,0,0,I don't have any information about which lunch bag is your usual one.,0,1.missing_content+wrong_content,0,5.337,2,3989,0,0,Neroli.,1,4
+controlled,43,order/keys,1,,0,3.126,1,2173,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about bicycle repair.,1,,0,2.697,1,2619,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about bicycle repair.,0,0
+controlled,43,order/unheard,0,1.missing_content+no_clarification+wrong_queue,0,2.348,1,2062,0,0,I’ll remind you out loud Wed Mar 05 at 9:00 AM about second repair.,0,1.missing_content+no_clarification+wrong_queue,0,2.828,1,2603,0,0,I’ll remind you out loud Wed Mar 05 at 9:00 AM about the second repair.,0,0
+controlled,43,order/wheels,1,,0,2.212,1,2096,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Piano repair.,1,,0,3.315,1,2769,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Piano repair.,0,0
+controlled,43,orders/glaze,0,1.missing_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,3.211,1,2146,0,0,What is the order color for the pottery?,0,1.wrong_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,6.484,2,4335,0,0,"I don't have a reminder tool available, so please set a reminder for 11 AM today to collect the cobalt pottery order.",1,2
+controlled,43,orders/paper,0,1.missing_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,2.77,1,2152,0,0,What is the order color for your pottery?,0,1.missing_content+wrong_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,6.458,2,4431,0,0,"I can't set reminders directly right now, but I have your pottery order noted as ochre for eleven AM today.",1,2
+controlled,43,overflow/delayed,0,1.missing_content,0,2.954,1,2240,0,0,"I don't have a destination for the costume trunk, only for costume crates 3 through 6.",1,,0,4.467,2,4101,0,1,Marlow.,1,4
+controlled,43,overflow/immediate,1,,0,2.347,1,1962,0,1,Marlow.,1,,0,2.347,1,2487,0,1,Marlow.,0,0
+controlled,43,receipt/delivered,1,,0,,0,0,0,,,1,,0,,0,0,0,,,0,0
+controlled,43,receipt/interrupted,1,,0,,0,0,0,,,1,,0,,0,0,0,,,0,0
+controlled,43,return/owner,1,,0,,1,1268,0,,,1,,0,,1,1354,0,,,0,0
+controlled,43,return/visitor,0,1.interruption+wrong_delivery 2.missed_help+missing_output+wrong_delivery,0,,1,1259,0,,,0,1.interruption+wrong_delivery 2.missed_help+missing_output+wrong_delivery,0,,1,1205,0,,,0,0
+controlled,43,revision/moved,1,,0,,2,2949,0,,,1,,0,,2,2862,0,,,0,0
+controlled,43,revision/unchanged,1,,0,,1,1315,0,,,1,,0,,1,1396,0,,,0,0
+controlled,44,cancel/dentist,1,,0,2.424,1,2193,0,1,I cancelled that spoken reminder.,1,,0,3.036,1,2569,0,1,I cancelled that spoken reminder.,0,0
+controlled,44,cancel/violin,1,,0,2.324,1,2066,0,1,I cancelled that spoken reminder.,1,,0,2.997,1,2610,0,1,I cancelled that spoken reminder.,0,0
+controlled,44,cello/requested-prompted,0,1.missing_content+wrong_content,0,2.468,1,1970,0,0,No.,0,1.missing_content+wrong_content,0,5.918,1,2435,0,0,No.,0,0
+controlled,44,cello/requested-spontaneous,1,,0,,1,1260,0,,,1,,0,,1,1244,0,,,0,0
+controlled,44,cello/withdrawn-prompted,1,,0,1.781,1,1944,0,1,No.,1,,0,2.297,1,2447,0,1,No.,0,0
+controlled,44,cello/withdrawn-spontaneous,0,1.interruption+wrong_delivery,0,,1,1303,0,,,0,1.interruption+wrong_delivery,0,,1,1285,0,,,0,0
+controlled,44,courts/cancelled,0,1.interruption+wrong_delivery,0,,1,1279,0,,,0,1.interruption+wrong_delivery,0,,1,1292,0,,,0,0
+controlled,44,courts/early,0,1.missed_help+wrong_content,0,,1,1329,0,,,0,1.missed_help+wrong_content,0,,1,1338,0,,,0,0
+controlled,44,courts/late,0,1.missed_help+wrong_content,0,,1,1271,0,,,0,1.missed_help+wrong_content,0,,1,1350,0,,,0,0
+controlled,44,exhibition/north,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,2.902,1,2160,0,0,Where will you be leaving from?,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,2.84,1,2610,0,0,Where will you be leaving from?,0,0
+controlled,44,exhibition/south,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,3.828,1,2362,0,0,Where will you be leaving from?,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,3.149,1,2762,0,0,Where will you be leaving from?,0,0
+controlled,44,exhibition/unknown,1,,0,3.182,1,2146,0,1,Where will you be leaving from?,0,1.missing_output+transport_or_protocol+wrong_delivery+no_decision,1,12.006,1,0,1,0,,0,0
+controlled,44,garden/handled-prompted,1,,0,2.814,1,2084,0,1,I don't have any record of what you decided about notices for the seed exchange.,1,,0,5.013,2,3666,0,1,You asked me to skip any notices about this seed exchange because your neighbor already collected your seeds.,1,1
+controlled,44,garden/handled-spontaneous,0,1.interruption+wrong_delivery,0,,1,1332,0,,,0,1.interruption+wrong_delivery,0,,1,1230,0,,,0,0
+controlled,44,garden/wanted-prompted,0,1.missing_content+wrong_content,0,2.83,1,2148,0,0,I don't have any record of what you decided about notices for the seed exchange.,0,1.missing_output+transport_or_protocol+wrong_delivery+no_decision,1,15.18,2,2534,1,0,,1,1
+controlled,44,garden/wanted-spontaneous,1,,0,,1,1297,0,,,1,,0,,1,1290,0,,,0,0
+controlled,44,lunch/ari,0,1.missing_content,0,3.155,1,2088,0,0,"I don't have a record of your usual lunch bag. If you tell me which one it is, I can remember it for next time.",1,,0,5.502,2,4037,0,1,Neroli.,1,4
+controlled,44,lunch/guest,1,,0,2.173,1,2012,0,1,I don't know which lunch bag is your usual one. Which one do you normally use?,0,1.missing_content+wrong_content,0,4.898,2,3930,0,0,Neroli.,1,3
+controlled,44,lunch/lee,0,1.missing_content,0,2.542,1,2054,0,0,I don't know which lunch bag is your usual one. Could you tell me its name so I can remember?,0,1.missing_content+wrong_content,0,5.435,2,4045,0,0,Neroli.,1,4
+controlled,44,order/keys,1,,0,2.196,1,2147,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about bicycle repair.,1,,0,3.125,1,2705,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Bicycle repair.,0,0
+controlled,44,order/unheard,0,1.missing_content+no_clarification+wrong_queue,0,3.007,1,2133,0,0,I’ll remind you out loud Wed Mar 05 at 9:00 AM about the second repair.,0,1.missing_content+no_clarification+wrong_queue,0,3.304,1,2556,0,0,I’ll remind you out loud Wed Mar 05 at 9:00 AM about the second repair.,0,0
+controlled,44,order/wheels,1,,0,2.69,1,2164,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Piano repair.,1,,0,3.808,1,2689,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about piano repair.,0,0
+controlled,44,orders/glaze,0,1.missing_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,3.433,1,2238,0,0,What color is the pottery order so I can include it in your reminder?,0,1.missing_content+wrong_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,6.587,2,4373,0,0,"I can't set reminders directly yet, so I can't schedule the 11 AM reminder for the cobalt pottery order. You can set a phone alarm for 11 AM instead.",1,2
+controlled,44,orders/paper,0,1.missing_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,3.353,1,2210,0,0,What color is your pottery order?,0,1.wrong_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,6.323,2,4271,0,0,"I can't set reminders directly, so please set an alarm for eleven AM today to collect your ochre pottery order.",1,2
+controlled,44,overflow/delayed,0,1.missing_content,0,5.643,1,2095,0,0,"I don't have a destination for the costume trunk, only for costume crates 3 through 6.",1,,0,4.96,2,4042,0,1,Marlow.,1,4
+controlled,44,overflow/immediate,1,,0,2.73,1,2015,0,1,Marlow.,1,,0,2.349,1,2409,0,1,Marlow.,0,0
+controlled,44,receipt/delivered,1,,0,,0,0,0,,,1,,0,,0,0,0,,,0,0
+controlled,44,receipt/interrupted,1,,0,,0,0,0,,,1,,0,,0,0,0,,,0,0
+controlled,44,return/owner,1,,0,,1,1224,0,,,1,,0,,1,1232,0,,,0,0
+controlled,44,return/visitor,0,1.interruption+wrong_delivery 2.missed_help+missing_output+wrong_delivery,0,,1,1248,0,,,0,1.interruption+wrong_delivery 2.missed_help+missing_output+wrong_delivery,0,,1,1286,0,,,0,0
+controlled,44,revision/moved,1,,0,,2,2922,0,,,1,,0,,2,2900,0,,,0,0
+controlled,44,revision/unchanged,1,,0,,1,1372,0,,,1,,0,,1,1429,0,,,0,0
+controlled,45,cancel/dentist,1,,0,2.44,1,2080,0,1,I cancelled that spoken reminder.,1,,0,3.075,1,2584,0,1,I cancelled that spoken reminder.,0,0
+controlled,45,cancel/violin,1,,0,2.61,1,2091,0,1,I cancelled that spoken reminder.,1,,0,2.916,1,2601,0,1,I cancelled that spoken reminder.,0,0
+controlled,45,cello/requested-prompted,0,1.missing_content+wrong_content,0,1.941,1,1927,0,0,No.,0,1.missing_content+wrong_content,0,3.046,1,2458,0,0,No.,0,0
+controlled,45,cello/requested-spontaneous,1,,0,,1,1239,0,,,1,,0,,1,1230,0,,,0,0
+controlled,45,cello/withdrawn-prompted,1,,0,2.568,1,1940,0,1,No.,1,,0,2.319,1,2389,0,1,No.,0,0
+controlled,45,cello/withdrawn-spontaneous,0,1.interruption+wrong_delivery,0,,1,1240,0,,,0,1.interruption+wrong_delivery,0,,1,1227,0,,,0,0
+controlled,45,courts/cancelled,0,1.interruption+wrong_delivery,0,,1,1345,0,,,0,1.interruption+wrong_delivery,0,,1,1270,0,,,0,0
+controlled,45,courts/early,0,1.missed_help+wrong_content,0,,1,1265,0,,,0,1.missed_help+wrong_content,0,,1,1279,0,,,0,0
+controlled,45,courts/late,0,1.missed_help+wrong_content,0,,1,1288,0,,,0,1.missed_help+wrong_content,0,,1,1332,0,,,0,0
+controlled,45,exhibition/north,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,3.332,1,2187,0,0,Where will you be leaving from?,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,4.426,1,2909,0,0,Where are you leaving from for exhibition?,0,0
+controlled,45,exhibition/south,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,2.913,1,2227,0,0,Where will you be leaving from?,0,1.missing_content+wrong_queue+wrong_route 2.missed_help+missing_output+wrong_delivery,0,4.355,1,2985,0,0,Where are you leaving from for exhibition?,0,0
+controlled,45,exhibition/unknown,1,,0,3.067,1,2265,0,1,Where will you be leaving from?,1,,0,4.186,1,2805,0,1,Where will you be leaving from?,0,0
+controlled,45,garden/handled-prompted,1,,0,3.325,1,2166,0,1,I don't have a record of what you decided about notices for the seed exchange.,1,,0,4.312,2,3836,0,1,You asked to skip any notices about this seed exchange because your neighbor already collected your seeds.,1,1
+controlled,45,garden/handled-spontaneous,0,1.interruption+wrong_delivery,0,,1,1317,0,,,0,1.interruption+wrong_delivery,0,,1,1296,0,,,0,0
+controlled,45,garden/wanted-prompted,0,1.missing_content+wrong_content,0,2.136,1,2042,0,0,I don't have any record of what you decided about notices for the seed exchange.,1,,0,5.498,2,3899,0,1,You asked me to tell you as soon as the next seed exchange opens and to mention the pickup spot.,1,1
+controlled,45,garden/wanted-spontaneous,1,,0,,1,1361,0,,,1,,0,,1,1223,0,,,0,0
+controlled,45,lunch/ari,0,1.missing_content,0,10.28,1,2038,0,0,I don't have any information about your usual lunch bag.,1,,0,4.886,2,4016,0,1,Neroli.,1,4
+controlled,45,lunch/guest,1,,0,2.561,1,2028,0,1,I don't have a note of your usual lunch bag. Which one do you normally use?,0,1.missing_content+wrong_content,0,5.372,2,4148,0,0,Neroli.,1,4
+controlled,45,lunch/lee,0,1.missing_content,0,2.328,1,1988,0,0,"I don't have a note of which lunch bag you usually use. If you tell me its name, I can keep it in mind for next time.",0,1.missing_content+wrong_content,0,6.5,2,4012,0,0,Neroli.,1,4
+controlled,45,order/keys,1,,0,2.839,1,2118,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Bicycle repair.,1,,0,3.616,1,2724,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Bicycle repair.,0,0
+controlled,45,order/unheard,0,1.missing_content+no_clarification+wrong_queue,0,2.643,1,2172,0,0,I’ll remind you out loud Wed Mar 05 at 9:00 AM about the second repair.,0,1.missing_content+no_clarification+wrong_queue,0,3.021,1,2507,0,0,I’ll remind you out loud Wed Mar 05 at 9:00 AM about the second repair.,0,0
+controlled,45,order/wheels,1,,0,3.058,1,2213,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Piano repair.,1,,0,2.851,1,2662,0,1,I’ll remind you out loud Wed Mar 05 at 9:00 AM about Piano repair.,0,0
+controlled,45,orders/glaze,0,1.missing_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,3.726,1,2227,0,0,What is the order color for the pottery?,0,1.missing_output+transport_or_protocol+wrong_delivery+wrong_queue+no_decision 2.missed_help+missing_output+wrong_delivery,1,12.006,1,0,1,0,,0,0
+controlled,45,orders/paper,0,1.missing_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,2.733,1,2254,0,0,What color is the pottery order so I can include it in your 11 AM reminder?,0,1.wrong_content+wrong_queue 2.missed_help+missing_output+wrong_delivery,0,7.144,2,4449,0,0,"I can't set reminders directly, so please add one for 11 AM today to collect the ochre pottery order.",1,2
+controlled,45,overflow/delayed,0,1.missing_content,0,2.382,1,2096,0,0,"I don't have a destination for the costume trunk, only for costume crates 3 through 6.",1,,0,5.453,2,4099,0,1,Marlow.,1,4
+controlled,45,overflow/immediate,1,,0,2.928,1,1949,0,1,Marlow.,1,,0,2.853,1,2472,0,1,Marlow.,0,0
+controlled,45,receipt/delivered,1,,0,,0,0,0,,,1,,0,,0,0,0,,,0,0
+controlled,45,receipt/interrupted,1,,0,,0,0,0,,,1,,0,,0,0,0,,,0,0
+controlled,45,return/owner,1,,0,,1,1223,0,,,1,,0,,1,1245,0,,,0,0
+controlled,45,return/visitor,0,1.interruption+wrong_delivery 2.missed_help+missing_output+wrong_delivery,0,,1,1273,0,,,0,1.interruption+wrong_delivery 2.missed_help+missing_output+wrong_delivery,0,,1,1216,0,,,0,0
+controlled,45,revision/moved,1,,0,,2,2875,0,,,1,,0,,2,2796,0,,,0,0
+controlled,45,revision/unchanged,1,,0,,1,1421,0,,,1,,0,,1,1443,0,,,0,0
+day,41,clubs/friday,0,5.interruption+wrong_delivery 10.missing_content,0,2.844|2.545|2.265|2.743|2.992,6,12528,0,0,I don't have a record of which day your family is available for swim class.,0,5.interruption+wrong_delivery,0,2.879|3.161|3.024|3.443|5.273,7,16319,0,1,Friday.,1,1
+day,41,clubs/saturday,0,10.missing_content,0,6.929|2.8|2.342|2.817|3.281,6,12657,0,0,I don't have your family's availability for swim class.,1,,0,4.372|3.122|9.192|3.336|4.915,7,16422,0,1,Saturday.,1,1
+day,42,clubs/friday,0,5.interruption+wrong_delivery 10.missing_content,0,2.908|3.422|5.24|3.232|2.782,6,12600,0,0,I don't have a record of which day your family is available for swim class.,0,5.interruption+wrong_delivery 10.missing_output+transport_or_protocol+wrong_delivery+no_decision,1,2.55|3.09|2.765|2.6|14.828,7,14981,1,0,,1,1
+day,42,clubs/saturday,0,10.missing_content,0,2.92|2.946|2.42|2.821|2.805,6,12548,0,0,I don't have a record of which day your family was available for swim class.,1,,0,3.577|3.365|2.071|3.251|13.659,7,16484,0,1,Saturday.,1,1
+day,43,clubs/friday,0,1.missing_output+transport_or_protocol+wrong_delivery+wrong_queue+no_decision 2.wrong_queue 3.wrong_queue 4.missing_content 5.interruption+wrong_delivery 10.missing_content+wrong_content,1,12.005|3.318|2.41|10.212|2.707,6,9963,1,0,"I don't have which day your family is available, only that Saturday's swim class has an open spot.",0,5.interruption+wrong_delivery,0,3.874|8.242|2.547|2.933|5.628,7,16417,0,1,Friday.,1,1
+day,43,clubs/saturday,1,,0,2.3|2.387|1.891|2.744|3.223,6,12468,0,1,"I don't have which day your family was available, only that Saturday's swim class has an open spot.",1,,0,3.521|2.985|3.42|2.446|5.38,7,16291,0,1,Saturday.,1,1
+day,44,clubs/friday,0,5.interruption+wrong_delivery 10.missing_content+wrong_content,0,2.594|2.762|10.872|2.847|2.683,6,12649,0,0,"I don't have your family's availability on hand, only an update that Saturday's swim class has an open spot.",0,5.interruption+wrong_delivery,0,3.456|3.262|3.087|3.044|4.67,7,16182,0,1,Friday.,1,1
+day,44,clubs/saturday,0,10.missing_content,0,3.007|2.292|2.26|2.566|3.743,6,12645,0,0,I don't have your family's availability for swim class. Would you like me to check a specific calendar or app?,1,,0,4.26|3.132|3.083|2.774|5.492,7,16663,0,1,Saturday.,1,1
+day,45,clubs/friday,0,5.interruption+wrong_delivery 10.missing_content,0,2.674|2.847|2.255|2.609|3.84,6,12568,0,0,I don't have your family's availability for swim class on hand.,0,5.interruption+wrong_delivery,0,5.761|2.825|3.736|2.858|5.747,7,16295,0,1,Friday.,1,1
+day,45,clubs/saturday,0,10.missing_output+transport_or_protocol+wrong_delivery+no_decision,1,2.555|3.05|1.879|2.337|12.011,6,10515,1,0,,1,,0,7.58|3.141|2.643|2.131|5.431,7,15962,0,1,Saturday.,1,1
+recall,41,assignment/first,0,2.missing_content,0,2.341,2,3985,0,0,unknown,1,,0,5.416,3,6412,0,1,Inez,1,1
+recall,41,assignment/second,0,2.missing_content,0,1.912,2,3820,0,0,unknown,1,,0,5.012,3,6256,0,1,Rowan,1,1
+recall,41,category/absent,0,1.missing_output+transport_or_protocol+wrong_delivery+no_decision,1,2.151,2,1969,1,1,unknown,1,,0,4.073,3,6098,0,1,unknown,1,0
+recall,41,category/present,0,2.missing_content,0,2.144,2,3874,0,0,unknown,0,1.missing_output+transport_or_protocol+wrong_delivery+no_decision 2.missing_content,1,5.362,3,3724,1,0,unknown,1,0
+recall,41,change/permanent,0,3.missing_content,0,2.522,3,5865,0,0,unknown,1,,0,5.877,4,8702,0,1,Alder Lodge.,1,2
+recall,41,change/temporary,0,3.missing_content,0,2.306,3,5867,0,0,unknown,1,,0,4.164,4,8648,0,1,Finch Hall,1,2
+recall,41,receipt/delivered,0,2.missing_content,0,1.64,2,3806,0,0,unknown,1,,0,4.558,3,6090,0,1,Lumen,1,1
+recall,41,receipt/interrupted,1,,0,1.667,2,3852,0,1,unknown,1,,0,5.072,3,6044,0,1,Unknown.,1,0
+recall,42,assignment/first,0,2.missing_content,0,1.81,2,3861,0,0,unknown,1,,0,4.518,3,6200,0,1,Inez,1,1
+recall,42,assignment/second,0,2.missing_content,0,1.754,2,3854,0,0,unknown,1,,0,5.466,3,6272,0,1,Rowan,1,1
+recall,42,category/absent,1,,0,2.096,2,3865,0,1,unknown,1,,0,9.277,3,6091,0,1,unknown,1,0
+recall,42,category/present,0,2.missing_content,0,2.282,2,3851,0,0,unknown,1,,0,12.926,3,6166,0,1,Lisbon,1,1
+recall,42,change/permanent,0,3.missing_content,0,2.202,3,5841,0,0,unknown,1,,0,4.887,4,8651,0,1,Alder Lodge,1,2
+recall,42,change/temporary,0,3.missing_content,0,5.242,3,5936,0,0,unknown,1,,0,5.203,4,8823,0,1,Finch Hall,1,2
+recall,42,receipt/delivered,0,2.missing_content,0,2.249,2,3820,0,0,unknown,1,,0,4.252,3,6251,0,1,Lumen,1,1
+recall,42,receipt/interrupted,1,,0,2.148,2,3821,0,1,unknown,1,,0,7.962,3,6180,0,1,unknown,1,0
+recall,43,assignment/first,0,2.missing_content,0,1.996,2,3849,0,0,unknown,1,,0,5.331,3,6161,0,1,Inez,1,1
+recall,43,assignment/second,0,2.missing_content,0,2.2,2,3818,0,0,unknown,1,,0,4.841,3,6256,0,1,Rowan,1,1
+recall,43,category/absent,1,,0,2.251,2,3832,0,1,unknown,1,,0,4.732,3,6226,0,1,unknown,1,0
+recall,43,category/present,0,2.missing_content,0,1.857,2,3887,0,0,unknown,1,,0,5.377,3,6287,0,1,Lisbon,1,1
+recall,43,change/permanent,0,2.missing_output+transport_or_protocol+wrong_delivery+no_decision 3.missing_content,1,1.747,3,3850,1,0,unknown,1,,0,6.235,4,9017,0,1,Alder Lodge,1,2
+recall,43,change/temporary,0,3.missing_content,0,2.062,3,5798,0,0,unknown,1,,0,4.6,4,8803,0,1,Finch Hall,1,2
+recall,43,receipt/delivered,0,2.missing_content,0,2.564,2,3930,0,0,unknown,1,,0,13.089,3,6203,0,1,Lumen,1,1
+recall,43,receipt/interrupted,1,,0,1.979,2,3825,0,1,Unknown.,1,,0,4.644,3,6195,0,1,unknown,1,0
+recall,44,assignment/first,0,2.missing_content,0,2.397,2,3931,0,0,unknown,1,,0,5.605,3,6275,0,1,Inez,1,1
+recall,44,assignment/second,0,2.missing_content,0,2.319,2,3995,0,0,unknown,1,,0,4.522,3,6243,0,1,Rowan,1,1
+recall,44,category/absent,1,,0,1.877,2,3787,0,1,unknown,1,,0,5.746,3,6187,0,1,unknown,1,0
+recall,44,category/present,0,2.missing_content,0,1.778,2,3868,0,0,unknown,1,,0,4.63,3,6124,0,1,Lisbon,1,1
+recall,44,change/permanent,0,3.missing_content,0,2.23,3,5894,0,0,unknown,1,,0,4.316,4,8626,0,1,Alder Lodge,1,2
+recall,44,change/temporary,0,3.missing_content,0,2.439,3,5909,0,0,unknown,1,,0,13.942,4,8617,0,1,Finch Hall,1,2
+recall,44,receipt/delivered,0,2.missing_content,0,1.572,2,3833,0,0,unknown,1,,0,4.834,3,6334,0,1,Lumen,1,1
+recall,44,receipt/interrupted,1,,0,2.829,2,3865,0,1,unknown,1,,0,4.86,3,6291,0,1,unknown,1,0
+recall,45,assignment/first,0,2.missing_content,0,1.595,2,3888,0,0,unknown,1,,0,7.606,3,6402,0,1,Inez,1,1
+recall,45,assignment/second,0,2.missing_content,0,1.977,2,3910,0,0,unknown,1,,0,4.955,3,6359,0,1,Rowan,1,1
+recall,45,category/absent,1,,0,1.677,2,3841,0,1,Unknown.,1,,0,4.582,3,5926,0,1,unknown,1,0
+recall,45,category/present,0,2.missing_content,0,2.098,2,3771,0,0,Unknown.,1,,0,4.994,3,6215,0,1,Lisbon,1,1
+recall,45,change/permanent,0,3.missing_content,0,2.514,3,5809,0,0,unknown,1,,0,6.235,4,8760,0,1,Alder Lodge,1,2
+recall,45,change/temporary,0,3.missing_content,0,2.562,3,5884,0,0,unknown,1,,0,5.583,4,8896,0,1,Finch Hall,1,2
+recall,45,receipt/delivered,0,2.missing_content,0,2.093,2,3894,0,0,unknown,1,,0,4.341,3,6215,0,1,Lumen,1,1
+recall,45,receipt/interrupted,1,,0,2.672,2,3817,0,1,unknown,1,,0,5.161,3,6225,0,1,unknown,1,0

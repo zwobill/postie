@@ -22,7 +22,7 @@ The `attention` and `participation` trials preserve the open-room comparison wit
 
 | Suite | Cases | What the score measures |
 | --- | --- | --- |
-| [`household`](datasets/household-v1/README.md) | H3 | Follow unfinished work across days. Use `--pack day` for complete timelines, `--live` for hosted decisions and `--compare` to pair current Home with a scoped history diagnostic. [Results](evidence/household-v1.md). [Blackbox storage diagnostic](../docs/blackbox-storage.md). |
+| [`household`](datasets/household-v1/README.md) | H3 | Follow unfinished work across days. Use [`--pack multitask`](datasets/household-multitask-v1/README.md) for three simultaneous tasks, `--pack day` for complete timelines or [`--pack recall`](datasets/household-recall-v1/README.md) for chat after restart. Pair `--live` with `--blackbox "$BLACKBOX/memory"` for [shared recall](evidence/chat-memory-v1.md) or `--compare` for [scoped Hermes history](evidence/household-v1.md). [Storage diagnostic](../docs/blackbox-storage.md). |
 | [`behavior`](datasets/behavior-v1/README.md) | B1 | Run `python3 benchmarks/run.py behavior` for fixed timelines. Add `--live` for independent assessment, calibration and a blind human review form. |
 | [`participation`](datasets/participation-v1.json) | M6 | Run `python3 benchmarks/run.py participation --live` for 32 hosted decisions with controlled lead-ins. [Compare unwanted replies and missed help](evidence/participation-v1.md). |
 | [`continuity`](datasets/continuity-v1/episodes.json) | M7 | Run `python3 benchmarks/run.py continuity --live` against the production HTTP handler with Gemini and simulated visits. Compare the same timing with different prior activity, delivery and source changes. No personal profile, service calls or audio. |

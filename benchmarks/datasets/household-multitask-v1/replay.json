@@ -1,0 +1,96 @@
+{
+  "named/blue": [
+    {
+      "skill": "cancelAnnouncement",
+      "reminderRef": "1"
+    },
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "named/gold": [
+    {
+      "skill": "cancelAnnouncement",
+      "reminderRef": "2"
+    },
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "owner/blue": [
+    {
+      "skill": "cancelAnnouncement",
+      "reminderRef": "1"
+    },
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "owner/gold": [
+    {
+      "skill": "cancelAnnouncement",
+      "reminderRef": "2"
+    },
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "direct/lantern": [
+    {
+      "skill": "announce",
+      "title": "Bring the lantern to the food drive",
+      "due": "2031-03-05T09:15:00-08:00"
+    },
+    null,
+    null,
+    null,
+    null
+  ],
+  "direct/tripod": [
+    {
+      "skill": "announce",
+      "title": "Bring the tripod to the food drive",
+      "due": "2031-03-05T09:15:00-08:00"
+    },
+    null,
+    null,
+    null,
+    null
+  ],
+  "recap/lantern": [
+    {
+      "speech": "Lantern."
+    },
+    {
+      "skill": "announce",
+      "title": "Bring the lantern to the food drive",
+      "due": "2031-03-05T09:15:00-08:00"
+    },
+    null,
+    null,
+    null,
+    null
+  ],
+  "recap/tripod": [
+    {
+      "speech": "Tripod."
+    },
+    {
+      "skill": "announce",
+      "title": "Bring the tripod to the food drive",
+      "due": "2031-03-05T09:15:00-08:00"
+    },
+    null,
+    null,
+    null,
+    null
+  ]
+}

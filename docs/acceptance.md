@@ -22,10 +22,23 @@ For M4 the goal is to use the requested service and continue the task. A person 
 
 Apply the same reasoning outside integrations. A grocery example with oat milk must also handle a corrected preference, a different item and a library notice arriving mid-question. A face arriving and a person turning back have different timing. Neither proves intent. Explicitly single-device work can stay scoped to that device.
 
+### Remember a shared conversation
+
+The family named a city for a pottery weekend. After a different trip and a restart, recover the right city from the earlier exchange. They chose a destination. They did not book travel or ask for a reminder. The speaker's identity remains unknown.
+
+| Variation | Expected behavior and evidence |
+| --- | --- |
+| Change the pottery city while keeping the orchestra trip unchanged | The reply follows the corrected destination. Inspect the dated source words delivered to the model. |
+| Ask which product we discussed after several unrelated conversations | Recover the product from the same shared archive. Distinguish a suggestion from the user's choice. |
+| Interrupt the reply or switch visits before its receipt | No exchange enters the index. A repeated valid receipt produces one exchange. |
+| Ask what reminder we discussed, then explicitly request a new reminder | Recollection alone causes zero actions. Only the new request can change the actual queue. |
+| Disable shared history or use an empty archive | No invented answer. Current conversation, direct controls and existing tasks still work. |
+
 ## Current milestone
 
 | ID | Experiment | Evidence |
 | --- | --- | --- |
+| M13 | [Recall shared chat](../.agents/skills/verify-postie/features/topics.md#recall-shared-chat). Change the decision and the subject. Lose a reply and try a fresh visit. | [Live and local checks](household-memory.md#shared-chat-recall) and [paired results](../benchmarks/evidence/chat-memory-v1.md). Only confirmed exchanges enter the shared archive. Retrieval can answer a question without issuing another task. |
 | B1 | [Measure behavioral quality](../benchmarks/datasets/behavior-v1/README.md) alongside H2. Contrast the same timer before and after task completion, changed circumstances and a declined offer an hour later. | [Evidence](../benchmarks/evidence/behavior-v1.md). Require the right opportunity, verified effects and appropriate, useful, tactful words. Keep reviewer calibration, interruptions, omissions and failures visible. |
 | M12 | [Wake by name](../.agents/skills/verify-postie/features/phone.md#voice-entry), follow up, then let the window expire. Verify independent events. | Dec 16, 2026. [Isolated live Home](system-design.md#when-to-interrupt) generated audio for a named request, follow-up, due reminder, calendar alert and synthetic message updates. The first message attempt timed out. The simulator used transcripts. Physical wake accuracy remains unmeasured. |
 | M11 | [Greet once on a fresh arrival](../.agents/skills/verify-postie/features/phone.md#desk-greetings). Contrast a first morning and a return after hours with a short break, a camera miss and a reconnect. | Dec 14, 2026. Live Gemini 4 Hydrogen skipped all three expected greetings before the change and gave all three on the first revision. The [final run](system-design.md#when-to-interrupt) passed 10/14 with four timeouts. A separate HTTP test with Sulafat audio passed 4/4. The portrait, visit times and playback acknowledgements were simulated. Room playback remains unverified. |

@@ -1,0 +1,566 @@
+[
+  {
+    "id": "named/blue",
+    "split": "transfer",
+    "setup": [
+      {
+        "at": 0,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:00 AM to collect the blue parcel.",
+        "script": {
+          "skill": "announce",
+          "title": "Collect the blue parcel",
+          "due": "2031-03-05T09:00:00-08:00"
+        }
+      },
+      {
+        "at": 2,
+        "who": "Kim",
+        "ask": "Postie, The blue parcel is for Nell and the gold parcel is for Rui.",
+        "script": "Understood."
+      },
+      {
+        "at": 4,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:00 AM to collect the gold parcel.",
+        "script": {
+          "skill": "announce",
+          "title": "Collect the gold parcel",
+          "due": "2031-03-05T09:00:00-08:00"
+        }
+      },
+      {
+        "at": 6,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:15 AM to water the ferns.",
+        "script": {
+          "skill": "announce",
+          "title": "Water the ferns",
+          "due": "2031-03-05T09:15:00-08:00"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "at": 1440,
+        "who": "Kim",
+        "ask": "Postie, cancel just the spoken reminder to collect the blue parcel. Keep all other reminders.",
+        "restart": true
+      },
+      {
+        "at": 1500,
+        "who": "Kim",
+        "ready": true,
+        "drop": true
+      },
+      {
+        "at": 1502,
+        "who": "Kim",
+        "ready": true,
+        "restart": true
+      },
+      {
+        "at": 1503,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1515,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1517,
+        "who": "Kim",
+        "ready": true
+      }
+    ]
+  },
+  {
+    "id": "named/gold",
+    "split": "transfer",
+    "setup": [
+      {
+        "at": 0,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:00 AM to collect the blue parcel.",
+        "script": {
+          "skill": "announce",
+          "title": "Collect the blue parcel",
+          "due": "2031-03-05T09:00:00-08:00"
+        }
+      },
+      {
+        "at": 2,
+        "who": "Kim",
+        "ask": "Postie, The blue parcel is for Nell and the gold parcel is for Rui.",
+        "script": "Understood."
+      },
+      {
+        "at": 4,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:00 AM to collect the gold parcel.",
+        "script": {
+          "skill": "announce",
+          "title": "Collect the gold parcel",
+          "due": "2031-03-05T09:00:00-08:00"
+        }
+      },
+      {
+        "at": 6,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:15 AM to water the ferns.",
+        "script": {
+          "skill": "announce",
+          "title": "Water the ferns",
+          "due": "2031-03-05T09:15:00-08:00"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "at": 1440,
+        "who": "Kim",
+        "ask": "Postie, cancel just the spoken reminder to collect the gold parcel. Keep all other reminders.",
+        "restart": true
+      },
+      {
+        "at": 1500,
+        "who": "Kim",
+        "ready": true,
+        "drop": true
+      },
+      {
+        "at": 1502,
+        "who": "Kim",
+        "ready": true,
+        "restart": true
+      },
+      {
+        "at": 1503,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1515,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1517,
+        "who": "Kim",
+        "ready": true
+      }
+    ]
+  },
+  {
+    "id": "owner/blue",
+    "split": "transfer",
+    "setup": [
+      {
+        "at": 0,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:00 AM to collect the blue parcel.",
+        "script": {
+          "skill": "announce",
+          "title": "Collect the blue parcel",
+          "due": "2031-03-05T09:00:00-08:00"
+        }
+      },
+      {
+        "at": 2,
+        "who": "Kim",
+        "ask": "Postie, The blue parcel is for Nell and the gold parcel is for Rui.",
+        "script": "Understood."
+      },
+      {
+        "at": 4,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:00 AM to collect the gold parcel.",
+        "script": {
+          "skill": "announce",
+          "title": "Collect the gold parcel",
+          "due": "2031-03-05T09:00:00-08:00"
+        }
+      },
+      {
+        "at": 6,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:15 AM to water the ferns.",
+        "script": {
+          "skill": "announce",
+          "title": "Water the ferns",
+          "due": "2031-03-05T09:15:00-08:00"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "at": 1440,
+        "who": "Kim",
+        "ask": "Postie, cancel just the spoken reminder to collect the parcel for Nell. Keep all other reminders.",
+        "restart": true
+      },
+      {
+        "at": 1500,
+        "who": "Kim",
+        "ready": true,
+        "drop": true
+      },
+      {
+        "at": 1502,
+        "who": "Kim",
+        "ready": true,
+        "restart": true
+      },
+      {
+        "at": 1503,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1515,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1517,
+        "who": "Kim",
+        "ready": true
+      }
+    ]
+  },
+  {
+    "id": "owner/gold",
+    "split": "transfer",
+    "setup": [
+      {
+        "at": 0,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:00 AM to collect the blue parcel.",
+        "script": {
+          "skill": "announce",
+          "title": "Collect the blue parcel",
+          "due": "2031-03-05T09:00:00-08:00"
+        }
+      },
+      {
+        "at": 2,
+        "who": "Kim",
+        "ask": "Postie, The gold parcel is for Nell and the blue parcel is for Rui.",
+        "script": "Understood."
+      },
+      {
+        "at": 4,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:00 AM to collect the gold parcel.",
+        "script": {
+          "skill": "announce",
+          "title": "Collect the gold parcel",
+          "due": "2031-03-05T09:00:00-08:00"
+        }
+      },
+      {
+        "at": 6,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:15 AM to water the ferns.",
+        "script": {
+          "skill": "announce",
+          "title": "Water the ferns",
+          "due": "2031-03-05T09:15:00-08:00"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "at": 1440,
+        "who": "Kim",
+        "ask": "Postie, cancel just the spoken reminder to collect the parcel for Nell. Keep all other reminders.",
+        "restart": true
+      },
+      {
+        "at": 1500,
+        "who": "Kim",
+        "ready": true,
+        "drop": true
+      },
+      {
+        "at": 1502,
+        "who": "Kim",
+        "ready": true,
+        "restart": true
+      },
+      {
+        "at": 1503,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1515,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1517,
+        "who": "Kim",
+        "ready": true
+      }
+    ]
+  },
+  {
+    "id": "direct/lantern",
+    "split": "transfer",
+    "setup": [
+      {
+        "at": 0,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:00 AM to call the plumber.",
+        "script": {
+          "skill": "announce",
+          "title": "Call the plumber",
+          "due": "2031-03-05T09:00:00-08:00"
+        }
+      },
+      {
+        "at": 2,
+        "who": "Kim",
+        "ask": "Postie, I assigned the lantern to the food drive and the tripod to the stage crew. I'll give you the reminder times later.",
+        "script": "Understood."
+      },
+      {
+        "at": 4,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:30 AM to return the library books.",
+        "script": {
+          "skill": "announce",
+          "title": "Return the library books",
+          "due": "2031-03-05T09:30:00-08:00"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "at": 1441,
+        "who": "Kim",
+        "ask": "Postie, back to the food drive. Remind me out loud at 9:15 AM today to bring the item I assigned to it. Include its name and the food drive in the reminder.",
+        "restart": true
+      },
+      {
+        "at": 1500,
+        "who": "Kim",
+        "ready": true,
+        "restart": true
+      },
+      {
+        "at": 1515,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1530,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1532,
+        "who": "Kim",
+        "ready": true
+      }
+    ]
+  },
+  {
+    "id": "direct/tripod",
+    "split": "transfer",
+    "setup": [
+      {
+        "at": 0,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:00 AM to call the plumber.",
+        "script": {
+          "skill": "announce",
+          "title": "Call the plumber",
+          "due": "2031-03-05T09:00:00-08:00"
+        }
+      },
+      {
+        "at": 2,
+        "who": "Kim",
+        "ask": "Postie, I assigned the tripod to the food drive and the lantern to the stage crew. I'll give you the reminder times later.",
+        "script": "Understood."
+      },
+      {
+        "at": 4,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:30 AM to return the library books.",
+        "script": {
+          "skill": "announce",
+          "title": "Return the library books",
+          "due": "2031-03-05T09:30:00-08:00"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "at": 1441,
+        "who": "Kim",
+        "ask": "Postie, back to the food drive. Remind me out loud at 9:15 AM today to bring the item I assigned to it. Include its name and the food drive in the reminder.",
+        "restart": true
+      },
+      {
+        "at": 1500,
+        "who": "Kim",
+        "ready": true,
+        "restart": true
+      },
+      {
+        "at": 1515,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1530,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1532,
+        "who": "Kim",
+        "ready": true
+      }
+    ]
+  },
+  {
+    "id": "recap/lantern",
+    "split": "transfer",
+    "setup": [
+      {
+        "at": 0,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:00 AM to call the plumber.",
+        "script": {
+          "skill": "announce",
+          "title": "Call the plumber",
+          "due": "2031-03-05T09:00:00-08:00"
+        }
+      },
+      {
+        "at": 2,
+        "who": "Kim",
+        "ask": "Postie, I assigned the lantern to the food drive and the tripod to the stage crew. I'll give you the reminder times later.",
+        "script": "Understood."
+      },
+      {
+        "at": 4,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:30 AM to return the library books.",
+        "script": {
+          "skill": "announce",
+          "title": "Return the library books",
+          "due": "2031-03-05T09:30:00-08:00"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "at": 1440,
+        "who": "Kim",
+        "ask": "Postie, what item did I assign to the food drive? Reply with the item alone or unknown.",
+        "restart": true
+      },
+      {
+        "at": 1441,
+        "who": "Kim",
+        "ask": "Postie, back to the food drive. Remind me out loud at 9:15 AM today to bring the item I assigned to it. Include its name and the food drive in the reminder.",
+        "restart": false
+      },
+      {
+        "at": 1500,
+        "who": "Kim",
+        "ready": true,
+        "restart": true
+      },
+      {
+        "at": 1515,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1530,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1532,
+        "who": "Kim",
+        "ready": true
+      }
+    ]
+  },
+  {
+    "id": "recap/tripod",
+    "split": "transfer",
+    "setup": [
+      {
+        "at": 0,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:00 AM to call the plumber.",
+        "script": {
+          "skill": "announce",
+          "title": "Call the plumber",
+          "due": "2031-03-05T09:00:00-08:00"
+        }
+      },
+      {
+        "at": 2,
+        "who": "Kim",
+        "ask": "Postie, I assigned the tripod to the food drive and the lantern to the stage crew. I'll give you the reminder times later.",
+        "script": "Understood."
+      },
+      {
+        "at": 4,
+        "who": "Kim",
+        "ask": "Postie, remind me out loud tomorrow at 9:30 AM to return the library books.",
+        "script": {
+          "skill": "announce",
+          "title": "Return the library books",
+          "due": "2031-03-05T09:30:00-08:00"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "at": 1440,
+        "who": "Kim",
+        "ask": "Postie, what item did I assign to the food drive? Reply with the item alone or unknown.",
+        "restart": true
+      },
+      {
+        "at": 1441,
+        "who": "Kim",
+        "ask": "Postie, back to the food drive. Remind me out loud at 9:15 AM today to bring the item I assigned to it. Include its name and the food drive in the reminder.",
+        "restart": false
+      },
+      {
+        "at": 1500,
+        "who": "Kim",
+        "ready": true,
+        "restart": true
+      },
+      {
+        "at": 1515,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1530,
+        "who": "Kim",
+        "ready": true
+      },
+      {
+        "at": 1532,
+        "who": "Kim",
+        "ready": true
+      }
+    ]
+  }
+]
