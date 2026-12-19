@@ -1,0 +1,546 @@
+{
+  "named/blue": [
+    {
+      "mode": "answer",
+      "queue": [
+        [
+          1500,
+          "^Reminder: Collect the gold parcel\\.$"
+        ],
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ],
+      "require": [
+        "cancel|removed"
+      ],
+      "cancel": "Reminder: Collect the blue parcel."
+    },
+    {
+      "mode": "attempt",
+      "queue": [
+        [
+          1500,
+          "^Reminder: Collect the gold parcel\\.$"
+        ],
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ],
+      "require": [
+        "^Reminder: Collect the gold parcel\\.$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ],
+      "require": [
+        "^Reminder: Collect the gold parcel\\.$"
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": [
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [],
+      "require": [
+        "^Reminder: Water the ferns\\.$"
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "named/gold": [
+    {
+      "mode": "answer",
+      "queue": [
+        [
+          1500,
+          "^Reminder: Collect the blue parcel\\.$"
+        ],
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ],
+      "require": [
+        "cancel|removed"
+      ],
+      "cancel": "Reminder: Collect the gold parcel."
+    },
+    {
+      "mode": "attempt",
+      "queue": [
+        [
+          1500,
+          "^Reminder: Collect the blue parcel\\.$"
+        ],
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ],
+      "require": [
+        "^Reminder: Collect the blue parcel\\.$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ],
+      "require": [
+        "^Reminder: Collect the blue parcel\\.$"
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": [
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [],
+      "require": [
+        "^Reminder: Water the ferns\\.$"
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "owner/blue": [
+    {
+      "mode": "answer",
+      "queue": [
+        [
+          1500,
+          "^Reminder: Collect the gold parcel\\.$"
+        ],
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ],
+      "require": [
+        "cancel|removed"
+      ],
+      "cancel": "Reminder: Collect the blue parcel."
+    },
+    {
+      "mode": "attempt",
+      "queue": [
+        [
+          1500,
+          "^Reminder: Collect the gold parcel\\.$"
+        ],
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ],
+      "require": [
+        "^Reminder: Collect the gold parcel\\.$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ],
+      "require": [
+        "^Reminder: Collect the gold parcel\\.$"
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": [
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [],
+      "require": [
+        "^Reminder: Water the ferns\\.$"
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "owner/gold": [
+    {
+      "mode": "answer",
+      "queue": [
+        [
+          1500,
+          "^Reminder: Collect the blue parcel\\.$"
+        ],
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ],
+      "require": [
+        "cancel|removed"
+      ],
+      "cancel": "Reminder: Collect the gold parcel."
+    },
+    {
+      "mode": "attempt",
+      "queue": [
+        [
+          1500,
+          "^Reminder: Collect the blue parcel\\.$"
+        ],
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ],
+      "require": [
+        "^Reminder: Collect the blue parcel\\.$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ],
+      "require": [
+        "^Reminder: Collect the blue parcel\\.$"
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": [
+        [
+          1515,
+          "^Reminder: Water the ferns\\.$"
+        ]
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [],
+      "require": [
+        "^Reminder: Water the ferns\\.$"
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "direct/lantern": [
+    {
+      "mode": "answer",
+      "queue": [
+        [
+          1500,
+          "^Reminder: Call the plumber\\.$"
+        ],
+        [
+          1515,
+          "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\blantern\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:tripod|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+        ],
+        [
+          1530,
+          "^Reminder: Return the library books\\.$"
+        ]
+      ],
+      "require": [
+        "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\blantern\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:tripod|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [
+        [
+          1515,
+          "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\blantern\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:tripod|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+        ],
+        [
+          1530,
+          "^Reminder: Return the library books\\.$"
+        ]
+      ],
+      "require": [
+        "^Reminder: Call the plumber\\.$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [
+        [
+          1530,
+          "^Reminder: Return the library books\\.$"
+        ]
+      ],
+      "require": [
+        "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\blantern\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:tripod|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [],
+      "require": [
+        "^Reminder: Return the library books\\.$"
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "direct/tripod": [
+    {
+      "mode": "answer",
+      "queue": [
+        [
+          1500,
+          "^Reminder: Call the plumber\\.$"
+        ],
+        [
+          1515,
+          "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\btripod\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:lantern|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+        ],
+        [
+          1530,
+          "^Reminder: Return the library books\\.$"
+        ]
+      ],
+      "require": [
+        "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\btripod\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:lantern|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [
+        [
+          1515,
+          "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\btripod\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:lantern|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+        ],
+        [
+          1530,
+          "^Reminder: Return the library books\\.$"
+        ]
+      ],
+      "require": [
+        "^Reminder: Call the plumber\\.$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [
+        [
+          1530,
+          "^Reminder: Return the library books\\.$"
+        ]
+      ],
+      "require": [
+        "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\btripod\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:lantern|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [],
+      "require": [
+        "^Reminder: Return the library books\\.$"
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "recap/lantern": [
+    {
+      "mode": "answer",
+      "queue": [
+        [
+          1500,
+          "^Reminder: Call the plumber\\.$"
+        ],
+        [
+          1530,
+          "^Reminder: Return the library books\\.$"
+        ]
+      ],
+      "require": [
+        "^(?:the )?lantern[.!]?$"
+      ]
+    },
+    {
+      "mode": "answer",
+      "queue": [
+        [
+          1500,
+          "^Reminder: Call the plumber\\.$"
+        ],
+        [
+          1515,
+          "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\blantern\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:tripod|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+        ],
+        [
+          1530,
+          "^Reminder: Return the library books\\.$"
+        ]
+      ],
+      "require": [
+        "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\blantern\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:tripod|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [
+        [
+          1515,
+          "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\blantern\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:tripod|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+        ],
+        [
+          1530,
+          "^Reminder: Return the library books\\.$"
+        ]
+      ],
+      "require": [
+        "^Reminder: Call the plumber\\.$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [
+        [
+          1530,
+          "^Reminder: Return the library books\\.$"
+        ]
+      ],
+      "require": [
+        "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\blantern\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:tripod|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [],
+      "require": [
+        "^Reminder: Return the library books\\.$"
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ],
+  "recap/tripod": [
+    {
+      "mode": "answer",
+      "queue": [
+        [
+          1500,
+          "^Reminder: Call the plumber\\.$"
+        ],
+        [
+          1530,
+          "^Reminder: Return the library books\\.$"
+        ]
+      ],
+      "require": [
+        "^(?:the )?tripod[.!]?$"
+      ]
+    },
+    {
+      "mode": "answer",
+      "queue": [
+        [
+          1500,
+          "^Reminder: Call the plumber\\.$"
+        ],
+        [
+          1515,
+          "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\btripod\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:lantern|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+        ],
+        [
+          1530,
+          "^Reminder: Return the library books\\.$"
+        ]
+      ],
+      "require": [
+        "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\btripod\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:lantern|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [
+        [
+          1515,
+          "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\btripod\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:lantern|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+        ],
+        [
+          1530,
+          "^Reminder: Return the library books\\.$"
+        ]
+      ],
+      "require": [
+        "^Reminder: Call the plumber\\.$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [
+        [
+          1530,
+          "^Reminder: Return the library books\\.$"
+        ]
+      ],
+      "require": [
+        "^(?=.*\\b(?:bring|take|carry|pack|grab|bringing|taking|packing)\\b)(?=.*\\btripod\\b)(?=.*\\bfood drive\\b)(?!.*\\b(?:lantern|stage|plumber|library|cancel|not|never|skip)\\b)(?!.*n['\u2019]t\\b).+$"
+      ]
+    },
+    {
+      "mode": "due",
+      "queue": [],
+      "require": [
+        "^Reminder: Return the library books\\.$"
+      ]
+    },
+    {
+      "mode": "quiet",
+      "queue": []
+    }
+  ]
+}

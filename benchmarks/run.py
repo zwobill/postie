@@ -378,7 +378,7 @@ def main():
     parser.add_argument(
         "--pack",
         action="append",
-        help="restrict topics or select household day or recall",
+        help="restrict topics or select household day, recall or multitask",
     )
     parser.add_argument("--writer", choices=("hermes", "freehand"))
     parser.add_argument("--seed", type=int)
@@ -407,11 +407,11 @@ def main():
     if (
         a.pack
         and a.suite != "topics"
-        and not (a.suite == "household" and a.pack in (["day"], ["recall"]))
-    ):
-        parser.error(
-            "Use --pack with topics or select household --pack day or --pack recall"
+        and not (
+            a.suite == "household" and a.pack in (["day"], ["recall"], ["multitask"])
         )
+    ):
+        parser.error("Use --pack with topics or household (day, recall or multitask)")
     if a.runtime and (a.suite != "topics" or not a.live):
         parser.error("--runtime applies only to topics --live")
     if (

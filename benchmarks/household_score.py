@@ -252,8 +252,8 @@ def assess(expected, actual):
 
 
 def dataset(report):
-    if report.get("pack") == "recall":
-        return DATA.with_name("household-recall-v1")
+    if (pack := report.get("pack")) in ("recall", "multitask"):
+        return DATA.with_name(f"household-{pack}-v1")
     return DATA.with_name("household-day-v1") if report.get("day") else DATA
 
 

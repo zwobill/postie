@@ -293,12 +293,10 @@ if __name__ == "__main__":
     comparison.add_argument("--blackbox", action="store_true")
     parser.add_argument("--seed", type=int, default=1)
     pack = parser.add_mutually_exclusive_group()
-    pack.add_argument(
-        "--day", action="store_const", const="household-day-v1", dest="data"
-    )
-    pack.add_argument(
-        "--recall", action="store_const", const="household-recall-v1", dest="data"
-    )
+    for name in ("day", "recall", "multitask"):
+        pack.add_argument(
+            f"--{name}", action="store_const", const=f"household-{name}-v1", dest="data"
+        )
     args = parser.parse_args()
     run(
         args.live,
