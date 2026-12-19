@@ -36,6 +36,17 @@ class Busy(Exception):
 
 
 @dataclass
+class Exchange:
+    session: str
+    visit: int
+    seq: int
+    when: datetime
+    question: str
+    answer: str = ""
+    mentions: list = field(default_factory=list)
+
+
+@dataclass
 class Delivery:
     token: str
     lines: list[str]
@@ -45,6 +56,7 @@ class Delivery:
     kind: str
     activity: str = ""
     listen_seconds: int = 0
+    exchange: Exchange | None = None
 
 
 @dataclass
@@ -149,10 +161,10 @@ class Session:
                 self.handled.add(self.pending.alert)
             if self.pending.fact:
                 self.pending.fact.announced = True
-            kind = self.pending.kind
+            delivered = self.pending
             self.pending = None
             self.next_offer = max(self.next_offer, now + 3)
-            return kind
+            return delivered
 
     def refresh(self, event, updates):
         # Keep decisions scoped to exact evidence. A fresh attention signal
@@ -208,6 +220,7 @@ class Core:
         *,
         schedule=None,
         presence=None,
+        memory=None,
         room_participation=False,
         clock=time.monotonic,
         wall=lambda: datetime.now().astimezone(),
@@ -220,6 +233,7 @@ class Core:
         self.sessions = {}
         self.household = Household()
         self.presence = presence if presence is not None else Presence()
+        self.memory = memory
         self.room_participation = room_participation
         self.lock = threading.Lock()
         self.slots = threading.BoundedSemaphore(2)
@@ -278,10 +292,12 @@ class Core:
             state.touched = now
             if delivered := state.receive(event.receipt, now):
                 state.opening = None
-                if delivered == "reminder":
+                if delivered.kind == "reminder":
                     self.schedule.delivered(event.receipt)
                 else:
-                    self.presence.delivered(wall, delivered)
+                    self.presence.delivered(wall, delivered.kind)
+                if delivered.exchange:
+                    self.memory.remember(delivered.exchange)
             if event.kind == "ready":
                 # Speaker readiness has no audience/vision inference side effects.
                 if (
@@ -379,6 +395,11 @@ class Core:
 
         try:
             question = task.request if task else event.text.strip()
+            exchange = None
+            if self.memory and event.kind == "question" and not self.room_participation:
+                exchange = Exchange(
+                    event.session, event.visit, event.seq, wall, question
+                )
             # A proactive prompt considers a single update. Direct requests can
             # resolve references against the household independently of history.
             relevant = ((selected,) if selected else ()) if cue else updates
@@ -387,7 +408,16 @@ class Core:
                 reply, proposal, activity = say(slot.line), None, ""
             else:
                 reply, proposal, activity = self._respond(
-                    event, state, question, conversation, task, cue, alert, wall, facts
+                    event,
+                    state,
+                    question,
+                    conversation,
+                    task,
+                    cue,
+                    alert,
+                    wall,
+                    facts,
+                    exchange,
                 )
             with self.lock:
                 self._current(event, state)
@@ -419,6 +449,8 @@ class Core:
                         else []
                     )
                     line = reply["speech"]
+                    if exchange:
+                        exchange.answer = line
                     if face := reply.get("face"):
                         parts = " ".join(
                             f"{key}={value}" for key, value in face.items()
@@ -446,6 +478,7 @@ class Core:
                         kind=kind,
                         activity=activity,
                         listen_seconds=reply.get("listenSeconds", 0),
+                        exchange=exchange if reply["speech"] else None,
                     )
                     reply["delivery"] = delivery
                     if proposal:
@@ -478,7 +511,17 @@ class Core:
                 self.slots.release()
 
     def _respond(
-        self, event, state, question, conversation, task, cue, alert, wall, facts
+        self,
+        event,
+        state,
+        question,
+        conversation,
+        task,
+        cue,
+        alert,
+        wall,
+        facts,
+        exchange,
     ):
         if task:
             outcome = task.finish(event, wall)
@@ -522,6 +565,8 @@ class Core:
             context["facing"] = event.facing if event.image else None
         if alert:
             context.update(alert.context)
+        if exchange:
+            context["chatTypes"] = self.memory.types
         decision = self.brain.decide(context, event.image)
         activity = decision.get("activity", "")
         activity = activity.strip()[:240] if isinstance(activity, str) else ""
@@ -540,6 +585,11 @@ class Core:
             if audience != "other":
                 audience = "uncertain"
             return {**say(""), "assessment": audience}, None, ""
+        if exchange:
+            if isinstance(decision.get("mentions"), list):
+                exchange.mentions = decision["mentions"]
+            if decision.get("skill") == "recall":
+                return self._recall(event, state, context, decision), None, activity
         face = expression(decision.get("face")) if event.expressions else None
         if cue:
             initiative = decision.get("initiative", "wait")
@@ -584,3 +634,21 @@ class Core:
         if face:
             reply["face"] = face
         return reply, None, activity
+
+    def _recall(self, event, state, context, decision):
+        """A history lookup may answer a question. It cannot dispatch work."""
+        with self.lock:
+            self._current(event, state)
+        evidence = self.memory.recall(
+            decision.get("searchTerms", ""), decision.get("subjectType", "")
+        )
+        if evidence is None:
+            return say("I couldn’t check our earlier conversations.")
+        with self.lock:
+            self._current(event, state)
+        omit = {"chatTypes", "deviceActions", "homeActions", "microphone", "voiceEntry"}
+        followup = {k: v for k, v in context.items() if k not in omit}
+        answer = self.brain.decide({**followup, "pastExchanges": evidence}, None)
+        if answer.get("skill") != "none" or not answer["speech"].strip():
+            return say("I couldn’t find a clear answer in our conversations.")
+        return say(answer["speech"].strip()[:600], answer["mood"])

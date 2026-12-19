@@ -62,6 +62,8 @@ targets:
         buildPhase: resources
       - path: ../Home/core.py
         buildPhase: resources
+      - path: ../Home/chat_memory.py
+        buildPhase: resources
       - path: ../Home/device.py
         buildPhase: resources
       - path: ../Home/household.py
