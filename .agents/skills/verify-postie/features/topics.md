@@ -61,6 +61,33 @@ python3 benchmarks/run.py history --live
 
 Check both tools actually searched. Require the latest correct label, a match from different wording and `unknown` for a missing combination. Hermes imports ten messages per session into a new trial database. Freehand searches a text file containing the same lines. Treat time as a property of the complete setup, including import. Only the text and scoring are matched.
 
+## Recall shared chat
+
+M13 uses the Home entry point with [shared chat recall](../../../../Home/README.md#shared-chat-recall). Set `BLACKBOX` to the tested Blackbox checkout root. Run the local checks from Postie. Expect the Blackbox tests to run with zero skips. Inspect typed matches, source retraction, duplicate receipts, interruptions, and the reminder queue.
+
+```sh
+uv run --no-project --python 3.12 --with "$BLACKBOX/memory" python -m unittest discover -s Home -p test_chat_memory.py -v
+```
+
+Use a free port 8765 and [Google ADC](../../../../iOS/README.md#set-up-google-cloud-on-the-mac) for the hosted check. Keep the same temporary directory for both launches.
+
+```sh
+export POSTIE_STATE_DIR="$(mktemp -d)"
+uv run --no-project --python 3.12 --with "$BLACKBOX/memory" --script Home/server.py --shared-memory
+```
+
+1. In another terminal run `python3 -m interfaces.pi`. Enter “Our family named the orange kayak Solstice.” Then enter “The green canoe is named Rook.” Wait for each response and exit with Control-D. The terminal sends its own delivery receipts.
+2. Stop Home with Control-C and rerun just the server command. In a fresh terminal client ask “What did we call our orange kayak? Answer with the name alone.” Expect Solstice. Record the elapsed time, model and spoken queue. After stopping Home, expect three rows of each message kind, six graphs and no scheduled speech.
+
+```sh
+sqlite3 "$POSTIE_STATE_DIR/chat.sqlite3" 'select kind,count(*) from am_event group by kind'
+sqlite3 "$POSTIE_STATE_DIR/chat.sqlite3" 'select count(*) from am_graph'
+sqlite3 "$POSTIE_STATE_DIR/speech.sqlite3" 'select due,line from speech'
+```
+
+3. Repeat with a correction before restart or ask about an unrelated object. Check the [acceptance cases](../../../../docs/acceptance.md#remember-a-shared-conversation). Compare with the flag off. A household archive cannot establish the current speaker's identity.
+4. Run the [paired H3 workloads](../../../../benchmarks/datasets/household-v1/README.md#compare-the-shared-chat-archive) on the same revision. [Replay the captured searches](../../../../benchmarks/datasets/household-recall-v1/README.md) with and without typed mentions. Check the actual evidence, task state, delays and attempts with missing token totals.
+
 ## Gotchas
 
 The default route gets a fresh isolated session database seeded with example messages. Inline runs have no retrieval task. The runner supplies the last spoken question. The trial does not generate speech, infer identity, retain deferred tasks or test a live mailbox. Claims about those paths require [A7](../../../../docs/acceptance.md#current-milestone). Measure a warm session separately before predicting speech latency.

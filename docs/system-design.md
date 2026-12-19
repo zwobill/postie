@@ -18,7 +18,7 @@ The [Pi terminal](../interfaces/pi.py) on the Mac recalled a synthetic name acro
 
 ## Multiple tasks and long-term memory
 
-[The proposed design](household-memory.md) reconstructs focus on each turn. Home owns explicit unfinished work. A scoped Hermes profile supplies prior evidence. Today's assistant retains only visit dialogue, recent activity and existing domain state such as spoken reminders. The [H3 benchmark](../benchmarks/datasets/household-v1/README.md) compares the current input with restored history in isolation. [Review the results](../benchmarks/evidence/household-v1.md) before changing Home.
+[The proposed design](household-memory.md) reconstructs focus on each turn. Home owns pending actions and the spoken queue. The default assistant retains visit dialogue, recent activity and domain state. [Optional shared chat recall](household-memory.md#shared-chat-recall) uses Blackbox for earlier exchanges. Hermes remains the service worker and the scoped archive baseline in [H3](../benchmarks/datasets/household-v1/README.md). [The original results](../benchmarks/evidence/household-v1.md) measured the effect of supplying history.
 
 ## Spoken reminders and travel
 

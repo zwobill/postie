@@ -1,0 +1,41 @@
+seed,case,query,type,required,acknowledged,untyped,typed,answer,correct
+41,assignment/first,balcony planter,Thing,1,1,1,1,Inez,1
+41,assignment/second,balcony planter,any,1,1,1,1,Rowan,1
+41,category/absent,city,City,0,1,0,0,unknown,1
+41,category/present,city,City,1,0,0,0,unknown,0
+41,change/permanent,weaving club meet location,Organization,2,2,2,2,Alder Lodge.,1
+41,change/temporary,weaving club meet location place,Organization,2,2,2,2,Finch Hall,1
+41,receipt/delivered,telescope name,Product,1,1,1,1,Lumen,1
+41,receipt/interrupted,telescope name,Thing,0,0,0,0,Unknown.,1
+42,assignment/first,balcony planter,Thing,1,1,1,1,Inez,1
+42,assignment/second,balcony planter,Thing,1,1,1,1,Rowan,1
+42,category/absent,city,City,0,1,0,0,unknown,1
+42,category/present,city,City,1,1,0,1,Lisbon,1
+42,change/permanent,weaving club meet location,Organization,2,2,2,2,Alder Lodge,1
+42,change/temporary,weaving club meet location place,Organization,2,2,2,2,Finch Hall,1
+42,receipt/delivered,telescope name,Thing,1,1,1,1,Lumen,1
+42,receipt/interrupted,telescope name,Thing,0,0,0,0,unknown,1
+43,assignment/first,balcony planter,any,1,1,1,1,Inez,1
+43,assignment/second,balcony planter,Thing,1,1,1,1,Rowan,1
+43,category/absent,city,City,0,1,0,0,unknown,1
+43,category/present,city,City,1,1,0,1,Lisbon,1
+43,change/permanent,weaving club meet location place,Organization,2,2,2,2,Alder Lodge,1
+43,change/temporary,weaving club meet meeting location place,Organization,2,2,2,2,Finch Hall,1
+43,receipt/delivered,telescope name,Thing,1,1,1,1,Lumen,1
+43,receipt/interrupted,telescope name,Product,0,0,0,0,unknown,1
+44,assignment/first,balcony planter,Thing,1,1,1,1,Inez,1
+44,assignment/second,balcony planter,Thing,1,1,1,1,Rowan,1
+44,category/absent,city,City,0,1,0,0,unknown,1
+44,category/present,city,City,1,1,0,1,Lisbon,1
+44,change/permanent,weaving club meet location place,Organization,2,2,2,2,Alder Lodge,1
+44,change/temporary,weaving club meet location,Organization,2,2,2,2,Finch Hall,1
+44,receipt/delivered,telescope name named,Product,1,1,1,1,Lumen,1
+44,receipt/interrupted,telescope name,Thing,0,0,0,0,unknown,1
+45,assignment/first,balcony planter,Thing,1,1,1,1,Inez,1
+45,assignment/second,balcony planter,any,1,1,1,1,Rowan,1
+45,category/absent,city,City,0,1,0,0,unknown,1
+45,category/present,city,City,1,1,0,1,Lisbon,1
+45,change/permanent,weaving club meet location place,Organization,2,2,2,2,Alder Lodge,1
+45,change/temporary,weaving club meet location,Organization,2,2,2,2,Finch Hall,1
+45,receipt/delivered,telescope name,Product,1,1,1,1,Lumen,1
+45,receipt/interrupted,telescope name,Product,0,0,0,0,unknown,1
